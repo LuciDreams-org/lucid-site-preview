@@ -5,6 +5,29 @@
 /* ---------- Progressive-enhancement flag ---------- */
 document.documentElement.classList.add('js');
 
+/* ---------- Shared CTA URL builder: ONE global, dynamic function every CTA on
+   every page (incl. header) routes through. Defined first, before anything
+   else in this file, since some CTA markup (the pricing calculator's tax
+   panel below) is built synchronously at load and calls this immediately -
+   it must already exist by then. Default destination is
+   https://contact.lucid.now/zc/382; override sitewide with window.__CTA_BASE__
+   (set before this script runs) if the destination ever needs to change again.
+   Always carries every current URL query param (utm_*, fbclid, gclid, hsa_*,
+   etc. - whatever the visitor arrived with) plus a cta= label identifying which
+   button was clicked. A CTA whose href is already hardcoded to a
+   contact.lucid.now URL (optionally with its own ?cta=) keeps that path and its
+   own params; only params missing from it get filled in from the current URL
+   and from the generated cta id, nothing already present gets overwritten. ---------- */
+window.lucidCtaUrl = function (ctaId, baseOverride) {
+  var base = baseOverride || (typeof window !== 'undefined' && window.__CTA_BASE__) || 'https://contact.lucid.now/zc/382';
+  var qIdx = base.indexOf('?');
+  var path = qIdx === -1 ? base : base.slice(0, qIdx);
+  var qs = new URLSearchParams(qIdx === -1 ? '' : base.slice(qIdx));
+  new URLSearchParams(location.search).forEach(function (v, k) { if (!qs.has(k)) qs.set(k, v); });
+  if (ctaId && !qs.has('cta')) qs.set('cta', ctaId);
+  return path + (qs.toString() ? '?' + qs.toString() : '');
+};
+
 /* ---------- Mobile nav ---------- */
 (function () {
   var toggle = document.getElementById('navToggle');
@@ -223,7 +246,7 @@ document.documentElement.classList.add('js');
               '<li>Dedicated Account Manager</li>' +
             '</ul>' +
             '<div class="price"><span class="plan-was">$200/mo</span> $150<small>/mo</small></div>' +
-            '<a href="' + (window.__CTA_BASE__ || '/book?cta=') + 'TalkToExpert" rel="noopener" class="btn btn-primary">Talk to Experts</a>' +
+            '<a href="' + window.lucidCtaUrl('TalkToExpert') + '" rel="noopener" class="btn btn-primary">Talk to Experts</a>' +
           '</div>' +
           '<div class="plan featured">' +
             '<span class="pop">Most popular</span>' +
@@ -235,7 +258,7 @@ document.documentElement.classList.add('js');
               '<li><span class="addon-name">Additional State Filings</span><b class="addon-price"><span class="ck-mini" aria-hidden="true">✓</span> $25/state</b></li>' +
               '<li><span class="addon-name">Foreign Subsidiaries - 5471</span><b class="addon-price"><span class="ck-mini" aria-hidden="true">✓</span> $125/subsidiary</b></li>' +
             '</ul>' +
-            '<a href="' + (window.__CTA_BASE__ || '/book?cta=') + 'GetStarted" rel="noopener" class="btn btn-primary">Get Started</a>' +
+            '<a href="' + window.lucidCtaUrl('GetStarted') + '" rel="noopener" class="btn btn-primary">Get Started</a>' +
           '</div>' +
         '</div>' +
         '<p class="tax-foot">*Displayed figures are the yearly cost apportioned over 12 months.</p>';
@@ -402,12 +425,10 @@ function lucidTrackEvent(name, data) {
   if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
 }
 
-/* ---------- CTA tracking: route all CTAs to the contact endpoint with a
-   section+action identifier (mirrors www.lucid.now, e.g. ?cta=GetStartedFirstSection),
-   preserves the visitor's original query params (utm_*, hsa_*, etc.) through
-   the redirect, and logs a cta_click event to GTM/PostHog on every click. ---------- */
+/* ---------- CTA tracking: wires every CTA through window.lucidCtaUrl above
+   with a section+action identifier (e.g. cta=GetStarted) for the cta_id used
+   in the cta_click event, and logs that event to GTM/PostHog on every click. ---------- */
 (function () {
-  var BASE = (typeof window !== 'undefined' && window.__CTA_BASE__) || '/book?cta=';
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   // "specialty-ophthalmology" / "Primary Care" -> "SpecialtyOphthalmology" / "PrimaryCare"
   function pascal(s) { return (s || '').split(/[^A-Za-z0-9]+/).map(cap).join(''); }
@@ -449,20 +470,17 @@ function lucidTrackEvent(name, data) {
     }
     else { var s = a.closest('section'); sec = pascal((s && (s.id || s.classList[0])) || 'Page'); }
     var generatedCta = pascal(page) + sec + act;
-    var qs = location.search ? location.search.replace(/^\?/, '&') : '';
     var existingHref = a.getAttribute('href') || '';
-    // CTAs that already hardcode a contact.lucid.now destination keep their own
-    // ?cta= id; everything else gets an auto-generated one. Either way, append the
-    // visitor's query string (utm_*, fbclid, hsa_*) so campaign attribution carries
-    // through to the contact/Zellify funnel - otherwise hardcoded CTAs lose it.
-    // Everything funnels to /book. Keep the URL to the ACTION only — 2 stable URLs
-    // (/book?cta=GetStarted | /book?cta=TalkToExpert) — so /book is PRERENDERABLE (fast calendar)
-    // and the title can adapt. No utm appended → URL stays stable; FB attribution carries via the
-    // same-domain PostHog session. The UNIQUE per-button id (Page+Section+Action) is emitted on the
-    // cta_click EVENT below (cta_id), so analytics still knows exactly which button was clicked.
+    // Every CTA routes through the one shared window.lucidCtaUrl() builder above.
+    // A CTA whose href is already hardcoded to a contact.lucid.now URL keeps that
+    // path + its own params (lucidCtaUrl only fills in what's missing); everything
+    // else gets the sitewide default (window.__CTA_BASE__, normally
+    // https://contact.lucid.now/zc/382). URL cta= param stays the short ACTION id
+    // (GetStarted/TalkToExpert/etc, same scheme as before) - the richer per-button
+    // id (Page+Section+Action) is only on the cta_click EVENT below (cta_id), so
+    // analytics still knows exactly which button was clicked.
     var isExternal = existingHref.indexOf('https://contact.lucid.now/') === 0;
-    var href = isExternal ? (existingHref + qs)
-             : (existingHref.indexOf('/book') === 0 ? existingHref : ('/book?cta=' + act));
+    var href = window.lucidCtaUrl(act, isExternal ? existingHref : undefined);
     var cta = generatedCta;
     a.setAttribute('href', href);
     a.setAttribute('rel', 'noopener');
