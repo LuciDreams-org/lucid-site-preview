@@ -10,8 +10,11 @@ document.documentElement.classList.add('js');
    else in this file, since some CTA markup (the pricing calculator's tax
    panel below) is built synchronously at load and calls this immediately -
    it must already exist by then. Default destination is
-   https://contact.lucid.now/zc/382; override sitewide with window.__CTA_BASE__
-   (set before this script runs) if the destination ever needs to change again.
+   https://contact.lucid.now/zf/2982 (2026-11-30: moved off zc/382, which
+   resolves to funnel 3138 - broken, Zellify-side event_ingest
+   permanent_rejection bug, confirmed losing 100% of real ad traffic, Asana
+   1221036829978075). Override sitewide with window.__CTA_BASE__ (set before
+   this script runs) if the destination ever needs to change again.
    Always carries every current URL query param (utm_*, fbclid, gclid, hsa_*,
    etc. - whatever the visitor arrived with) plus a cta= label identifying which
    button was clicked. A CTA whose href is already hardcoded to a
@@ -19,7 +22,7 @@ document.documentElement.classList.add('js');
    own params; only params missing from it get filled in from the current URL
    and from the generated cta id, nothing already present gets overwritten. ---------- */
 window.lucidCtaUrl = function (ctaId, baseOverride) {
-  var base = baseOverride || (typeof window !== 'undefined' && window.__CTA_BASE__) || 'https://contact.lucid.now/zc/382';
+  var base = baseOverride || (typeof window !== 'undefined' && window.__CTA_BASE__) || 'https://contact.lucid.now/zf/2982';
   var qIdx = base.indexOf('?');
   var path = qIdx === -1 ? base : base.slice(0, qIdx);
   var qs = new URLSearchParams(qIdx === -1 ? '' : base.slice(qIdx));
@@ -475,7 +478,7 @@ function lucidTrackEvent(name, data) {
     // A CTA whose href is already hardcoded to a contact.lucid.now URL keeps that
     // path + its own params (lucidCtaUrl only fills in what's missing); everything
     // else gets the sitewide default (window.__CTA_BASE__, normally
-    // https://contact.lucid.now/zc/382). URL cta= param stays the short ACTION id
+    // https://contact.lucid.now/zf/2982). URL cta= param stays the short ACTION id
     // (GetStarted/TalkToExpert/etc, same scheme as before) - the richer per-button
     // id (Page+Section+Action) is only on the cta_click EVENT below (cta_id), so
     // analytics still knows exactly which button was clicked.
