@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>8 Best Tax Services for Medical Practices in 2026</title>
+<meta name="description" content="The 8 best tax services for medical practices in 2026, ranked, with a best for note, services and pricing on each. Lucid tax planning from $130 a month." />
+<link rel="canonical" href="https://www.lucid.now/guides/best-tax-services-for-medical-practices/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611041654" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="8 Best Tax Services for Medical Practices in 2026" />
+<meta property="og:description" content="The 8 best tax services for medical practices in 2026, ranked, with a best for note, services and pricing on each. Lucid tax planning from $130 a month." />
+<meta property="og:url" content="https://www.lucid.now/guides/best-tax-services-for-medical-practices/" />
+<meta name="twitter:title" content="8 Best Tax Services for Medical Practices in 2026" />
+<meta name="twitter:description" content="The 8 best tax services for medical practices in 2026, ranked, with a best for note, services and pricing on each. Lucid tax planning from $130 a month." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"8 Best Tax Services for Medical Practices in 2026","description":"The 8 best tax services for medical practices in 2026, ranked, with a best for note, services and pricing on each. Lucid tax planning from $130 a month.","datePublished":"2026-11-30","dateModified":"2026-11-30","mainEntityOfPage":"https://www.lucid.now/guides/best-tax-services-for-medical-practices/","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"8 Best Tax Services for Medical Practices in 2026","item":"https://www.lucid.now/guides/best-tax-services-for-medical-practices/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ItemList","name":"8 Best Tax Services for Medical Practices in 2026","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"Lucid","url":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"1-800Accountant","url":"https://1800accountant.com/"},{"@type":"ListItem","position":3,"name":"Taxfyle","url":"https://www.taxfyle.com/"},{"@type":"ListItem","position":4,"name":"Bookkeeper360","url":"https://www.bookkeeper360.com/"},{"@type":"ListItem","position":5,"name":"Straight Talk CPAs","url":"https://www.straighttalkcpas.com/"},{"@type":"ListItem","position":6,"name":"Latshaw & McCown, CPAs","url":"https://lm-cpas.com/"},{"@type":"ListItem","position":7,"name":"Keiter","url":"https://keitercpa.com/"},{"@type":"ListItem","position":8,"name":"A local CPA firm"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are the best tax services for a medical practice?","acceptedAnswer":{"@type":"Answer","text":"Lucid is the best fit for a practice that wants year round tax planning with a dedicated CPA. Latshaw & McCown and Keiter are regional CPA firms with medical practice pages. 1-800Accountant, Taxfyle and Bookkeeper360 are national small business services, and Straight Talk CPAs is a virtual firm with flat fee packages."}},{"@type":"Question","name":"Should I use a tax service or a local CPA for my practice?","acceptedAnswer":{"@type":"Answer","text":"A local CPA suits owners who want an in person relationship and a simple return. A tax service or CPA led team suits owners who want planning during the year, current books and published prices. Lucid combines a dedicated CPA with year round planning."}},{"@type":"Question","name":"Who handles tax planning for a medical practice S corp?","acceptedAnswer":{"@type":"Answer","text":"Ask each firm directly, because planning is not the same as filing. Lucid's tax service lists S corporation strategy, quarterly estimates and year round planning. See our guide on S corp salary for medical practice owners."}},{"@type":"Question","name":"How much do tax services for a medical practice cost?","acceptedAnswer":{"@type":"Answer","text":"It varies by firm and by how much is included. Lucid starts from $130 a month on yearly billing. Bookkeeper360 lists business returns from $1,200 a year. 1-800Accountant lists plans at $209, $299 and $469 a month, billed annually. Keiter and local firms do not publish prices. Compare the same scope in writing."}},{"@type":"Question","name":"Do I need a tax service that understands medical practices?","acceptedAnswer":{"@type":"Answer","text":"It helps. Revenue arrives from payers and patients, costs include equipment and supplies, and owners often have several entities. A firm that understands this needs fewer explanations and catches more planning options. See tax deductions for medical practice owners."}},{"@type":"Question","name":"Can any of these handle a practice taxed as a C corporation?","acceptedAnswer":{"@type":"Answer","text":"Lucid can. Its tax service covers entity types from LLCs to C corporations. Bookkeeper360 lists C corporation returns. Ask any other firm to confirm in writing."}},{"@type":"Question","name":"Does Lucid find tax credits?","acceptedAnswer":{"@type":"Answer","text":"Lucid looks for tax credits as part of its service, and tax credits cost nothing if none are found."}},{"@type":"Question","name":"Does Lucid run payroll or billing?","acceptedAnswer":{"@type":"Answer","text":"No. Lucid does not run payroll, billing or claims. It covers bookkeeping, tax, tax credits and CFO planning, and works alongside your payroll and billing tools."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>8 Best Tax Services for Medical Practices in 2026</h1>
+    <p class="updated">Updated November 30, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / 8 Best Tax Services for Medical Practices in 2026</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>Lucid is the best tax service for a medical practice that wants year round planning, not only a return filed once a year. Every Lucid account has a dedicated CPA, the tax team covers every entity type from LLCs to C corporations, and Lucid starts from $130 a month. Latshaw &amp; McCown and Keiter are regional CPA firms with pages for medical practices. 1-800Accountant, Taxfyle and Bookkeeper360 are national services built around small business tax filing, and Straight Talk CPAs is a virtual firm with flat fee tax planning packages.</p>
+<h2 id="why-owners-look-for-a-tax-service">Why owners look for a tax service</h2>
+<p>A medical practice owner usually has two tax jobs at once: the practice return and the owner&#x27;s own return. The choices that connect them, such as entity type, S corporation status, owner pay and estimated payments, are made all year, not in March. A tax preparer who only files what you hand over in February cannot help with those choices.</p>
+<p>Owners usually start looking for a new service for one of four reasons: a surprise tax bill, an S corporation election they are unsure about, a second location or second practice, or a preparer who does not know how practice revenue and expenses work. Below we ranked eight options, with a best for note on each. Lucid publishes this guide, so read the Lucid entry with that in mind. For the details behind the planning, see our guides on <a href="/guides/tax-deductions-for-medical-practice-owners/">tax deductions for medical practice owners</a> and <a href="/guides/s-corp-salary-for-medical-practice-owners/">S corp salary for medical practice owners</a>.</p>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>We ranked each option on seven criteria: entity types served, owners and locations, CPA involvement, tax services included (filing, planning, quarterly estimates), pricing model, medical practice focus, and support. We used each firm&#x27;s own pages and left out reviews, lawsuits and company finances. Where a firm does not publish something, we say so. Prices were seen on each firm&#x27;s own site in November 2026 and can change. Lucid publishes this guide and ranks itself first, so check every claim against each firm&#x27;s own site before you decide.</p>
+<h2 id="comparison-table">Comparison table</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Comparison table"><table style="min-width:480px"><thead><tr><th scope="col">Option</th><th scope="col">Best for</th><th scope="col">Notable focus</th></tr></thead><tbody><tr><td>Lucid</td><td>Practices with staff, several locations or several practices, any entity type</td><td>Dedicated CPA on every account, year round tax planning, S corporation strategy, bookkeeping and CFO planning</td></tr><tr><td>1-800Accountant</td><td>Owners who want tax help first from a national service</td><td>Business tax preparation, tax advisory, quarterly estimates, plans billed annually</td></tr><tr><td>Taxfyle</td><td>Owners who want a matched CPA or enrolled agent for a filing</td><td>Business and individual filing with a quote before you pay</td></tr><tr><td>Bookkeeper360</td><td>Owners who want tax beside bookkeeping, payroll and HR</td><td>Business returns, entity guidance and R&amp;D credits from one vendor</td></tr><tr><td>Straight Talk CPAs</td><td>Owners who want a virtual CPA firm with flat fee planning packages</td><td>Business and personal tax planning, clients in all 50 states</td></tr><tr><td>Latshaw &amp; McCown, CPAs</td><td>Owner led medical practices in and around Richmond</td><td>Tax, bookkeeping and a medical practice program in Virginia</td></tr><tr><td>Keiter</td><td>Medical and dental practices in Virginia and the Mid-Atlantic</td><td>Regional CPA firm with tax, audit and advisory for healthcare</td></tr><tr><td>A local CPA firm</td><td>Owners who want a person down the street</td><td>Relationship and tax preparation, prices quoted case by case</td></tr></tbody></table></div>
+<h2 id="1-lucid">1. Lucid</h2>
+<p><strong>Best for:</strong> medical, dental and med spa practices with staff, several locations or several practices that want tax planning and a CPA in one team.</p>
+<p>Lucid is bookkeeping, tax, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account. Its tax service comes with a dedicated tax accountant and account manager, covers entity types from LLCs to C corporations, and includes year round tax planning, quarterly estimates and S corporation strategy.</p>
+<ul><li><strong>Website:</strong> <a href="/">https://www.lucid.now/</a></li><li><strong>Services:</strong> tax planning and tax services, S corporation strategy, quarterly estimates, tax credits, bookkeeping and CFO planning. Tax credits cost nothing if none are found. Lucid does not run payroll, billing or claims.</li><li><strong>Pricing:</strong> published. From $130 a month on yearly billing, month to month, no setup fee, with a calculator on the <a href="/pricing">Lucid pricing</a> page.</li><li><strong>Compared with other options:</strong> Lucid keeps tax, books and planning with one team, so the tax work starts from current numbers. It is built for medical practices, with a page for each specialty and reporting for several locations and several practices. Regional CPA firms may suit owners who want an office nearby.</li></ul>
+<p>For a group with several locations, see <a href="/specialty/medical-group">medical groups</a> and the <a href="/medical">medical practices overview</a>.</p>
+<h2 id="2-1-800accountant">2. 1-800Accountant</h2>
+<p><strong>Best for:</strong> owners who want tax help first from a national online service and accept an annual term.</p>
+<p>1-800Accountant is a national online accounting firm for small businesses. Its small business tax pages list business tax preparation, tax advisory, audit defense, quarterly estimated taxes and income taxes, with bookkeeping and payroll as separate services.</p>
+<ul><li><strong>Website:</strong> <a href="https://1800accountant.com/" rel="noopener">https://1800accountant.com/</a></li><li><strong>Services:</strong> business tax preparation, tax advisory, audit defense, quarterly estimated taxes, bookkeeping and payroll.</li><li><strong>Pricing:</strong> published. Plans at $209, $299 and $469 a month, billed annually, as seen November 26, 2026. Check its pricing page for what each tier includes.</li><li><strong>Compared with other options:</strong> a general small business service with no medical practice page in the pages we reviewed. Lucid is month to month, covers tax credits and S corporation strategy, and has practice specific reporting.</li></ul>
+<h2 id="3-taxfyle">3. Taxfyle</h2>
+<p><strong>Best for:</strong> owners who want to be matched with a licensed CPA or enrolled agent for a business or personal filing.</p>
+<p>Taxfyle is a platform that connects filers with credentialed CPAs and enrolled agents. Its business filing page says it matches you with a licensed CPA or EA to complete your business taxes, and it also offers advisory calls with a Pro.</p>
+<ul><li><strong>Website:</strong> <a href="https://www.taxfyle.com/" rel="noopener">https://www.taxfyle.com/</a></li><li><strong>Services:</strong> business and individual tax filing, tax advisory calls and back tax filing.</li><li><strong>Pricing:</strong> quote based. Its pages say you see your quote before you pay. Check its site for current prices.</li><li><strong>Compared with other options:</strong> project based filing rather than an ongoing team. Lucid pairs tax with monthly books and year round planning, so your numbers are current when the return is prepared.</li></ul>
+<h2 id="4-bookkeeper360">4. Bookkeeper360</h2>
+<p><strong>Best for:</strong> owners who want tax, bookkeeping, payroll and HR from one vendor.</p>
+<p>Bookkeeper360 is a general small business service founded in 2012 that offers bookkeeping, tax, payroll, HR and fractional CFO work. Its tax page lists federal and state business returns for C corporations, S corporations, partnerships and LLCs, individual returns, planning, entity guidance, R&amp;D credits and sales tax compliance. Its navigation lists a Healthcare industry.</p>
+<ul><li><strong>Website:</strong> <a href="https://www.bookkeeper360.com/" rel="noopener">https://www.bookkeeper360.com/</a></li><li><strong>Services:</strong> business and individual returns, tax planning, entity structure, R&amp;D credits, bookkeeping, payroll, HR and fractional CFO.</li><li><strong>Pricing:</strong> published. Business returns from $1,200 a year and individual returns from $550. Bookkeeping starts at $400 a month and fractional CFO at $1,600 a month.</li><li><strong>Compared with other options:</strong> broader services such as payroll and HR, which Lucid does not run. Lucid is the closer fit when you want a CPA on the account and reporting by provider, location and payer mix.</li></ul>
+<h2 id="5-straight-talk-cpas">5. Straight Talk CPAs</h2>
+<p><strong>Best for:</strong> owners who want a virtual CPA firm with flat fee tax planning packages.</p>
+<p>Straight Talk CPAs is a virtual CPA and CFO firm that says it serves clients in all 50 states. Its services include business and personal tax planning, tax preparation, online bookkeeping and CFO services, and it has pages for professional practices and home healthcare.</p>
+<ul><li><strong>Website:</strong> <a href="https://www.straighttalkcpas.com/" rel="noopener">https://www.straighttalkcpas.com/</a></li><li><strong>Services:</strong> business and personal tax planning and preparation, trusts and estates, CFO services, online bookkeeping and wealth planning.</li><li><strong>Pricing:</strong> published. Business advisory packages run from $3,800 a year for the Startup package up to $75,000 or more a year for Enterprise, by business revenue. Tax planning packages for individuals start at $4,800 a year.</li><li><strong>Compared with other options:</strong> packages are set by revenue band and its pages are written for professional practices in general. Lucid is built for medical practices and starts from $130 a month.</li></ul>
+<h2 id="6-latshaw-mccown-cpas">6. Latshaw &amp; McCown, CPAs</h2>
+<p><strong>Best for:</strong> owner led medical practices in and around Richmond, Virginia that want a regional CPA firm.</p>
+<p>Latshaw &amp; McCown is a CPA firm in Richmond, Virginia, serving clients since 1992 with tax, estate and advisory services. It has a page for medical practices built on a framework of taxes, reliable financials and proactive guidance for a fixed monthly fee.</p>
+<ul><li><strong>Website:</strong> <a href="https://lm-cpas.com/" rel="noopener">https://lm-cpas.com/</a></li><li><strong>Services:</strong> tax, bookkeeping and a medical practice program covering tax planning, financial reporting and compensation questions such as buy-ins and S corporation decisions.</li><li><strong>Pricing:</strong> its medical page describes a fixed monthly fee. Dollar amounts are not published.</li><li><strong>Compared with other options:</strong> an in person firm in one region. Lucid works with practices wherever they are, publishes its price and reports across several locations.</li></ul>
+<h2 id="7-keiter">7. Keiter</h2>
+<p><strong>Best for:</strong> medical and dental practices in Virginia and the Mid-Atlantic that want a regional CPA firm with audit capacity.</p>
+<p>Keiter is a CPA and advisory firm that says it serves more than 100 medical, healthcare and dental practices throughout Virginia and the Mid-Atlantic, with advisory, tax and audit services.</p>
+<ul><li><strong>Website:</strong> <a href="https://keitercpa.com/" rel="noopener">https://keitercpa.com/</a></li><li><strong>Services:</strong> tax, audit and advisory for healthcare organizations, with articles on topics such as buying or selling a medical practice.</li><li><strong>Pricing:</strong> not published.</li><li><strong>Compared with other options:</strong> a larger regional firm for complex or audit related work. Lucid is a monthly service with a published price, and no setup fee.</li></ul>
+<h2 id="8-a-local-cpa-firm">8. A local CPA firm</h2>
+<p><strong>Best for:</strong> owners who want a person down the street and a simple return.</p>
+<p>A local CPA suits owners who want an in person relationship and file mostly once a year. The tradeoffs are that bookkeeping is often separate, planning may happen only at filing time, and prices are quoted case by case.</p>
+<ul><li><strong>Services:</strong> tax preparation, often with some planning and bookkeeping.</li><li><strong>Pricing:</strong> quoted case by case.</li><li><strong>Compared with other options:</strong> more personal, usually less software. Lucid gives you a dedicated CPA with year round planning, bookkeeping and CFO work in one team at a published price. See Lucid vs a regular accounting firm.</li></ul>
+<h2 id="how-to-choose-a-tax-service-for-a-medical-practice">How to choose a tax service for a medical practice</h2>
+<ol><li>Check your entity type first. A sole proprietor, an LLC, an S corporation and a C corporation file differently. Lucid&#x27;s tax service covers every entity type from LLCs to C corporations. Ask any firm which entity types it files for.</li><li>Check S corporation support. If you are an S corporation or considering one, ask who sets the case for your decision and who documents it. Lucid lists S corporation strategy as part of its tax service.</li><li>Check owner pay. Reasonable salary and distributions affect both the practice return and your personal return. See <a href="/guides/s-corp-salary-for-medical-practice-owners/">S corp salary for medical practice owners</a>.</li><li>Check multi state and multi location needs. Ask whether state filings and several locations are included or priced separately.</li><li>Check planning against filing only. Quarterly estimates, year round planning and tax credit reviews are different from filing a return. Lucid includes year round planning, quarterly estimates and tax credit reviews.</li><li>Check the pricing model. Compare totals for the same services, in writing. A low filing price can leave out planning, estimates and bookkeeping.</li><li>Check support. Ask who you reach when a notice arrives or a deposit looks wrong, and how fast.</li></ol>
+<p>For the full picture across bookkeeping and tax, see the <a href="/guides/best-accounting-for-medical-practices/">best accounting for medical practices</a>.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><span class="eyebrow teal">Questions, answered</span><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>What are the best tax services for a medical practice?</summary><p>Lucid is the best fit for a practice that wants year round tax planning with a dedicated CPA. Latshaw &amp; McCown and Keiter are regional CPA firms with medical practice pages. 1-800Accountant, Taxfyle and Bookkeeper360 are national small business services, and Straight Talk CPAs is a virtual firm with flat fee packages.</p></details><details><summary>Should I use a tax service or a local CPA for my practice?</summary><p>A local CPA suits owners who want an in person relationship and a simple return. A tax service or CPA led team suits owners who want planning during the year, current books and published prices. Lucid combines a dedicated CPA with year round planning.</p></details><details><summary>Who handles tax planning for a medical practice S corp?</summary><p>Ask each firm directly, because planning is not the same as filing. Lucid&#x27;s tax service lists S corporation strategy, quarterly estimates and year round planning. See our guide on <a href="/guides/s-corp-salary-for-medical-practice-owners/">S corp salary for medical practice owners</a>.</p></details><details><summary>How much do tax services for a medical practice cost?</summary><p>It varies by firm and by how much is included. Lucid starts from $130 a month on yearly billing. Bookkeeper360 lists business returns from $1,200 a year. 1-800Accountant lists plans at $209, $299 and $469 a month, billed annually. Keiter and local firms do not publish prices. Compare the same scope in writing.</p></details><details><summary>Do I need a tax service that understands medical practices?</summary><p>It helps. Revenue arrives from payers and patients, costs include equipment and supplies, and owners often have several entities. A firm that understands this needs fewer explanations and catches more planning options. See <a href="/guides/tax-deductions-for-medical-practice-owners/">tax deductions for medical practice owners</a>.</p></details><details><summary>Can any of these handle a practice taxed as a C corporation?</summary><p>Lucid can. Its tax service covers entity types from LLCs to C corporations. Bookkeeper360 lists C corporation returns. Ask any other firm to confirm in writing.</p></details><details><summary>Does Lucid find tax credits?</summary><p>Lucid looks for tax credits as part of its service, and tax credits cost nothing if none are found.</p></details><details><summary>Does Lucid run payroll or billing?</summary><p>No. Lucid does not run payroll, billing or claims. It covers bookkeeping, tax, tax credits and CFO planning, and works alongside your payroll and billing tools.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid fits medical and private practices that want tax planning, bookkeeping, tax credits and CFO planning with a dedicated CPA on every account, published prices and month to month terms. Book the free 30 minute consult through <a href="/pricing">Lucid pricing</a>, or read about <a href="/medical">medical practices</a>.</p>
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/tax-deductions-for-medical-practice-owners/">What tax deductions can a medical practice owner claim?</a></li><li><a href="/guides/s-corp-salary-for-medical-practice-owners/">What S corp salary should a practice owner take?</a></li><li><a href="/guides/best-accounting-for-medical-practices/">Best Accounting and Bookkeeping for Medical Practices?</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
