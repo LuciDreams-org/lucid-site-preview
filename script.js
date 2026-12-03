@@ -5,6 +5,49 @@
 /* ---------- Progressive-enhancement flag ---------- */
 document.documentElement.classList.add('js');
 
+/* ---------- First-touch capture cookie (added 2026-12-03) ----------
+   Every CTA forwards the CURRENT page's query params (see lucidCtaUrl below), but a visitor
+   who lands on one page with real attribution (utm_source=chatgpt.com, an fbclid, a Google
+   organic referrer) and then clicks around to another page before hitting a CTA loses that
+   signal entirely -- the second page's URL has none of it. A 10-day PostHog check (2026-12-03)
+   found this matters: 81% of sessions site-wide already carry zero referrer/utm signal, and
+   3 real leads (Durunna, Allison, Boulanger) were misattributed partly because nothing
+   preserved the original landing page's data past that first pageview.
+   Captures utm params and click-ids plus document.referrer ONCE, on the first pageview that
+   has any of them, into a cookie scoped to the eTLD+1 (.lucid.now) so it's readable by both
+   www and get (NOT a fix for contact.lucid.now/Zellify -- that's a separate app we don't
+   control; this only backfills params into OUR OWN CTA links before they leave this site).
+   Never overwrites a value already captured -- first touch wins, same semantics as Zellify's
+   own first_touch_* fields. */
+(function () {
+  var CAPTURE_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id',
+    'fbclid', 'gclid', 'gclsrc', 'gad_source', 'msclkid', 'ttclid'];
+  function readCookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function writeCookie(name, value) {
+    var oneYear = 60 * 60 * 24 * 365;
+    document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=' + oneYear +
+      '; Path=/; Domain=.lucid.now; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+  }
+  try {
+    if (readCookie('lucid_ft')) return; // first touch already captured, never overwrite
+    var qs = new URLSearchParams(location.search);
+    var captured = {};
+    var hasAny = false;
+    CAPTURE_KEYS.forEach(function (k) {
+      if (qs.has(k)) { captured[k] = qs.get(k); hasAny = true; }
+    });
+    if (document.referrer) captured.referrer = document.referrer;
+    if (hasAny || document.referrer) {
+      captured.landing_url = location.href;
+      captured.ts = new Date().toISOString();
+      writeCookie('lucid_ft', JSON.stringify(captured));
+    }
+  } catch (e) { /* cookies disabled or blocked -- fail silent, no attribution is better than a broken page */ }
+})();
+
 /* ---------- Shared CTA URL builder: ONE global, dynamic function every CTA on
    every page (incl. header) routes through. Defined first, before anything
    else in this file, since some CTA markup (the pricing calculator's tax
@@ -30,6 +73,20 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
   var path = qIdx === -1 ? base : base.slice(0, qIdx);
   var qs = new URLSearchParams(qIdx === -1 ? '' : base.slice(qIdx));
   new URLSearchParams(location.search).forEach(function (v, k) { if (!qs.has(k)) qs.set(k, v); });
+  // Fall back to the first-touch cookie for any param still missing (added 2026-12-03) --
+  // covers a visitor who landed with real attribution on an earlier page and has since
+  // navigated to a page whose own URL carries none of it. Never overwrites a param already
+  // present from the base or the current URL.
+  try {
+    var m = document.cookie.match('(?:^|; )lucid_ft=([^;]*)');
+    if (m) {
+      var ft = JSON.parse(decodeURIComponent(m[1]));
+      Object.keys(ft).forEach(function (k) {
+        if (k === 'referrer' || k === 'landing_url' || k === 'ts') return;
+        if (!qs.has(k) && ft[k]) qs.set(k, ft[k]);
+      });
+    }
+  } catch (e) { /* malformed/blocked cookie -- ignore, current-URL params still apply */ }
   if (ctaId && !qs.has('cta')) qs.set('cta', ctaId);
   return path + (qs.toString() ? '?' + qs.toString() : '');
 };
