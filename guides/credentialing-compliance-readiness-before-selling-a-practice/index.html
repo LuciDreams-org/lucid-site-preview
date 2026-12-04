@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>What Buyers Check in Your Credentialing Before a Sale</title>
+<meta name="description" content="Credentialing and compliance gaps can delay or reprice a practice sale. What buyers check and a pre sale readiness checklist with realistic timelines." />
+<link rel="canonical" href="https://www.lucid.now/guides/credentialing-compliance-readiness-before-selling-a-practice/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="What Buyers Check in Your Credentialing Before a Sale" />
+<meta property="og:description" content="Credentialing and compliance gaps can delay or reprice a practice sale. What buyers check and a pre sale readiness checklist with realistic timelines." />
+<meta property="og:url" content="https://www.lucid.now/guides/credentialing-compliance-readiness-before-selling-a-practice/" />
+<meta name="twitter:title" content="What Buyers Check in Your Credentialing Before a Sale" />
+<meta name="twitter:description" content="Credentialing and compliance gaps can delay or reprice a practice sale. What buyers check and a pre sale readiness checklist with realistic timelines." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"What Buyers Check in Your Credentialing Before a Sale","description":"Credentialing and compliance gaps can delay or reprice a practice sale. What buyers check and a pre sale readiness checklist with realistic timelines.","datePublished":"2026-12-04","dateModified":"2026-12-04","mainEntityOfPage":"https://www.lucid.now/guides/credentialing-compliance-readiness-before-selling-a-practice/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"What Buyers Check in Your Credentialing Before a Sale","item":"https://www.lucid.now/guides/credentialing-compliance-readiness-before-selling-a-practice/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ItemList","name":"What Buyers Check in Your Credentialing Before a Sale","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":7,"itemListElement":[{"@type":"ListItem","position":1,"name":"Payer credentialing and enrollment"},{"@type":"ListItem","position":2,"name":"State license and DEA registration"},{"@type":"ListItem","position":3,"name":"HIPAA compliance documentation"},{"@type":"ListItem","position":4,"name":"OSHA compliance"},{"@type":"ListItem","position":5,"name":"Billing and coding audit history"},{"@type":"ListItem","position":6,"name":"Malpractice claims history and coverage"},{"@type":"ListItem","position":7,"name":"Corporate and business license status"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do credentialing gaps lower the price or delay a sale?","acceptedAnswer":{"@type":"Answer","text":"Most findings in diligence turn into price cuts, escrows or special indemnities rather than a cancelled deal, per Med Contract Law. A lapsed enrollment file also directly affects cash flow for the incoming owner, since a new owner is a new enrolled entity with every payer."}},{"@type":"Question","name":"What credentialing records will a buyer ask for?","acceptedAnswer":{"@type":"Answer","text":"Current payer enrollment and CAQH status for every provider, state license and DEA registration status, and historical denial and appeals performance, per buyer diligence checklists published by healthcare M&A advisory and law firms."}},{"@type":"Question","name":"How long does CAQH re-verification or payer credentialing take before a sale?","acceptedAnswer":{"@type":"Answer","text":"CAQH requires re-attestation at least every 120 days on an ongoing cycle. New commercial payer credentialing commonly runs 90 to 120 days, sometimes longer, while a clean Medicare application is usually faster. These are general ranges, not a guarantee for your situation, so confirm current timing with CAQH, CMS and your payers directly."}},{"@type":"Question","name":"What HIPAA and OSHA records does a buyer check?","acceptedAnswer":{"@type":"Answer","text":"A written HIPAA risk assessment, policies, training records and any breach history, plus, where sharps or bloodborne pathogens are part of the work, an OSHA exposure control plan reviewed at least annually, a sharps injury log and current training records."}},{"@type":"Question","name":"Does a past billing or coding audit kill a sale?","acceptedAnswer":{"@type":"Answer","text":"Usually not by itself. Buyer diligence frameworks treat a disclosed, resolved audit as a normal finding. The bigger risk is an undisclosed one found later, which raises questions about what else was not disclosed."}},{"@type":"Question","name":"What happens to malpractice tail coverage when I sell?","acceptedAnswer":{"@type":"Answer","text":"If your coverage is claims-made, incidents from your years in practice need a tail endorsement or prior acts coverage to stay protected after the policy ends. Tail commonly costs one and a half to three times an annual premium when purchased outright, though it is often free after five or more continuous years with one carrier. Who pays it is a term to negotiate, not an afterthought."}},{"@type":"Question","name":"Can Lucid handle credentialing or compliance before a sale?","acceptedAnswer":{"@type":"Answer","text":"No. Lucid does not perform credentialing, HIPAA or OSHA compliance work, billing or coding audits, or legal review, and does not handle billing or claims. Those categories belong to your credentialing service, compliance reviewer, biller and attorney."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>What buyers check in your credentialing before a sale</h1>
+    <p class="updated">Updated December 4, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / What buyers check in your credentialing before a sale</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>Credentialing and compliance gaps are one of the most common reasons a practice sale gets re-priced or delayed once a buyer&#x27;s team starts digging, because the records sit scattered across payer portals, a filing cabinet and a biller&#x27;s inbox instead of one place. Buyers check whether every provider&#x27;s payer enrollment and CAQH profile are current, whether state licenses and DEA registrations are active, whether HIPAA and OSHA paperwork exists and is followed, whether there is a billing or coding audit or payer recoupment history, whether malpractice claims and tail coverage are accounted for, and whether the business itself is properly licensed. None of this is exotic, but some steps, such as CAQH re-attestation or new payer enrollment, run on cycles measured in weeks to months, not days. Start the review well before you expect to sign a letter of intent.</p>
+<h2 id="the-seven-things-buyers-check-at-a-glance">The seven things buyers check, at a glance</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="The seven things buyers check, at a glance"><table style="min-width:480px"><thead><tr><th scope="col">Category</th><th scope="col">What buyers check</th><th scope="col">Why it moves price or timeline</th></tr></thead><tbody><tr><td>Payer credentialing and enrollment</td><td>Medicare, Medicaid and commercial payer status for every provider, plus a current CAQH profile</td><td>A lapsed file can stall revenue for a new owner, or point to sloppy records elsewhere</td></tr><tr><td>State license and DEA registration</td><td>Active state license and, for prescribers, DEA registration for every provider</td><td>A lapse can mean a provider cannot legally practice or prescribe right now</td></tr><tr><td>HIPAA compliance documentation</td><td>Risk assessment, written policies, training records, breach history</td><td>Shows whether patient data is handled the way the law requires</td></tr><tr><td>OSHA compliance</td><td>Exposure control plan, sharps injury log, training records, especially where bloodborne pathogens apply</td><td>Workplace safety violations carry fines and liability a new owner inherits</td></tr><tr><td>Billing and coding audit history</td><td>Past payer audits, corrective action plans, recoupments, CMS survey results</td><td>A history of take backs suggests revenue was overstated or compliance was thin</td></tr><tr><td>Malpractice claims history and coverage</td><td>Claims filed, current coverage type, and whether tail or prior acts coverage is in place</td><td>An uncovered gap or an unresolved claim is a liability the buyer may inherit</td></tr><tr><td>Corporate and business license status</td><td>Entity formation documents, good standing, any required state notices</td><td>Confirms what the buyer is actually buying and whether a change of ownership needs approval</td></tr></tbody></table></div>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>We based this guide on due diligence frameworks that healthcare M&amp;A advisory and law firms publish on their own sites, plus the federal agency pages that set the specific requirements, checked December 4, 2026. Lucid provides bookkeeping, tax and CFO services for medical and dental practices and is covered separately in this guide where relevant. Company and firm names here are trademarks of their respective owners, and this guide is not affiliated with or endorsed by any of them. To request a correction, use the Lucid contact page at <a href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest</a>.</p>
+<p>This guide complements, not repeats, the broader <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist for selling a medical practice</a>, which covers financial, legal, compliance and operational records at a high level. Here we go deep on the compliance and credentialing category specifically, with an action oriented readiness checklist.</p>
+<h2 id="payer-credentialing-and-enrollment">Payer credentialing and enrollment</h2>
+<p>Every provider who bills insurance has to be enrolled, individually, with every payer the practice bills, Medicare and Medicaid included. M&amp;A Healthcare Advisors lists credentialing documentation and historical denial and appeals performance among the records a buyer&#x27;s team reviews under payer dynamics. Dental M&amp;A attorney Connor Jaffe&#x27;s buyer checklist names insurance contracts and credentialing status by provider as a specific item.</p>
+<p>A CAQH profile sits underneath most of this. Most commercial payers pull their provider data from it automatically, and the profile has to be re-attested at least every 120 days, per the CAQH provider portal&#x27;s own published cycle. A lapsed attestation can stall an otherwise complete payer file, even when nothing else about the provider has changed.</p>
+<p>For a buyer, this matters for a simple reason: a new owner becomes a new enrolled entity with every payer the practice bills, so a gap in enrollment after closing shows up directly in cash flow. For a seller, a buyer&#x27;s team checking enrollment status for every current provider will notice if files were left to lapse, which raises questions about what else was left unmanaged.</p>
+<p>Medicare enrollment also has to stay current on its own clock, not just at onboarding. CMS requires most providers and suppliers to revalidate their enrollment every 5 years (DMEPOS suppliers every 3), posts due dates 7 months ahead, and sends contractor notices 3 to 4 months before the deadline. There are no exemptions and no extensions, per CMS&#x27;s own revalidation guidance; miss it and billing privileges can be deactivated, with no reimbursement for services provided during the deactivated period.</p>
+<p>Realistic timing, general awareness only, not a guarantee for your market or payer mix:</p>
+<ol><li>Medicare enrollment for a clean online application is typically processed quickly, with the large majority turned around within about two weeks and nearly all within about seven weeks, per CMS enrollment guidance; paper or flagged applications take longer.</li><li>Commercial payer credentialing commonly runs 90 to 120 days, and can run longer when a panel is busy, per credentialing service providers&#x27; own published guidance. Medicaid and managed care timing varies by state program.</li><li>CAQH re-attestation itself is quick once a profile is current, but the 120 day clock is ongoing, not a one time task, and a profile that has never been kept current can take real staff time to rebuild from scratch.</li></ol>
+<p>See <a href="/guides/best-credentialing-services-for-practices/">which credentialing services are worth paying for</a> for how outside credentialing help is priced and how long full enrollment projects typically take.</p>
+<h2 id="state-license-and-dea-registration">State license and DEA registration</h2>
+<p>This is the most basic compliance check: can every provider legally practice, and if they prescribe controlled substances, do they hold an active DEA registration. M&amp;A Healthcare Advisors lists state licenses and accreditations among its buyer diligence items, and Jaffe&#x27;s checklist separately names state board licenses for every provider and DEA registration and controlled substance logs.</p>
+<p>A DEA registration is federal and runs on its own three year cycle, separate from a state medical license, with renewal completed online no more than 60 days before the current expiration date, per 21 CFR 1301.13(b). Filing at least 45 days before expiration carries an automatic extension while the renewal is processed, per 21 CFR 1301.36(i), and a registration that lapses entirely gets a one calendar month grace period before a brand new application, not a renewal, is required. Several states also layer their own controlled substance registration on top of the federal one, on a different renewal schedule. See the full <a href="/guides/dea-registration-renewal-checklist/">DEA registration renewal checklist</a> for the complete cycle and common delays.</p>
+<p>Before a sale, confirm every provider&#x27;s state license and, where relevant, DEA registration status and renewal dates directly with the issuing board or the DEA Diversion Control Division. A lapse found during diligence, rather than fixed beforehand, turns into a delay while it gets resolved.</p>
+<h2 id="hipaa-compliance-documentation">HIPAA compliance documentation</h2>
+<p>HIPAA diligence is less about one document and more about whether a program actually exists and is followed. M&amp;A Healthcare Advisors lists compliance policies and training records, internal or external audit results, and data security protocols and HIPAA safeguards among its review items. Jaffe&#x27;s checklist separately asks for HIPAA compliance documentation and policies as its own line.</p>
+<p>The HIPAA Security Rule requires an accurate and thorough risk analysis of risks to electronic patient information and a plan to reduce them, per HHS&#x27;s own guidance on risk analysis. Most practices repeat the assessment at least yearly and after a significant change, such as a new system or location. Underneath the risk assessment, a complete program typically includes written privacy and security policies, workforce training records showing who completed training and when, signed business associate agreements with every vendor that touches patient information, such as the EHR, billing company and phone system, and a documented way to log and evaluate incidents, per HHS&#x27;s guidance on business associates. Breach history is part of the file too, including any reportable breach and what was done about it.</p>
+<p>A buyer&#x27;s team cannot see a program that was never written down. If your practice has never completed a documented risk assessment, that is the single highest value HIPAA item to fix before a sale. See <a href="/guides/best-hipaa-compliance-software/">best HIPAA compliance software for practices</a> for options, including HHS&#x27;s own free Security Risk Assessment Tool.</p>
+<h2 id="osha-compliance">OSHA compliance</h2>
+<p>OSHA attention focuses on bloodborne pathogen exposure wherever a practice handles sharps or blood, under the Bloodborne Pathogens Standard, 29 CFR 1910.1030. The standard requires an exposure control plan, reviewed and updated at least annually and whenever tasks or procedures change, built around engineering controls such as safer sharps devices, personal protective equipment, employee training and, where applicable, hepatitis B vaccination. A practice that handles sharps must also keep a sharps injury log documenting each percutaneous injury from a contaminated sharp, including the device type, where it happened and how.</p>
+<p>Training has its own clock, at initial assignment and at least annually after that, within one year of the previous session. Records matter as much as the training itself: training records must be kept for 3 years from the date of training, while employee medical records tied to occupational exposure must be kept for the duration of employment plus 30 years, per 29 CFR 1910.1020.</p>
+<p>A dental, dermatology, med spa or any practice doing minor procedures should expect this to come up whenever sharps or bloodborne pathogen exposure is part of the work. An exposure control plan that has not been reviewed in years, or a missing sharps injury log, is a quick fix if caught early and a slower one if a buyer finds it first.</p>
+<h2 id="billing-and-coding-audit-history">Billing and coding audit history</h2>
+<p>Any past payer audit, corrective action plan or recoupment belongs in the data room, even if it was fully resolved years ago. M&amp;A Healthcare Advisors lists audit results, corrective action plans, CMS survey results and material notices or investigations among its compliance review items, and separately notes credentialing documentation and denial and appeals performance under payer dynamics. Mertz Taggart&#x27;s summary of healthcare M&amp;A due diligence groups licenses, Medicare and Medicaid provider numbers, accreditation, and billing and HIPAA compliance as one of the parallel workstreams a buyer&#x27;s team runs.</p>
+<p>The practical risk is not that an old audit automatically kills a deal. Med Contract Law notes that most findings in diligence become price cuts, larger escrows or special indemnities rather than a cancelled transaction. An undisclosed audit, found later rather than handed over, raises the question of what else was not disclosed, which is a worse outcome than the audit itself.</p>
+<p>Gather a written history of every billing or coding audit, whether internal, payer initiated or a CMS program integrity review, along with any corrective action plan and its outcome, even where nothing was ultimately owed back. Disclose it early and let your attorney frame it.</p>
+<h2 id="malpractice-claims-history-and-coverage">Malpractice claims history and coverage</h2>
+<p>Buyers want two things here: a written claims history for every provider, and clarity on what kind of coverage is in place and what happens to it at closing. Jaffe&#x27;s checklist names malpractice insurance policies, current and historical, as a specific diligence item.</p>
+<p>Coverage type matters at a sale in a way it does not day to day. A claims-made policy, which most private practices carry, only covers claims reported while the policy is active, so when it ends, either a tail endorsement or prior acts coverage from the next carrier is needed to keep incidents from the covered years protected, per the Texas Department of Insurance. Tail, when purchased outright rather than earned free after a long tenure with one carrier, commonly costs one and a half to three times an annual premium, and many carriers waive it after five or more years of continuous coverage. Who pays it when a provider leaves depends entirely on the employment agreement, so price and assign it before a letter of intent, not after. See <a href="/guides/best-medical-malpractice-insurance/">best malpractice insurance for medical practices</a> for more on claims-made versus occurrence coverage and tail cost.</p>
+<p>Gather a written claims history even where every claim was closed with no payment, and confirm in writing what tail or prior acts coverage situation exists for every current and recently departed provider.</p>
+<h2 id="corporate-and-business-license-status">Corporate and business license status</h2>
+<p>This is the quiet category, but a buyer still has to confirm exactly what entity they are buying and that it is in good standing. M&amp;A Healthcare Advisors lists articles of incorporation and bylaws or an operating agreement, board or owner meeting minutes, and an ownership cap table among its legal and corporate review items.</p>
+<p>In practice, this means confirming the entity&#x27;s formation documents are complete and consistent, that it is in good standing with the state it was formed in, and that any professional license the entity itself needs, separate from each provider&#x27;s individual license, is current. Several states also require advance notice or review before a healthcare ownership change closes; the fuller treatment of state notice requirements is in <a href="/guides/how-to-prepare-a-medical-practice-for-sale/">how to prepare your practice for sale</a>. Confirm what applies to your entity and state with your attorney well before you go to market.</p>
+<h2 id="pre-sale-readiness-checklist">Pre-sale readiness checklist</h2>
+<p>These ranges are general awareness drawn from the sources above, not a guarantee of timing for any specific payer, state board or your own situation. Confirm current requirements and your own timelines directly with CAQH, CMS, the DEA, your state board and your attorney.</p>
+<p><strong>Check now, regardless of your sale timeline.</strong></p>
+<ol><li>Pull a current enrollment status report for every provider, by payer, Medicare and Medicaid included, and confirm the CAQH attestation date for each one.</li><li>Confirm every provider&#x27;s state license and, where applicable, DEA registration expiration date.</li><li>Confirm a written HIPAA risk assessment exists and is less than a year old, and that an OSHA exposure control plan has been reviewed in the last year, with the sharps injury log and training records current.</li><li>Pull a written history of every billing or coding audit and malpractice claim, including closed ones, with outcomes.</li><li>Confirm the entity&#x27;s good standing status with the state and gather formation documents.</li></ol>
+<p><strong>Give real lead time, roughly 3 to 6 months before you expect a letter of intent.</strong></p>
+<ol><li>If any provider&#x27;s CAQH profile or payer enrollment has lapsed, start re-verification now; commercial payer timelines commonly run 90 to 120 days and can run longer.</li><li>If a provider&#x27;s DEA registration is within its 60 day renewal window, file promptly and aim for more than 45 days before expiration to get the automatic extension.</li><li>If no documented HIPAA policy set or training program exists, build and roll it out, with signed training acknowledgments and BAAs from every vendor touching patient data.</li><li>If malpractice tail or prior acts coverage is not clearly assigned for departing providers, get a written quote and assign responsibility in employment paperwork.</li><li>If a past audit or claim was never fully documented, reconstruct the file with your biller, carrier or attorney while records are still available.</li></ol>
+<p>Read the broader <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist</a> for the records that run alongside this list, and <a href="/guides/how-to-prepare-a-medical-practice-for-sale/">how to prepare your practice for sale</a> for the full sale timeline.</p>
+<h2 id="how-it-differs-by-practice-type">How it differs by practice type</h2>
+<ol><li>Dental: state board complaints and PPO credentialing status get close attention. See <a href="/specialty/dental">dental</a>.</li><li>Dermatology and med spa: sharps and injectables bring OSHA bloodborne pathogen rules into play alongside HIPAA. See <a href="/specialty/dermatology">dermatology</a> and <a href="/specialty/medical-spa">med spa</a>.</li><li>Orthopedics: surgical privileges, DEA registration and malpractice claims history around procedures get particular attention. See <a href="/specialty/orthopedics">orthopedics</a>.</li><li>Groups with several locations: credentialing has to be tracked per provider per location per payer, with HIPAA and OSHA programs consistent across every site. See <a href="/specialty/medical-group">medical groups</a>.</li></ol>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Why do credentialing gaps lower the price or delay a sale?</summary><p>Most findings in diligence turn into price cuts, escrows or special indemnities rather than a cancelled deal, per Med Contract Law. A lapsed enrollment file also directly affects cash flow for the incoming owner, since a new owner is a new enrolled entity with every payer.</p></details><details><summary>What credentialing records will a buyer ask for?</summary><p>Current payer enrollment and CAQH status for every provider, state license and DEA registration status, and historical denial and appeals performance, per buyer diligence checklists published by healthcare M&amp;A advisory and law firms.</p></details><details><summary>How long does CAQH re-verification or payer credentialing take before a sale?</summary><p>CAQH requires re-attestation at least every 120 days on an ongoing cycle. New commercial payer credentialing commonly runs 90 to 120 days, sometimes longer, while a clean Medicare application is usually faster. These are general ranges, not a guarantee for your situation, so confirm current timing with CAQH, CMS and your payers directly.</p></details><details><summary>What HIPAA and OSHA records does a buyer check?</summary><p>A written HIPAA risk assessment, policies, training records and any breach history, plus, where sharps or bloodborne pathogens are part of the work, an OSHA exposure control plan reviewed at least annually, a sharps injury log and current training records.</p></details><details><summary>Does a past billing or coding audit kill a sale?</summary><p>Usually not by itself. Buyer diligence frameworks treat a disclosed, resolved audit as a normal finding. The bigger risk is an undisclosed one found later, which raises questions about what else was not disclosed.</p></details><details><summary>What happens to malpractice tail coverage when I sell?</summary><p>If your coverage is claims-made, incidents from your years in practice need a tail endorsement or prior acts coverage to stay protected after the policy ends. Tail commonly costs one and a half to three times an annual premium when purchased outright, though it is often free after five or more continuous years with one carrier. Who pays it is a term to negotiate, not an afterthought.</p></details><details><summary>Can Lucid handle credentialing or compliance before a sale?</summary><p>No. Lucid does not perform credentialing, HIPAA or OSHA compliance work, billing or coding audits, or legal review, and does not handle billing or claims. Those categories belong to your credentialing service, compliance reviewer, biller and attorney.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>This guide covers credentialing and compliance readiness, which sits outside what Lucid does. Lucid is bookkeeping, taxes, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account, and it supports this readiness work in a narrower, financial way.</p>
+<ol><li>CPA led monthly books, reconciled every month, so the revenue a credentialing gap or a billing audit touches is already visible in clean numbers rather than reconstructed under deadline.</li><li>Payer deposit reconciliation and payer mix tracking, so a lapsed enrollment or a recoupment shows up in the cash picture quickly.</li><li>Compliance related costs, such as malpractice premiums, tail coverage and HIPAA or OSHA vendor subscriptions, tracked as their own expense lines rather than buried in general overhead.</li><li>CFO planning: cash forecasting and scenario planning, so a known gap, such as a provider&#x27;s re-verification window or a tail coverage cost at closing, is modeled in rather than a surprise.</li><li>Consolidated reporting for several locations and several practices, including management services structures and intercompany reconciliation.</li></ol>
+<p>Lucid does not perform credentialing, HIPAA or OSHA compliance work, billing or coding audits, or legal review, and does not handle billing, claims or credentialing. Your credentialing service, compliance reviewer, billing team and attorney handle those categories; Lucid keeps the financial records ready alongside them. Most practices are live in about 24 hours. If your books are behind, Lucid scopes the catch up work first and gives a fixed price. Support is 24/7.</p>
+<p>From $130 a month when paid yearly ($150 a month when paid monthly), no setup fee. See your price on the <a href="/pricing">pricing page</a> calculator. Compare options in <a href="/guides/best-credentialing-services-for-practices/">which credentialing services are worth paying for</a>, read the full <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist</a>, or see <a href="/medical">medical practices</a>.</p>
+<!-- GATE:testimonial -->
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/due-diligence-checklist-selling-a-medical-practice/">What will a buyer ask for in practice sale due diligence</a></li><li><a href="/guides/how-to-prepare-a-medical-practice-for-sale/">How do I prepare my practice for sale</a></li><li><a href="/guides/quality-of-earnings-report-practice-sale/">What is a quality of earnings report for a practice sale</a></li><li><a href="/guides/best-credentialing-services-for-practices/">Which Credentialing Services Are Worth Paying For</a></li><li><a href="/guides/dea-registration-renewal-checklist/">DEA Registration Renewal Checklist for Prescribers</a></li><li><a href="/guides/best-hipaa-compliance-software/">Best HIPAA Compliance Software for Practices</a></li><li><a href="/guides/best-medical-malpractice-insurance/">Which malpractice insurance is best for a group practice</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
