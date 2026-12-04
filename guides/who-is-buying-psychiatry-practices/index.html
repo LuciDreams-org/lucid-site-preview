@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Who is buying psychiatry practices?</title>
+<meta name="description" content="Who is buying psychiatry practices in 2026: PE backed TMS and Spravato platforms, a public TMS device maker, UHS, multiples, and how to compare offers." />
+<link rel="canonical" href="https://www.lucid.now/guides/who-is-buying-psychiatry-practices/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Who is buying psychiatry practices?" />
+<meta property="og:description" content="Who is buying psychiatry practices in 2026: PE backed TMS and Spravato platforms, a public TMS device maker, UHS, multiples, and how to compare offers." />
+<meta property="og:url" content="https://www.lucid.now/guides/who-is-buying-psychiatry-practices/" />
+<meta name="twitter:title" content="Who is buying psychiatry practices?" />
+<meta name="twitter:description" content="Who is buying psychiatry practices in 2026: PE backed TMS and Spravato platforms, a public TMS device maker, UHS, multiples, and how to compare offers." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Who is buying psychiatry practices?","description":"Who is buying psychiatry practices in 2026: PE backed TMS and Spravato platforms, a public TMS device maker, UHS, multiples, and how to compare offers.","datePublished":"2026-12-04","dateModified":"2026-12-04","mainEntityOfPage":"https://www.lucid.now/guides/who-is-buying-psychiatry-practices/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"Who is buying psychiatry practices?","item":"https://www.lucid.now/guides/who-is-buying-psychiatry-practices/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ItemList","name":"Who is buying psychiatry practices?","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"Beacon Behavioral Partners"},{"@type":"ListItem","position":2,"name":"ARC Psychiatry (ARC Health)"},{"@type":"ListItem","position":3,"name":"Radial"},{"@type":"ListItem","position":4,"name":"Geode Health"},{"@type":"ListItem","position":5,"name":"Bloom Health Centers"},{"@type":"ListItem","position":6,"name":"PAX Health"},{"@type":"ListItem","position":7,"name":"Neuronetics (Greenbrook TMS)"},{"@type":"ListItem","position":8,"name":"Universal Health Services"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is buying psychiatry practices right now?","acceptedAnswer":{"@type":"Answer","text":"Mostly private equity backed platforms built around medication management and interventional psychiatry, including Beacon Behavioral Partners, ARC Health's ARC Psychiatry brand, Radial, Geode Health, Bloom Health Centers and PAX Health. Public strategic buyers are active too: Universal Health Services bought the virtual psychiatry network Talkspace, and device maker Neuronetics owns the Greenbrook TMS clinic network."}},{"@type":"Question","name":"What multiple do psychiatry practices sell for?","acceptedAnswer":{"@type":"Answer","text":"Olympic M&A's 2026 market update puts solo psychiatrist practices at 5 to 6.6 times normalized EBITDA, multi psychiatrist practices at 5.5 to 7 times, and platform scale, multi state groups at 7 to 10 times or more. A separate source, Behavioral Health Business Broker, publishes a lower general range of 3 to 6 times. A formal valuation gives the number for your practice."}},{"@type":"Question","name":"Does adding TMS or Spravato change what a buyer will pay?","acceptedAnswer":{"@type":"Answer","text":"Yes. Olympic M&A says practices with significant TMS or Spravato service lines often command meaningfully higher multiples than pure medication management practices, and LifeStance, Beacon and Radial all point to interventional psychiatry as a priority in what they acquire."}},{"@type":"Question","name":"Will I keep my practice name and some ownership after a sale?","acceptedAnswer":{"@type":"Answer","text":"It varies by buyer and deal structure. Private equity backed platforms commonly offer rollover equity of 10% to 30%, while strategic acquirers tend to pay more in cash with less rollover. Get any brand or equity promise in writing before you sign."}},{"@type":"Question","name":"How do I prepare my psychiatry practice for a buyer?","acceptedAnswer":{"@type":"Answer","text":"Start one to two years out with accrual monthly books, revenue and margin split by prescriber, payer category and service line (medication management versus TMS versus Spravato), a documented add back file, and a clean DEA and state licensure history. Then hire a healthcare focused advisor and attorney before you take offers."}},{"@type":"Question","name":"What do other practice owners say about partnering with a platform like Beacon Behavioral Partners or Radial?","acceptedAnswer":{"@type":"Answer","text":"We have not independently verified practice owner reviews of any specific buyer, and that feedback is rarely published. Before you sign, ask for direct reference calls with two or three practices that joined in the last 12 to 24 months, not only the buyer's case studies, and ask about clinical autonomy, day to day support, and whether growth and staffing promises in the letter of intent were kept."}},{"@type":"Question","name":"Can Lucid help me sell my psychiatry practice?","acceptedAnswer":{"@type":"Answer","text":"Lucid gets your books ready for a buyer's review and models offers. It does not run the deal, value the practice, or give legal advice."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>Who is buying psychiatry practices?</h1>
+    <p class="updated">Updated December 4, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Who is buying psychiatry practices?</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>Psychiatry has its own buyer set, built around medication management and interventional care rather than general therapy. Private equity backed platforms lead the field: Beacon Behavioral Partners, ARC Health through its ARC Psychiatry brand, Radial, Geode Health, Bloom Health Centers and PAX Health. Public strategic buyers are active too: Universal Health Services bought Talkspace to extend its psychiatric hospital network into virtual care, and medical device maker Neuronetics bought the Greenbrook TMS clinic network outright. Published ranges put most psychiatry practices at about 5 to 7 times EBITDA, with solo practices lower and multi state platforms reaching 7 to 10 times or more, and TMS or Spravato service lines pushing the number higher still. PE backed buyers mix cash with rollover equity and earnouts, while strategic buyers tend to pay more in cash with less rollover, so compare the full structure, not only the headline multiple.</p>
+<h2 id="the-market-in-numbers">The market in numbers</h2>
+<p>Demand for psychiatric care is outrunning the supply of psychiatrists. Psychiatric Times (August 6, 2026) reported that the psychiatrist supply is projected to fall 12.3% between 2024 and 2037 while demand grows 43.7% over the same period, and that workforce adequacy, meaning the share of demand the workforce can actually meet, is expected to fall from 70.2% in 2024 to 42.8% by 2037. That gap is a large part of why buyers keep paying up for groups that already have psychiatrists, nurse practitioners and PAs in place.</p>
+<p>Deal activity picked back up through 2026:</p>
+<ol><li>Mertz Taggart counted 28 traditional behavioral health M&amp;A deals closed in Q3 2026, up from 23 in Q2 2026, with mental health leading at 24 closed deals (Mertz Taggart, published November 2026).</li><li>Beacon Behavioral Partners alone completed 4 outpatient psychiatry deals in Q3 2026, more than any other sponsor backed platform that quarter, per the same report.</li><li>The largest single deal touching psychiatry in 2026 was not a practice sale: Universal Health Services, which runs 182 hospitals and 110 outpatient behavioral health facilities, completed its purchase of the virtual psychiatry and therapy network Talkspace for about 835 million dollars (5.25 dollars a share) on August 17, 2026, after announcing the deal on March 9, 2026 (the Philadelphia Inquirer, August 24, 2026). UHS called it its biggest deal in 15 years.</li></ol>
+<h2 id="most-active-buyers">Most active buyers</h2>
+<p>Ownership and size are as published by each group or by the sources listed. Footprints are self reported and change often, especially for venture backed platforms still in a growth phase.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Most active buyers"><table style="min-width:480px"><thead><tr><th scope="col">Buyer</th><th scope="col">Backers, since</th><th scope="col">Footprint, per source</th></tr></thead><tbody><tr><td>Beacon Behavioral Partners</td><td>Latticework Capital, 2020</td><td>70 plus locations, 35 plus partnerships (Sep 2026)</td></tr><tr><td>ARC Psychiatry (ARC Health)</td><td>Thurston Group</td><td>5 Ohio clinics; ARC Health completed 18 mergers 2021 to 2023</td></tr><tr><td>Radial</td><td>General Catalyst</td><td>27 clinics, 100 plus clinicians, 7 states (Aug 2026)</td></tr><tr><td>Geode Health</td><td>KKR, 2021</td><td>7 states, including a Baylor Scott and White partnership clinic</td></tr><tr><td>Bloom Health Centers</td><td>New Harbor Capital, 2021</td><td>Maryland, DC and Virginia</td></tr><tr><td>PAX Health</td><td>HCAP Partners and Hamilton Lane, 2024</td><td>40 plus locations in NY, NJ, PA; telehealth in 35 plus states</td></tr><tr><td>Neuronetics (Greenbrook TMS)</td><td>Public, Nasdaq STIM</td><td>Interventional psychiatry clinics nationwide</td></tr><tr><td>Universal Health Services</td><td>Public, NYSE UHS</td><td>182 hospitals, 110 outpatient facilities, plus Talkspace</td></tr></tbody></table></div>
+<p>Firms named in this guide are trademarks of their owners, and this guide is not affiliated with or endorsed by any of them. To request a correction, use the Lucid contact page at <a href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest</a>.</p>
+<h2 id="the-buyers-one-by-one">The buyers, one by one</h2>
+<p><strong>Beacon Behavioral Partners.</strong> Backed by Latticework Capital since 2020, Beacon is built around outpatient psychiatry, medication management and treatment resistant depression. Behavioral Health Business (September 8, 2026) reported that Beacon added two Dallas Fort Worth providers, Prime Psychiatry (6 locations) and Invicta Healthcare (2 locations), both offering Spravato and TMS, bringing it to more than 70 locations across 35 plus partnerships. Earlier in 2026 it added Pure Psychiatry (17 locations, Michigan and Ohio) and entered Georgia through AR Psychiatric and Counseling Center. In a May 20, 2026 roundup on ARC Health&#x27;s own site, a Beacon representative described targeting outpatient psychiatry practices with proven quality and growth records, with substantial diligence on each. Beacon&#x27;s own website shows no operating content, so these facts rely on trade press and that ARC Health roundup.</p>
+<p><strong>ARC Psychiatry (ARC Health).</strong> ARC Health, backed by the healthcare focused private equity firm Thurston Group, runs a dedicated psychiatry brand, ARC Psychiatry, with 5 clinics in the greater Cleveland area (Beachwood, Canton, Medina, Westlake and Youngstown) offering medication management, therapy, TMS, telemedicine, genetic testing and psychological assessment. ARC Health&#x27;s own site says the wider company completed 18 mergers in its 2021 to 2023 roll up phase, and on November 12, 2025 it closed a 182 million dollar credit facility with Thurston to refinance existing debt. In the same May 2026 roundup, an ARC representative said its approach favors partnerships built on transparency, alignment and strong clinical quality.</p>
+<p><strong>Radial.</strong> General Catalyst backs Radial, built specifically for interventional psychiatry (TMS, Spravato and related high acuity treatments) through what its own site calls an AI guided clinical network. As of August 2026, Radial&#x27;s own site lists 27 clinics and more than 100 clinicians across California, Missouri, New York, South Carolina, Tennessee, Texas and Washington, plus virtual care, built mostly by acquisition in a single year: Fierce Healthcare (August 20, 2026) reported that Radial bought Mindful Health Solutions and TMS Health Partners, an MSO behind a network of brain medicine clinics, that same month.</p>
+<p><strong>Geode Health.</strong> KKR formed Geode Health in 2021 &quot;to increase access to mental health care,&quot; per KKR&#x27;s own release (June 9, 2021). Geode&#x27;s own site lists psychiatry, medication management, therapy, TMS and Spravato across 7 states (Georgia, Illinois, Nebraska, North Carolina, South Carolina, Texas and Wisconsin), including a partnership clinic with Baylor Scott and White in Dallas Fort Worth.</p>
+<p><strong>Bloom Health Centers.</strong> New Harbor Capital invested in Psych Associates of Maryland in July 2021, then merged it with Comprehensive Behavioral Health, a Northern Virginia and DC outpatient group founded in 2017, to form Bloom Health Centers in April 2022, per New Harbor Capital&#x27;s own site. Bloom offers psychiatry, psychotherapy, TMS and Spravato across Maryland, DC and Virginia, in outpatient and inpatient settings, aiming to &quot;harness the power of a care team model, coupled with advanced therapies,&quot; per New Harbor.</p>
+<p><strong>PAX Health.</strong> HCAP Partners and Hamilton Lane formed PAX Health in January 2024, per HCAP Partners&#x27; own site (November 2, 2025), then added Harris Psychiatric Services (January 2025), Richardson Psychiatric Associates (April 2025) and Neuropsychology and Counseling Associates (September 2025). PAX offers psychiatry, medication management, psychology and TMS across 40 plus locations in New York, New Jersey and Pennsylvania, with telehealth in 35 plus states, over 200 clinicians and 50,000 plus unique patients per HCAP. A meaningful part of its referral base is workers&#x27; compensation and independent medical exams, not only private pay psychiatry.</p>
+<p><strong>Neuronetics (Greenbrook TMS).</strong> A different kind of buyer: a public medical device maker that bought its own distribution channel. Greenbrook TMS grew by acquisition, closing on the 47 center Success TMS network across 6 states in July 2022, per a Greenbrook SEC filing, then combined with Neuronetics (Nasdaq: STIM), maker of the NeuroStar TMS device, in December 2024. The Greenbrook clinics, offering TMS and Spravato, brought in 26.2 million dollars in Q3 2026 revenue, up 20.1% year over year, per Neuronetics&#x27; own Q3 2026 results (filed November 4, 2026); CEO Dan Reuvers said the company is &quot;preparing for the introduction of an even more comprehensive offering with the introduction of psychedelics.&quot;</p>
+<p><strong>Universal Health Services.</strong> UHS is a psychiatric hospital system, not a practice roll up: it runs 182 hospitals and 110 outpatient behavioral health facilities. On August 17, 2026 it completed the 835 million dollar purchase of Talkspace, a virtual psychiatry and therapy network with about 6,000 therapists, announced March 9, 2026 (the Philadelphia Inquirer, August 24, 2026). UHS CEO Marc Miller described the goal as an integrated continuum between Talkspace&#x27;s platform and UHS&#x27;s hospitals, with cross referrals both ways: a strategic, inpatient first buyer weighing access and referral flow, not a medication management multiple.</p>
+<p><strong>Other active buyers.</strong> LifeStance Health and Mindpath Health, covered in Lucid&#x27;s guide to <a href="/guides/who-is-buying-behavioral-health-practices/">who is buying behavioral health practices</a>, also run active psychiatry specific acquisition programs. Mertz Taggart&#x27;s Q3 2026 report also noted that Health Catalyst Capital formed a new platform around a Midwest psychiatric care provider that quarter, though the target was not named.</p>
+<p><strong>A note on Talkiatry.</strong> Talkiatry, an in network psychiatry group, raised a 210 million dollar Series D round in early 2026 (Psychiatric Times, August 6, 2026). Olympic M&amp;A groups it with LifeStance, Mindpath and ARC among active, private equity backed psychiatry platforms, though no specific practice acquisition by Talkiatry turned up in these sources, so treat it mainly as a platform that recruits psychiatrists directly. Either way, it competes for the same psychiatrists a buyer needs to retain after your sale closes.</p>
+<h2 id="how-these-deals-are-structured">How these deals are structured</h2>
+<p>Olympic M&amp;A, an M&amp;A advisory firm that publishes psychiatry specific market research, describes three buyer categories, each with a different deal style (Olympic M&amp;A, May 2026):</p>
+<ol><li>Private equity backed psychiatry platforms (Beacon, Radial, Geode Health, Bloom, PAX and similar groups). These buyers &quot;acquire practices at a multiple, integrate them onto a shared platform,&quot; typically paying with a mix of cash, rollover equity of 10% to 30%, and earnouts.</li><li>Strategic acquirers and health systems (UHS is the clearest example here). These buyers typically offer &quot;all cash deals, less rollover, less earn out,&quot; and underwrite the purchase on strategic fit rather than a multiple alone.</li><li>Regional consolidators and smaller, often clinician owned aggregators. They &quot;typically pay lower multiples than national PE platforms,&quot; but can offer clinical autonomy and a faster close.</li></ol>
+<p>Multiples scale with size. Olympic M&amp;A&#x27;s 2026 psychiatry market update gives this breakdown, driven by payer mix, telepsychiatry penetration and service line depth:</p>
+<ol><li>Solo psychiatrist practices: 5 to 6.6 times normalized EBITDA.</li><li>Multi psychiatrist practices (3 to 10 psychiatrists): 5.5 to 7 times, with the strongest candidates moving above that range in a competitive process.</li><li>Platform scale practices (2 million dollars plus EBITDA, multi location, multi state): 7 to 10 times or more in a competitive process with PE backed psychiatry buyers.</li></ol>
+<p>The same report notes that TMS or Spravato service lines often command meaningfully higher multiples than pure medication management practices, because the growth story is clearer to a buyer. A separate source, the Behavioral Health Business Broker site, publishes a lower, broader range of 3 to 6 times adjusted EBITDA for psychiatry practices generally, with solo practices lacking NP or PA extenders near the bottom. That source flags owner compensation normalization as the single biggest swing factor, since it can move adjusted EBITDA by several hundred thousand dollars before any multiple is applied. Treat every range here as a starting point, not a quote for your practice; see <a href="/guides/how-is-a-medical-practice-valued/">how a medical practice is valued</a>.</p>
+<h2 id="what-psychiatry-buyers-look-for">What psychiatry buyers look for</h2>
+<p>Across the sources, the same factors keep coming up:</p>
+<ol><li>Payer mix. A mainly commercial or private pay caseload supports a higher multiple than a Medicaid heavy one, per Olympic M&amp;A and the Behavioral Health Business Broker site.</li><li>Provider structure. Multiple psychiatrists with independent patient panels, plus NP or PA extenders, raise value; a single founder psychiatrist whose patients are tied to them personally lowers it.</li><li>Service line depth. TMS, Spravato and other interventional lines raise value and are a named priority for LifeStance, Beacon and Radial alike. See <a href="/guides/best-tms-machine-for-psychiatry-practice/">best TMS machine for a psychiatry practice</a> and <a href="/guides/spravato-vs-ketamine-practice-costs/">Spravato vs ketamine practice costs</a>.</li><li>Telepsychiatry infrastructure and multi state reach, which attract more bidders per Olympic M&amp;A.</li><li>Clean financials and licensure history: normalized EBITDA, a documented add back file, and an uninterrupted DEA and state licensure history.</li><li>Culture and compliance fit. Executives at LifeStance, ARC Health and Beacon all named culture, clinical quality and compliance alignment as deciding factors in the May 2026 ARC Health roundup, not only price.</li><li>Corporate practice of medicine structure. State rules on who can own a medical practice often require an MSO style setup, management company on the business side, licensed clinicians on the clinical entity; this shows up as a diligence item across the sources.</li></ol>
+<p>Most of this still comes down to the books: accrual statements that separate payer categories and service lines, show revenue and margin per prescriber and per location, and tie collections to the bank. See <a href="/guides/how-to-prepare-a-medical-practice-for-sale/">how to prepare a medical practice for sale</a> and <a href="/guides/quality-of-earnings-report-practice-sale/">what a quality of earnings report is</a>.</p>
+<h2 id="how-to-compare-offers">How to compare offers</h2>
+<p>Two offers with the same headline multiple can be worth very different amounts. Line them up on the same page:</p>
+<ol><li>Cash at closing, after fees, debt payoff and taxes.</li><li>Rollover equity: how much, at what value, what rights it carries and when it can be sold. PE backed platforms typically ask for 10% to 30%; strategic buyers usually ask for less.</li><li>Earnouts and seller notes: the amounts, the conditions, and who controls the numbers that decide them.</li><li>Your pay after the sale: the compensation reset and productivity formula, especially if you keep seeing patients.</li><li>Clinician terms: what any employed psychiatrists, NPs or PAs are offered, since their retention can drive your earnout.</li><li>Non compete, term of employment and what happens if you leave early.</li><li>Clinical autonomy over medication management, TMS and Spravato referral pathways, and who decides on future growth.</li></ol>
+<p>Model each offer over five years with your CPA, and have a healthcare attorney read the paperwork before you sign anything. See <a href="/guides/private-equity-vs-mso-vs-independent-practice/">private equity vs MSO vs independent practice</a> and <a href="/guides/should-i-sell-my-practice-to-private-equity/">should I sell my practice to private equity</a>.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Who is buying psychiatry practices right now?</summary><p>Mostly private equity backed platforms built around medication management and interventional psychiatry, including Beacon Behavioral Partners, ARC Health&#x27;s ARC Psychiatry brand, Radial, Geode Health, Bloom Health Centers and PAX Health. Public strategic buyers are active too: Universal Health Services bought the virtual psychiatry network Talkspace, and device maker Neuronetics owns the Greenbrook TMS clinic network.</p></details><details><summary>What multiple do psychiatry practices sell for?</summary><p>Olympic M&amp;A&#x27;s 2026 market update puts solo psychiatrist practices at 5 to 6.6 times normalized EBITDA, multi psychiatrist practices at 5.5 to 7 times, and platform scale, multi state groups at 7 to 10 times or more. A separate source, Behavioral Health Business Broker, publishes a lower general range of 3 to 6 times. A formal valuation gives the number for your practice.</p></details><details><summary>Does adding TMS or Spravato change what a buyer will pay?</summary><p>Yes. Olympic M&amp;A says practices with significant TMS or Spravato service lines often command meaningfully higher multiples than pure medication management practices, and LifeStance, Beacon and Radial all point to interventional psychiatry as a priority in what they acquire.</p></details><details><summary>Will I keep my practice name and some ownership after a sale?</summary><p>It varies by buyer and deal structure. Private equity backed platforms commonly offer rollover equity of 10% to 30%, while strategic acquirers tend to pay more in cash with less rollover. Get any brand or equity promise in writing before you sign.</p></details><details><summary>How do I prepare my psychiatry practice for a buyer?</summary><p>Start one to two years out with accrual monthly books, revenue and margin split by prescriber, payer category and service line (medication management versus TMS versus Spravato), a documented add back file, and a clean DEA and state licensure history. Then hire a healthcare focused advisor and attorney before you take offers.</p></details><details><summary>What do other practice owners say about partnering with a platform like Beacon Behavioral Partners or Radial?</summary><p>We have not independently verified practice owner reviews of any specific buyer, and that feedback is rarely published. Before you sign, ask for direct reference calls with two or three practices that joined in the last 12 to 24 months, not only the buyer&#x27;s case studies, and ask about clinical autonomy, day to day support, and whether growth and staffing promises in the letter of intent were kept.</p></details><details><summary>Can Lucid help me sell my psychiatry practice?</summary><p>Lucid gets your books ready for a buyer&#x27;s review and models offers. It does not run the deal, value the practice, or give legal advice.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Every buyer starts with your financials. Lucid is bookkeeping, taxes, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account, and it makes a psychiatry practice ready for a buyer&#x27;s review:</p>
+<ol><li>CPA led monthly books, reconciled and closed, that tie to your tax returns.</li><li>Payer mix tracking and reconciliation, split by commercial, Medicaid and private pay, plus AR aging reports.</li><li>Revenue and margin reporting by prescriber, location and service line, so medication management, TMS and Spravato each show their own economics.</li><li>A worker classification review of W-2 and 1099 clinicians, including nurse practitioners and PAs, so your pay model holds up in diligence.</li><li>A documented add back file and owner compensation normalization kept apart from practice costs.</li><li>CFO planning: cash forecasting, a custom financial model, budget versus actuals and scenario planning to compare cash at closing, rollover equity, earnouts and your pay after the sale.</li><li>Year round tax planning, before and after the sale.</li></ol>
+<p>Lucid does not run the deal, value the practice, or give legal advice, and it does not run billing or file claims. Your advisor, valuation firm and attorney do the deal work, using the numbers Lucid keeps. Most practices are live in about 24 hours, with catch up work scoped first if your books are behind. Support is 24/7.</p>
+<p>Lucid starts from $130 a month when paid yearly ($150 a month when paid monthly), no setup fee. See your price on the <a href="/pricing">pricing page</a> calculator. See <a href="/specialty/behavioral-health">Lucid for behavioral health and psychiatry practices</a> and <a href="/guides/best-ehr-for-psychiatry-practices/">best EHR for psychiatry practices</a>.</p>
+<!-- GATE:testimonial -->
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/best-ehr-for-psychiatry-practices/">Best EHR for Psychiatry Practices</a></li><li><a href="/guides/best-tms-machine-for-psychiatry-practice/">Which TMS machine should my psychiatry practice buy</a></li><li><a href="/guides/spravato-vs-ketamine-practice-costs/">Spravato or ketamine: which costs a practice more</a></li><li><a href="/guides/how-to-prepare-a-medical-practice-for-sale/">How do I prepare my practice for sale</a></li><li><a href="/guides/quality-of-earnings-report-practice-sale/">What is a quality of earnings report for a practice sale</a></li><li><a href="/guides/how-is-a-medical-practice-valued/">How is a medical practice valued, and what is mine worth</a></li><li><a href="/guides/private-equity-vs-mso-vs-independent-practice/">Sell to PE, join an MSO, or stay independent</a></li><li><a href="/guides/should-i-sell-my-practice-to-private-equity/">Should I sell my practice to private equity</a></li><li><a href="/guides/how-to-choose-a-healthcare-m-and-a-advisor/">How do I choose an M&amp;A advisor for my practice</a></li><li><a href="/guides/who-is-buying-behavioral-health-practices/">Who is buying behavioral health practices</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
