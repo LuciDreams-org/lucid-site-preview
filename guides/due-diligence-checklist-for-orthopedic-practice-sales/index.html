@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Due Diligence Checklist for an Orthopedic Practice Sale</title>
+<meta name="description" content="Orthopedic practice sale due diligence: ASC and ancillary entity carve-outs, implant consignment inventory, surgeon production data, and payer mix risk." />
+<link rel="canonical" href="https://www.lucid.now/guides/due-diligence-checklist-for-orthopedic-practice-sales/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Due Diligence Checklist for an Orthopedic Practice Sale" />
+<meta property="og:description" content="Orthopedic practice sale due diligence: ASC and ancillary entity carve-outs, implant consignment inventory, surgeon production data, and payer mix risk." />
+<meta property="og:url" content="https://www.lucid.now/guides/due-diligence-checklist-for-orthopedic-practice-sales/" />
+<meta name="twitter:title" content="Due Diligence Checklist for an Orthopedic Practice Sale" />
+<meta name="twitter:description" content="Orthopedic practice sale due diligence: ASC and ancillary entity carve-outs, implant consignment inventory, surgeon production data, and payer mix risk." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Due Diligence Checklist for an Orthopedic Practice Sale","description":"Orthopedic practice sale due diligence: ASC and ancillary entity carve-outs, implant consignment inventory, surgeon production data, and payer mix risk.","datePublished":"2026-12-04","dateModified":"2026-12-04","mainEntityOfPage":"https://www.lucid.now/guides/due-diligence-checklist-for-orthopedic-practice-sales/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"Due Diligence Checklist for an Orthopedic Practice Sale","item":"https://www.lucid.now/guides/due-diligence-checklist-for-orthopedic-practice-sales/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does every ancillary a practice owns need its own due diligence file?","acceptedAnswer":{"@type":"Answer","text":"Effectively yes. An ASC, imaging, physical therapy or DME line that sits in a separate legal entity needs its own ownership roster, financials and equipment records, reviewed on its own rather than blended into the core practice's numbers, because its tax treatment and sometimes its buyer can differ from the core practice."}},{"@type":"Question","name":"What implant records does a buyer check before closing?","acceptedAnswer":{"@type":"Answer","text":"Current vendor agreements with pricing and rebate terms, whether each contract transfers on a change of ownership, consignment versus owned inventory status, and usage reports that tie lot numbers to billed cases and vendor invoices for the trailing one to two years."}},{"@type":"Question","name":"Why do buyers care so much about one or two surgeons' production?","acceptedAnswer":{"@type":"Answer","text":"Because a buyer is pricing future earnings, not just past ones, and a practice where most revenue follows a small number of surgeons carries more risk if one of them retires, cuts back or leaves. Buyers compare production, case volume and referral concentration by surgeon for exactly this reason."}},{"@type":"Question","name":"What should a multi-surgeon group have ready on governance and ownership?","acceptedAnswer":{"@type":"Answer","text":"A current operating or shareholder agreement with the buy-in and buy-out formulas spelled out, an accurate cap table showing when each surgeon joined and their ownership percentage, and a written answer to any split between surgeons who want near-term liquidity and those who do not."}},{"@type":"Question","name":"Does workers' compensation or personal injury revenue hurt a practice's sale value?","acceptedAnswer":{"@type":"Answer","text":"Not automatically, but it changes how a buyer reads the numbers. These payer categories can represent a much larger share of accounts receivable than their share of claims, with slower, less certain collection, so buyers expect that revenue tracked and reported separately rather than blended with standard insurance."}},{"@type":"Question","name":"Is this checklist instead of the general due diligence checklist, or in addition to it?","acceptedAnswer":{"@type":"Answer","text":"In addition. The general due diligence checklist for selling a medical practice covers the financial, legal, compliance and operational categories every practice sale goes through. This page covers only the layer that is specific to an orthopedic group on top of that."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>Due diligence checklist for an orthopedic practice sale</h1>
+    <p class="updated">Updated December 4, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Due diligence checklist for an orthopedic practice sale</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>Orthopedic practice sales go through the same four due diligence categories as any practice sale, financial, legal, compliance and operational, covered in the general <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist for selling a medical practice</a>. What is different for orthopedics is a layer of records a generic checklist does not mention: separate diligence packets for an ambulatory surgery center (ASC), imaging, physical therapy or durable medical equipment (DME) line that usually sits in its own legal entity, as the sibling guide on <a href="/guides/asset-sale-vs-stock-sale-for-orthopedic-practices/">asset sale vs. stock sale for orthopedic practices</a> covers from the tax side, implant and device vendor agreements with consignment inventory that a buyer treats as its own working-capital question, surgeon-specific production and case-volume data, multi-surgeon governance and buy-in or buy-out agreements, and a workers&#x27; compensation and personal injury payer mix that behaves nothing like standard insurance on a buyer&#x27;s revenue-quality review. This page covers only that orthopedic-specific layer. Confirm every item with your CPA and a healthcare attorney before you sign anything.</p>
+<h2 id="orthopedic-specific-requests-at-a-glance">Orthopedic-specific requests, at a glance</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Orthopedic-specific requests, at a glance"><table style="min-width:480px"><thead><tr><th scope="col">Request</th><th scope="col">What it tests</th><th scope="col">Who usually has to produce it</th></tr></thead><tbody><tr><td>Ancillary entity diligence packets (ASC, imaging, PT, DME)</td><td>Whether each separately owned line has its own clean, complete records instead of being blended into the core practice</td><td>You, each entity&#x27;s own manager or co-owners, and your attorney</td></tr><tr><td>Implant and device vendor agreements, consignment inventory</td><td>Whether implant pricing, rebates and consigned stock are documented, transferable and reconciled to usage</td><td>Your OR or materials manager, vendor reps, and your CPA</td></tr><tr><td>Surgeon-specific production and case-volume data</td><td>Whether earnings are broadly shared across the group or concentrated in one or two surgeons</td><td>Your billing or practice management system, and each surgeon</td></tr><tr><td>Multi-surgeon governance and buy-in or buy-out agreements</td><td>Whether ownership, succession and partner economics are documented, current and enforceable</td><td>You and your attorney</td></tr><tr><td>Workers&#x27; compensation and personal injury payer mix</td><td>Whether a meaningful share of revenue sits in slow-pay, high-denial receivables that do not behave like standard insurance</td><td>Your billing team or RCM vendor</td></tr></tbody></table></div>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>We based this list on due diligence frameworks and buyer underwriting guides that healthcare M&amp;A advisory firms and specialty billing publications publish on their own sites, checked December 4, 2026. Lucid provides bookkeeping, tax and CFO services for medical and dental practices and is covered separately in this guide where relevant. Company and firm names here are trademarks of their respective owners, and this guide is not affiliated with or endorsed by any of them. To request a correction, use the Lucid contact page at <a href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest</a>.</p>
+<h2 id="ancillary-entity-due-diligence-packets-why-one-orthopedic-deal-is-often-several-files">Ancillary entity due diligence packets: why one orthopedic deal is often several files</h2>
+<p>The sibling guide on <a href="/guides/asset-sale-vs-stock-sale-for-orthopedic-practices/">asset sale vs. stock sale for orthopedic practices</a> already covers why an ASC, in-house imaging, physical therapy or a DME program frequently sits in a separate legal entity from the core practice, sometimes with a different ownership group, and why each entity can face its own tax treatment. For due diligence specifically, that same structure means a buyer&#x27;s document request is not one list, it is one list per entity. M&amp;A advisory firm Auxo Capital Advisors states the underwriting problem directly: a practice that owns an ambulatory surgery center &quot;may need a different diligence and ownership analysis from one that merely sends appropriate cases to an independent surgery center,&quot; and that physical therapy, imaging and ASC adjacency &quot;can also expose the practice to equipment replacement, staffing, utilization, reimbursement, and compliance considerations&quot; on top of whatever the core practice already has to show.</p>
+<p>Auxo also frames the scope question a buyer wants answered before diligence even gets deep: &quot;buyers should not have to discover late in diligence which revenue streams, ownership interests, leases, or equipment belong to the transaction.&quot; In practice, that means every ancillary line needs its own answer to who owns it, whether it is actually included in this sale, and whether its records can be produced separately from the core practice&#x27;s books rather than reconstructed under deadline.</p>
+<p>Gather now:</p>
+<ol><li>A current ownership roster for each ancillary entity (ASC, imaging, physical therapy, DME), confirmed against the core practice&#x27;s own ownership roster, since the two groups are not always the same people.</li><li>Entity-level financials for each ancillary, separate from the core practice&#x27;s profit and loss, so collections, margin and staffing for that line can be reviewed on its own.</li><li>Equipment leases, service contracts and any facility joint venture agreements tied specifically to an ancillary entity.</li><li>A one-page scope note for each ancillary stating plainly whether it is included in this transaction, since Auxo&#x27;s warning about discovering ownership gaps late in diligence applies directly here.</li></ol>
+<h2 id="implant-and-device-vendor-agreements-and-consignment-inventory-tracking">Implant and device vendor agreements, and consignment inventory tracking</h2>
+<p>This is the item a generic checklist has no reason to mention and an orthopedic buyer checks closely. Most orthopedic practices and surgery centers do not buy implants outright ahead of use. Industry guidance on consignment medical supplies, published by CASRAI, describes the standard arrangement: &quot;consignment medical supplies are products that a manufacturer or supplier stores at a hospital or clinic while the supplier still owns them,&quot; with &quot;ownership passes to the facility only when the products are used, and the supplier then invoices at a price agreed in advance.&quot; Under either a buyer-managed or vendor-managed version of that arrangement, the facility reports what it used, and that usage report is what triggers ownership transfer and billing, which is also why batch, lot and serial numbers &quot;are carried in the usage messages so that stock can be reconciled accurately.&quot;</p>
+<p>Auxo Capital Advisors ties this directly to what a buyer underwrites in an orthopedic deal: &quot;implant inventory policy deserves the same treatment&quot; as other capital-intensive items, because &quot;consigned devices may reduce working-capital investment if vendor terms are stable and transferable, while owned inventory can require more cash tied up in supplies, obsolescence controls, and count procedures.&quot; The same source goes further on the margin side: &quot;implant margins, device purchasing, and vendor consignment arrangements can create a different boundary case. Favorable implant pricing, rebates, or consigned inventory may support historical EBITDA when contracts are transferable and usage patterns are well documented.&quot; Read the other way, undocumented usage patterns or a vendor agreement that does not survive a change of ownership is exactly the kind of finding that can reduce what a buyer is willing to credit in reported earnings, separate from whatever a quality of earnings review does to the rest of the practice&#x27;s numbers.</p>
+<p>Auxo&#x27;s broader valuation guide lists the underlying documents this way: &quot;equipment schedules, lease contracts, inventory counts, implant usage reports, and vendor agreements show whether reported EBITDA depends on deferred replacement spending, favorable device financing, or inventory practices that must be funded after closing.&quot; None of that is a one-time pull. It is a set of records a practice either already keeps current or has to reconstruct, vendor by vendor, under deadline.</p>
+<p>Gather now:</p>
+<ol><li>Current implant and device vendor agreements, including pricing, rebate terms and whether each contract transfers on a change of ownership or requires vendor consent.</li><li>Consignment versus owned inventory status for each major implant line, with the buyer-managed or vendor-managed arrangement documented for each vendor.</li><li>Usage reports tying lot and serial numbers to billed cases, reconciled against vendor invoices, for at least the trailing 12 to 24 months.</li><li>An inventory count and obsolescence policy for any owned, non-consigned stock.</li><li>Any recall notices received and how each was handled, matched against the lot-level usage records above.</li></ol>
+<h2 id="surgeon-specific-production-and-case-volume-data">Surgeon-specific production and case-volume data</h2>
+<p>Orthopedic groups are often built around a small number of high-producing surgeons, and buyers underwrite that concentration explicitly rather than taking group-level earnings at face value. Auxo Capital Advisors states the risk plainly: concentration in one high-producing surgeon can represent a large portion of professional fees, procedures, ancillary utilization and facility-related value. The same source describes exactly what a buyer compares: production by surgeon and subspecialty, clinic and operating-room capacity, new-patient access, scheduling backlog, referral-source concentration, and the expected effect of retirement, employment changes or reduced clinical time. Groups with broader surgeon coverage and repeatable recruiting infrastructure present lower underwriting risk than those dependent on a small number of productive owner-surgeons, per the same guide.</p>
+<p>On the revenue side, Auxo&#x27;s valuation guide describes the reconciliation a buyer expects to see: practices typically reconcile collections and wRVU or other productivity measures by surgeon, evaluate tenure and expected post-close participation, and separate durable practice demand from volume concentrated in one high-producing surgeon. Its multiples guide adds that provider mix review covers revenue and cases by surgeon, tenure, specialty coverage, advanced practice provider utilization, recruiting needs, retirement risk and employment terms. The point of all of it is transferability. A buyer wants to know how much of the practice&#x27;s earnings follow a chart or a reputation that may not be there in three years, versus how much is spread across a group that can sustain patient flow with existing or recruitable staff.</p>
+<p>Gather now:</p>
+<ol><li>Revenue, collections and case volume broken out by surgeon and by subspecialty, for at least the trailing two to three years.</li><li>Each surgeon&#x27;s age, tenure, employment terms and any known retirement timeline or reduction in clinical hours.</li><li>Operating-room and clinic capacity utilization by surgeon, including scheduling backlog and new-patient access.</li><li>A recruiting history: time to fill prior openings, compensation guarantees offered, and referral development for any new surgeon added in recent years.</li></ol>
+<h2 id="multi-surgeon-group-governance-and-buy-in-or-buy-out-agreements">Multi-surgeon group governance and buy-in or buy-out agreements</h2>
+<p>A multi-surgeon orthopedic group is not one owner, and a buyer&#x27;s legal and compliance review checks whether the people who actually hold equity, and the terms under which they joined or can leave, are documented rather than informal. Auxo Capital Advisors frames surgeon alignment as one of the defining underwriting issues in orthopedic practice M&amp;A, because clinical productivity, reputation, call coverage, referral relationships and leadership often remain concentrated in a relatively small group of surgeons, and ties it directly to deal terms: a buyer may need to reset owner distributions into a post-close compensation structure, preserve productivity incentives, fund recruitment guarantees, or create governance rights for the surgeons who continue to lead the clinical organization.</p>
+<p>Succession and generational misalignment inside the group are a separate, related finding a buyer&#x27;s team watches for. The same source notes that senior surgeon-owners may want liquidity and reduced administrative responsibility while younger surgeon-owners may prioritize future autonomy, equity participation and compensation upside, and recommends the group address that misalignment before launching a sale process, not during it. That advice applies directly to a group&#x27;s buy-in and buy-out terms: how a new surgeon earns equity, what a retiring or departing surgeon is paid for their interest, and how an ASC or other ancillary entity&#x27;s own membership interests are valued separately from the practice (a point the <a href="/guides/asset-sale-vs-stock-sale-for-orthopedic-practices/">asset sale vs. stock sale sibling guide</a> covers on the tax side) are all documents a buyer&#x27;s attorney expects to see before closing, not terms negotiated for the first time mid-deal.</p>
+<p>Gather now:</p>
+<ol><li>The group&#x27;s current operating agreement or shareholder agreement, including every amendment, with the buy-in formula for a new surgeon and the buy-out formula for a departing or retiring one.</li><li>A cap table or equity roster showing when each surgeon joined, their current ownership percentage, and any vesting schedule still running.</li><li>Governance documents showing how major decisions, including a sale, are approved among the surgeon-owners.</li><li>A written summary of any known generational split in goals among the owners (near-term liquidity versus long-term autonomy), discussed with your attorney before a buyer&#x27;s team finds it on their own.</li><li>Separate membership or ownership records for any ASC or other ancillary entity, since its buy-in and buy-out terms, and its owners, are not always identical to the core practice&#x27;s.</li></ol>
+<h2 id="workers-compensation-and-personal-injury-payer-mix-a-revenue-quality-question">Workers&#x27; compensation and personal injury payer mix: a revenue-quality question</h2>
+<p>Orthopedics sees more workers&#x27; compensation and personal injury volume than most specialties, and that payer mix behaves differently enough from standard insurance that a buyer&#x27;s revenue-quality review treats it as its own line item. Healthcare billing firm Maia describes workers&#x27; compensation as &quot;a meaningful and high-value slice of orthopaedic volume&quot; that nonetheless &quot;generates a disproportionate share of denials, delayed payments, and staff hours&quot; because authorization rules, claim verification requirements and payment timelines vary by state and payer, and &quot;missing a window can forfeit payment entirely.&quot;</p>
+<p>Personal injury receivables carry a different kind of risk. Maia&#x27;s guide to personal injury and auto accident billing states that these receivables &quot;move on legal timelines, not payer timelines,&quot; and that a letter of protection, &quot;an agreement, typically from the patient&#x27;s attorney, to pay the practice&#x27;s bill from any settlement proceeds,&quot; means &quot;no settlement, a small settlement, or a negotiated reduction can all reduce or eliminate payment.&quot; The same guide warns that blending personal injury accounts into overall accounts receivable &quot;masks collection problems&quot; that only show up when that category is tracked separately.</p>
+<p>A retrospective study of one Illinois orthopaedic clinic, covering 117,682 visits from 2006 through 2014 and published in 2015, shows how far that mismatch can run at a single practice: workers&#x27; compensation patients made up 58.8% of total claims but 87% of accounts receivable, and personal injury patients made up 5.2% of claims but 11% of AR, while PPO, Blue Cross and Medicare claims, about 36% of total volume, held only 2% of AR. The same study reported collection rates of 68% for workers&#x27; compensation and 51% for personal injury, against collection times measured in years (764 to 1,342 days) rather than the 8 to 15 days reported for the standard payers. That is one clinic&#x27;s data from one period, not a universal benchmark, but it illustrates exactly the pattern a buyer&#x27;s diligence team is checking for: a payer mix that looks fine on a claims-count basis can be carrying a disproportionate, slow-moving share of a practice&#x27;s actual receivables.</p>
+<p>Gather now:</p>
+<ol><li>Revenue and accounts receivable broken out by payer category, specifically separating workers&#x27; compensation and personal injury from commercial, Medicare and Medicaid, not blended into one total.</li><li>Average days to payment by payer category, since workers&#x27; compensation and personal injury move on different timelines than standard insurance and a blended AR-days figure hides that.</li><li>A current letter of protection and lien tracking log, with attorney contact information and case status for each open personal injury account.</li><li>Authorization and claim verification policies for workers&#x27; compensation intake, and any recent denial pattern tied to missed authorization windows.</li><li>Historical collection rate and write-off history for workers&#x27; compensation and personal injury accounts, separate from the collection rate on standard payers.</li></ol>
+<h2 id="how-this-adds-to-the-diligence-timeline">How this adds to the diligence timeline</h2>
+<p>The hub checklist&#x27;s general ranges still apply: an institutional buyer&#x27;s due diligence typically runs 60 to 90 days once it starts, and the fastest sellers start gathering records before a letter of intent exists. Two orthopedic-specific items can add real time on top of that if they are not already in order. An ancillary entity whose ownership, financials or equipment records were never kept separate from the core practice has to be untangled under deadline, the exact late-diligence discovery problem Auxo&#x27;s guidance above warns against. And implant vendor agreements that do not plainly state whether they transfer on a change of ownership have to go back to the vendor for a written answer, which runs on the vendor&#x27;s schedule, not the deal&#x27;s.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Does every ancillary a practice owns need its own due diligence file?</summary><p>Effectively yes. An ASC, imaging, physical therapy or DME line that sits in a separate legal entity needs its own ownership roster, financials and equipment records, reviewed on its own rather than blended into the core practice&#x27;s numbers, because its tax treatment and sometimes its buyer can differ from the core practice.</p></details><details><summary>What implant records does a buyer check before closing?</summary><p>Current vendor agreements with pricing and rebate terms, whether each contract transfers on a change of ownership, consignment versus owned inventory status, and usage reports that tie lot numbers to billed cases and vendor invoices for the trailing one to two years.</p></details><details><summary>Why do buyers care so much about one or two surgeons&#x27; production?</summary><p>Because a buyer is pricing future earnings, not just past ones, and a practice where most revenue follows a small number of surgeons carries more risk if one of them retires, cuts back or leaves. Buyers compare production, case volume and referral concentration by surgeon for exactly this reason.</p></details><details><summary>What should a multi-surgeon group have ready on governance and ownership?</summary><p>A current operating or shareholder agreement with the buy-in and buy-out formulas spelled out, an accurate cap table showing when each surgeon joined and their ownership percentage, and a written answer to any split between surgeons who want near-term liquidity and those who do not.</p></details><details><summary>Does workers&#x27; compensation or personal injury revenue hurt a practice&#x27;s sale value?</summary><p>Not automatically, but it changes how a buyer reads the numbers. These payer categories can represent a much larger share of accounts receivable than their share of claims, with slower, less certain collection, so buyers expect that revenue tracked and reported separately rather than blended with standard insurance.</p></details><details><summary>Is this checklist instead of the general due diligence checklist, or in addition to it?</summary><p>In addition. The <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">general due diligence checklist for selling a medical practice</a> covers the financial, legal, compliance and operational categories every practice sale goes through. This page covers only the layer that is specific to an orthopedic group on top of that.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid is bookkeeping, taxes, tax credits and CFO services for medical and dental practices, with a dedicated CPA on every account. For an orthopedic group preparing for a sale, the piece Lucid covers well is the financial record keeping underneath the orthopedic-specific items above.</p>
+<ol><li>Separate books for the core practice and for any ASC, imaging, physical therapy or DME entity, so the ownership and financial records a buyer&#x27;s diligence team asks for are already apart, not reconstructed under deadline.</li><li>Production and collections reporting by surgeon, so the concentration data a buyer reviews is a ready export instead of a research project.</li><li>Accounts receivable aging split by payer category, including workers&#x27; compensation and personal injury separate from commercial and government payers, so a slow-moving receivable shows up in monthly reporting instead of a diligence surprise.</li><li>CFO planning, including cash forecasting and scenario modeling, so a multi-surgeon group can compare how different buy-out terms or deal structures affect each owner before anyone signs.</li></ol>
+<p>Lucid does not run the deal, value the practice, negotiate implant vendor contracts, track consignment inventory, set governance or buy-in and buy-out terms, or handle billing, claims or workers&#x27; compensation collections. Your attorney, materials manager and billing or RCM team handle those pieces; Lucid keeps the financial records ready for all of them.</p>
+<p>From $130 a month when paid yearly ($150 a month when paid monthly), no setup fee. See your price on the <a href="/pricing">pricing page</a> calculator, or see <a href="/specialty/orthopedics">Lucid for orthopedic practices</a>. For the broader financial and legal checklist, read <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist for selling a medical practice</a>, <a href="/guides/who-is-buying-orthopedic-practices/">who is buying orthopedic practices</a>, <a href="/guides/orthopedic-ancillary-services-roi/">which ancillary services pay off for an orthopedic practice</a>, and compare <a href="/guides/best-orthopedic-billing-companies/">orthopedic billing companies</a>.</p>
+<!-- GATE:testimonial -->
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/due-diligence-checklist-selling-a-medical-practice/">What will a buyer ask for in practice sale due diligence</a></li><li><a href="/guides/asset-sale-vs-stock-sale-for-orthopedic-practices/">Asset Sale vs. Stock Sale for Orthopedic Practices</a></li><li><a href="/guides/who-is-buying-orthopedic-practices/">Who is buying orthopedic practices</a></li><li><a href="/guides/orthopedic-ancillary-services-roi/">Which ancillaries pay off for an orthopedic practice</a></li><li><a href="/guides/best-orthopedic-billing-companies/">Best Orthopedic Billing Companies</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
