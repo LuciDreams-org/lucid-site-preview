@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>What a dental practice sale adds to due diligence</title>
+<meta name="description" content="Dental due diligence beyond the general checklist: hygiene production, PPO fee schedules, OSHA sterilization records, DSO items, ownership rules." />
+<link rel="canonical" href="https://www.lucid.now/guides/due-diligence-checklist-for-dental-practice-sales/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="What a dental practice sale adds to due diligence" />
+<meta property="og:description" content="Dental due diligence beyond the general checklist: hygiene production, PPO fee schedules, OSHA sterilization records, DSO items, ownership rules." />
+<meta property="og:url" content="https://www.lucid.now/guides/due-diligence-checklist-for-dental-practice-sales/" />
+<meta name="twitter:title" content="What a dental practice sale adds to due diligence" />
+<meta name="twitter:description" content="Dental due diligence beyond the general checklist: hygiene production, PPO fee schedules, OSHA sterilization records, DSO items, ownership rules." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"What a dental practice sale adds to due diligence","description":"Dental due diligence beyond the general checklist: hygiene production, PPO fee schedules, OSHA sterilization records, DSO items, ownership rules.","datePublished":"2026-12-04","dateModified":"2026-12-04","mainEntityOfPage":"https://www.lucid.now/guides/due-diligence-checklist-for-dental-practice-sales/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"What a dental practice sale adds to due diligence","item":"https://www.lucid.now/guides/due-diligence-checklist-for-dental-practice-sales/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does a DSO buyer check that a solo dentist buyer usually does not?","acceptedAnswer":{"@type":"Answer","text":"Added back EBITDA with owner expenses documented, hygiene production as a share of revenue, worker classification for associate dentists, remaining lease term against a seven to ten year expectation, and the rollover equity portion of the deal. A solo dentist buyer's checklist is generally shorter and skips most of these."}},{"@type":"Question","name":"How deep does a buyer look at production and collections?","acceptedAnswer":{"@type":"Answer","text":"Beyond a general total, expect a request for production and collections for the last five years and year to date, split by each dentist and each hygienist, plus monthly hours worked per provider so production per hour can be compared across the team."}},{"@type":"Question","name":"What PPO records will a buyer ask for?","acceptedAnswer":{"@type":"Answer","text":"Which networks you participate in directly versus through a lease or rental arrangement, the current fee schedule and last negotiation date for each network, your payer mix by plan, and your write off percentage and its trend."}},{"@type":"Question","name":"What sterilization and infection control records does a buyer check?","acceptedAnswer":{"@type":"Answer","text":"Sterilization monitoring logs covering mechanical, chemical and biological (weekly spore test) results, a written infection prevention policy with a named coordinator, and clinical staff training records, alongside bloodborne pathogen training records and a plan for transferring employee exposure and medical records to the buyer."}},{"@type":"Question","name":"Does a buyer check who is allowed to own my practice?","acceptedAnswer":{"@type":"Answer","text":"Yes, in most states. The entity buying your clinical assets usually has to be owned by licensed dentists under your state's corporate practice of dentistry rule, and a DSO deal is typically structured as two separate purchases (clinical assets and non clinical assets) to fit that rule."}},{"@type":"Question","name":"What happens to in-house lab or CAD CAM milling equipment in the sale?","acceptedAnswer":{"@type":"Answer","text":"It is valued as part of the equipment appraisal, separately from goodwill (the patient base, hygiene schedule, payer mix and location). A CAD CAM mill and sterilization room equipment are typically listed as their own line items, alongside imaging equipment such as a CBCT or panoramic unit, which is often the single most valuable piece in the practice."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>What a dental practice sale adds to due diligence</h1>
+    <p class="updated">Updated December 4, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / What a dental practice sale adds to due diligence</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>A dental practice sale runs through the same four due diligence categories as any medical practice sale (financial, legal and corporate, compliance, operational), covered in <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">the general due diligence checklist</a>. Dental adds a layer on top of that: production and collections split out by dentist and by hygienist, PPO fee schedules and write off trends, who is legally allowed to own the entity that holds your license, and a deeper compliance file built around sterilization monitoring, bloodborne pathogen records and DEA controlled substance logs. If the buyer is a dental support organization (DSO) rather than another dentist, the list gets heavier again, with added back EBITDA, rollover equity and lease term requirements that a solo dentist buyer would not ask for.</p>
+<h2 id="where-dental-diligence-adds-to-the-general-checklist">Where dental diligence adds to the general checklist</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Where dental diligence adds to the general checklist"><table style="min-width:480px"><thead><tr><th scope="col">Category</th><th scope="col">General checklist (see the hub guide)</th><th scope="col">What a dental sale adds</th></tr></thead><tbody><tr><td>Financial</td><td>Three years of statements, tax returns, AR aging</td><td>Production and collections by dentist and by hygienist, monthly hours worked per provider, PPO payer mix and write off trend, office fee schedule and its last update date</td></tr><tr><td>Legal and corporate</td><td>Entity documents, lease, litigation history</td><td>Who is allowed to own the entity that buys your clinical assets under your state&#x27;s corporate practice of dentistry rules</td></tr><tr><td>Compliance</td><td>Licenses, HIPAA, malpractice history</td><td>State dental board license status, DEA registration and controlled substance logs, sterilization monitoring records, bloodborne pathogen training and medical record transfer, infection prevention policy</td></tr><tr><td>Operational</td><td>Staff roster, equipment inventory, EHR</td><td>Case acceptance rate, recare percentage, in-house lab or CAD CAM mill and imaging equipment appraisal, credentialing status per payer</td></tr></tbody></table></div>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>We based the dental-specific items on due diligence checklists, equipment appraisal guidance and compliance summaries that dental M&amp;A advisory, consulting and law firms, and the Centers for Disease Control and Prevention (CDC), publish on their own sites, checked December 4, 2026. This page builds on, and does not repeat, the four category basics in the general due diligence checklist linked above. Lucid provides bookkeeping, tax and CFO services for medical and dental practices and is covered separately in this guide where relevant. Company and firm names here are trademarks of their respective owners, and this guide is not affiliated with or endorsed by any of them. To request a correction, use the Lucid contact page at <a href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest</a>.</p>
+<h2 id="financial-what-a-dental-buyer-adds">Financial: what a dental buyer adds</h2>
+<p>Dental Exit Group&#x27;s checklist asks for production and collections by provider, each dentist and each hygienist, for five years and year to date, plus monthly hours worked per provider so production per hour can be compared across the team. It defines the collection rate as collections divided by adjusted production, multiplied by 100, and asks for the office fee schedule and the date it was last updated.</p>
+<p>PPO Negotiation Solutions, a firm focused on dental payer contracts, lists what a buyer should confirm before closing: which PPOs the practice participates in directly versus through a leased or rented network, the current fee schedule and last negotiation date for each network, the payer mix by PPO (the top three to five plans usually drive most of the revenue), the write off percentage and its trend year over year, and the credentialing status of each provider. The same source flags write offs above 40 percent of production, fee schedules unchanged for three or more years, and credentialing that does not transfer cleanly to a new owner as recurring patterns worth a closer look.</p>
+<p>Gather now:</p>
+<ol><li>Production and collections for the last five years and year to date, split by each dentist and each hygienist, with monthly hours worked per provider.</li><li>Your office fee schedule, with the date it was last updated.</li><li>A list of every PPO you participate in directly, and any network reaching your patients through a lease or rental arrangement you did not sign directly.</li><li>The current fee schedule and last negotiation date for each network, plus the payer mix percentage by plan.</li><li>Your write off percentage and how it has trended year over year.</li><li>Credentialing status, by payer, for every provider on the team.</li></ol>
+<h2 id="legal-and-corporate-who-is-allowed-to-own-your-practice">Legal and corporate: who is allowed to own your practice</h2>
+<p>This is the piece a general medical practice checklist does not need to cover in the same way. Most states restrict who may own a dental practice under what is commonly called the corporate practice of dentistry doctrine. Dental Exit Group&#x27;s guide to practice ownership names several states: in Texas, California, Ohio and North Carolina, owning, managing or running the office itself counts as practicing dentistry and requires a license; in Florida, only a licensed dentist, or a professional corporation or LLC owned by dentists, may employ dentists; New York and Illinois require professional entities to be owned exclusively by licensed dentists; and Arizona allows a non dentist owner only if the practice registers with the state board.</p>
+<p>That rule shapes how a sale, especially to a DSO, has to be structured. The same guide describes a typical DSO deal as two agreements: a purchase of the clinical assets by a professional entity owned by licensed dentists where state law requires it, and a separate purchase of the non clinical assets by the DSO. For a buyer using an SBA loan, it points to the SBA&#x27;s SOP 50 10 8.1 requirement that lenders document an ownership structure meeting state licensing requirements. It frames the questions to settle before signing as who will own the entity buying the clinical assets, who will own and control patient records after closing, and who makes final employment decisions for hygienists and assistants.</p>
+<p>Gather now:</p>
+<ol><li>Confirmation from your attorney of what your state&#x27;s corporate practice of dentistry rule requires for the entity that will buy your clinical assets.</li><li>Your current entity structure and who holds the dental license tied to it.</li><li>Clarity on who will own and control patient records after closing, and who will make hiring and firing decisions for clinical staff.</li></ol>
+<h2 id="compliance-the-richest-category-for-a-dental-sale">Compliance: the richest category for a dental sale</h2>
+<p>A general practice checklist asks for licenses, HIPAA records and malpractice history. A dental sale goes several layers deeper into infection control and controlled substances specifically, because these are the records a dental board or the Drug Enforcement Administration can act on independently of the sale.</p>
+<p><strong>Sterilization monitoring.</strong> The CDC&#x27;s guidance on dental settings says a spore test, also called a biological indicator, should be used at least weekly on each sterilizer, with a biological indicator and control from the same lot number, and for every load containing an implantable device. Monitoring records covering mechanical, chemical and biological checks should be kept long enough to satisfy state and local requirements, since the CDC sets no single federal retention period. A buyer&#x27;s review checks whether this log is current and complete, not just whether the autoclave works.</p>
+<p><strong>Infection prevention program.</strong> The CDC&#x27;s administrative guidance calls for one person with infection prevention training, an infection prevention coordinator, to own the written policies and procedures, reassessed on a regular basis such as annually. It also calls for the supplies standard precautions require (hand hygiene products, safer sharps devices, personal protective equipment), job or task specific training documented at orientation and at regular intervals, and a system at the point of patient contact to detect a potentially infectious person early.</p>
+<p><strong>Bloodborne pathogen records.</strong> Dental Exit Group&#x27;s checklist notes that OSHA requires an employer that stops doing business to transfer covered employee exposure and medical records, such as hygienists&#x27; and assistants&#x27; bloodborne pathogens records, to the successor employer, who must keep them. It lists bloodborne pathogen training records for clinical staff for the last three years, and notes that employee medical records generally need to be kept for the duration of employment plus 30 years.</p>
+<p><strong>DEA and controlled substance logs.</strong> The hub guide covers DEA registration and controlled substance logs at a general level. In a dental sale, a buyer&#x27;s attorney typically reviews these logs alongside the sterilization and bloodborne pathogen file as one package, since gaps in any one tend to show up together in an informally run practice.</p>
+<p>Gather now:</p>
+<ol><li>Sterilization monitoring logs for every sterilizer: mechanical, chemical and biological (spore test) results, for however long your state and local rules require.</li><li>A written infection prevention policy, the name of your infection prevention coordinator, and training records for every clinical staff member.</li><li>Bloodborne pathogen training records for the last three years for every hygienist, assistant and other clinical staff member, plus a plan for transferring employee exposure and medical records to the buyer.</li><li>DEA registration and controlled substance logs, current and reconciled, for every prescribing provider.</li><li>Current state dental board license status for every dentist and hygienist, with renewal dates.</li></ol>
+<h2 id="operational-equipment-lab-and-the-clinical-numbers">Operational: equipment, lab and the clinical numbers</h2>
+<p>Dental equipment appraisal firm Lukes and Lukes describes what an equipment appraisal values on a stated date: each owned unit, including chairs, delivery units, imaging, scanners, mills, lasers, and sterilization and utility room equipment. A CBCT or panoramic unit is often the single most valuable piece in the practice, with value depending on detector and tube condition, manufacturer software support, and service availability. The same source treats a CAD CAM mill and sterilization room equipment as separate line items, and notes that for SBA financed purchases, equipment is typically valued at up to 50 percent of net book value or up to 80 percent of orderly liquidation value, with every operatory itemized by serial number and inspected on site. The appraisal excludes the patient base, hygiene schedule, payer mix and location: those make up goodwill, valued separately.</p>
+<p>Dental Exit Group&#x27;s checklist adds two clinical numbers that sit outside the financial file but still shape a buyer&#x27;s view: the recare percentage with a description of how the recall system works, and the case acceptance rate. It also asks for services performed in house versus referred out, broken out by procedure code (CDT code), noting that a five year procedure mix can span more than one code version, so any code that changed should be flagged.</p>
+<p>Gather now:</p>
+<ol><li>A complete equipment inventory by serial number: chairs, delivery units, imaging (including CBCT or panoramic), intraoral scanners, any CAD CAM mill, lasers, and sterilization and utility room equipment, with service and support status for each.</li><li>If you run an in-house lab, whether its equipment is owned or financed, and how lab costs compare with what an outside lab would charge for the same case mix.</li><li>Your recare percentage and how the recall system works.</li><li>Your case acceptance rate.</li><li>A breakdown of services performed in house versus referred out, by procedure code, with any code changes over the last five years flagged.</li></ol>
+<h2 id="if-the-buyer-is-a-dso-the-list-gets-heavier">If the buyer is a DSO, the list gets heavier</h2>
+<p>A DSO buyer runs a version of the checklist above that goes further than a solo dentist buyer typically needs to. Dental consulting firm Viturtal&#x27;s guide to DSO pre-sale preparation describes several items specific to this kind of deal. DSO buyers recast EBITDA using their own methodology, so a seller should document owner personal expenses flowing through the practice and know those add backs before the buyer presents its own number. On revenue quality, the guide gives an example: a practice producing 2 million dollars with heavy Medicaid exposure and revenue concentrated in a single provider is worth less than the same revenue spread more evenly, and it names hygiene production at 30 percent or more of total revenue as a metric DSO buyers look for, alongside a clear payer distribution across PPO, HMO, Medicaid and fee for service patients.</p>
+<p>The same guide flags associate classification as a DSO specific risk: in many states, classifying an associate dentist as a 1099 contractor rather than a W-2 employee creates liability exposure a buyer will price into the deal or renegotiate on. It names lease term as a common closing obstacle, since private equity backed buyers typically require seven to ten years of remaining lease term or renewal options. On deal structure, it describes DSO transactions as typically rolling 10 to 30 percent of the deal value into equity in the acquiring entity, changing the after tax proceeds compared with an all cash sale to another dentist. The guide&#x27;s own framing is that sellers who go through this process unrepresented routinely leave 20 to 40 percent of deal value uncaptured, a figure specific to that source rather than an independently verified industry average.</p>
+<p>Gather now, if a DSO is a likely buyer:</p>
+<ol><li>Documentation of owner personal expenses running through the practice, with an invoice and reason for each, before the buyer presents its own add back number.</li><li>Hygiene production as a share of total revenue, and a payer mix breakdown across PPO, HMO, Medicaid and fee for service.</li><li>Worker classification review for every associate dentist: W-2 or 1099, and whether that classification matches your state&#x27;s rules.</li><li>Your remaining lease term and renewal options, checked against a seven to ten year expectation if a DSO or private equity backed buyer is involved.</li><li>An understanding, with your advisor, of how rollover equity in a DSO deal would change your after tax proceeds compared with an all cash private sale.</li></ol>
+<h2 id="timeline-what-dental-adds-to-the-schedule">Timeline: what dental adds to the schedule</h2>
+<p>The hub guide&#x27;s timeline, 60 to 90 days of diligence for an institutional buyer once a letter of intent is signed, applies to dental sales too. What changes the schedule in a dental deal is how complete the compliance and PPO files already are: a seller who can hand over sterilization logs, bloodborne pathogen records and a current PPO fee schedule file on request moves through the compliance workstream faster than one who has to reconstruct them. The same goes for ownership: confirming with your attorney, before a letter of intent exists, what your state&#x27;s corporate practice of dentistry rule requires for the buying entity avoids a delay once the deal is under contract.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>What does a DSO buyer check that a solo dentist buyer usually does not?</summary><p>Added back EBITDA with owner expenses documented, hygiene production as a share of revenue, worker classification for associate dentists, remaining lease term against a seven to ten year expectation, and the rollover equity portion of the deal. A solo dentist buyer&#x27;s checklist is generally shorter and skips most of these.</p></details><details><summary>How deep does a buyer look at production and collections?</summary><p>Beyond a general total, expect a request for production and collections for the last five years and year to date, split by each dentist and each hygienist, plus monthly hours worked per provider so production per hour can be compared across the team.</p></details><details><summary>What PPO records will a buyer ask for?</summary><p>Which networks you participate in directly versus through a lease or rental arrangement, the current fee schedule and last negotiation date for each network, your payer mix by plan, and your write off percentage and its trend.</p></details><details><summary>What sterilization and infection control records does a buyer check?</summary><p>Sterilization monitoring logs covering mechanical, chemical and biological (weekly spore test) results, a written infection prevention policy with a named coordinator, and clinical staff training records, alongside bloodborne pathogen training records and a plan for transferring employee exposure and medical records to the buyer.</p></details><details><summary>Does a buyer check who is allowed to own my practice?</summary><p>Yes, in most states. The entity buying your clinical assets usually has to be owned by licensed dentists under your state&#x27;s corporate practice of dentistry rule, and a DSO deal is typically structured as two separate purchases (clinical assets and non clinical assets) to fit that rule.</p></details><details><summary>What happens to in-house lab or CAD CAM milling equipment in the sale?</summary><p>It is valued as part of the equipment appraisal, separately from goodwill (the patient base, hygiene schedule, payer mix and location). A CAD CAM mill and sterilization room equipment are typically listed as their own line items, alongside imaging equipment such as a CBCT or panoramic unit, which is often the single most valuable piece in the practice.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>This page adds the dental specific layer to due diligence. Lucid is not a dental board, a DSO, a broker or an equipment appraiser, and does not review PPO contracts, verify licenses, or run sterilization or compliance due diligence; your attorney, a dental specific consultant and your state dental board handle those. Lucid is the CPA led team that keeps your dental practice&#x27;s financial records ready for whichever buyer shows up. Every Lucid account has a dedicated CPA.</p>
+<p>Lucid reports production, collections and chair utilization, and reconciles insurance payments, PPO write offs and patient payments on an accrual basis, so the numbers a buyer asks for by provider are already current instead of built from scratch. CFO services add a custom financial model, budget versus actuals and scenario planning, so you can model a DSO offer with its added back EBITDA and rollover equity against a private sale, side by side. For books that are behind, Lucid scopes the catch up work first and gives a fixed price. Most practices are live in about 24 hours.</p>
+<p>From $130 a month when paid yearly ($150 a month when paid monthly), no setup fee. See your price on the <a href="/pricing">pricing page</a> calculator. Read the general <a href="/guides/due-diligence-checklist-selling-a-medical-practice/">due diligence checklist for a practice sale</a>, compare <a href="/guides/should-i-sell-my-dental-practice-to-a-dso/">selling to a DSO</a> against <a href="/guides/dso-vs-private-dental-practice/">DSO versus private practice</a>, see <a href="/guides/how-to-choose-a-dental-practice-broker/">how to choose a dental practice broker</a> and <a href="/guides/asset-sale-vs-stock-sale-for-dental-practices/">asset sale versus stock sale for a dental practice</a>, or the <a href="/specialty/dental">dental page</a>.</p>
+<!-- GATE:testimonial -->
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/due-diligence-checklist-selling-a-medical-practice/">What will a buyer ask for in practice sale due diligence</a></li><li><a href="/guides/should-i-sell-my-dental-practice-to-a-dso/">Should I sell my dental practice to a DSO</a></li><li><a href="/guides/how-to-choose-a-dental-practice-broker/">How do I choose a dental practice broker</a></li><li><a href="/guides/asset-sale-vs-stock-sale-for-dental-practices/">Asset Sale vs. Stock Sale for a Dental DSO Deal</a></li><li><a href="/guides/dso-vs-private-dental-practice/">Should I Join a DSO or Stay Private</a></li><li><a href="/guides/best-cpas-for-dental-practice-sales/">7 Best CPAs for Dental Practice Sales in 2026</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
