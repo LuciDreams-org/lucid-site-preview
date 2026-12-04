@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Who is buying urgent care practices?</title>
+<meta name="description" content="Who is buying urgent care practices: HCA, GoHealth, AFC and PE backed platforms, what buyers look for and how to compare offers." />
+<link rel="canonical" href="https://www.lucid.now/guides/who-is-buying-urgent-care-practices/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Who is buying urgent care practices?" />
+<meta property="og:description" content="Who is buying urgent care practices: HCA, GoHealth, AFC and PE backed platforms, what buyers look for and how to compare offers." />
+<meta property="og:url" content="https://www.lucid.now/guides/who-is-buying-urgent-care-practices/" />
+<meta name="twitter:title" content="Who is buying urgent care practices?" />
+<meta name="twitter:description" content="Who is buying urgent care practices: HCA, GoHealth, AFC and PE backed platforms, what buyers look for and how to compare offers." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Who is buying urgent care practices?","description":"Who is buying urgent care practices: HCA, GoHealth, AFC and PE backed platforms, what buyers look for and how to compare offers.","datePublished":"2026-12-04","dateModified":"2026-12-04","mainEntityOfPage":"https://www.lucid.now/guides/who-is-buying-urgent-care-practices/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"Who is buying urgent care practices?","item":"https://www.lucid.now/guides/who-is-buying-urgent-care-practices/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ItemList","name":"Who is buying urgent care practices?","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"HCA Healthcare (CareNow, MD Now)"},{"@type":"ListItem","position":2,"name":"GoHealth Urgent Care"},{"@type":"ListItem","position":3,"name":"American Family Care (AFC Urgent Care)"},{"@type":"ListItem","position":4,"name":"NextCare"},{"@type":"ListItem","position":5,"name":"Fast Pace Health"},{"@type":"ListItem","position":6,"name":"CRH Healthcare"},{"@type":"ListItem","position":7,"name":"MedExpress"},{"@type":"ListItem","position":8,"name":"US Acute Care Solutions (USACS)"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is buying urgent care practices right now?","acceptedAnswer":{"@type":"Answer","text":"Mostly private equity backed multi-state platforms, hospital companies and franchise or retail health chains. The most active include HCA Healthcare (CareNow, MD Now), GoHealth Urgent Care, American Family Care, NextCare, Fast Pace Health, CRH Healthcare, MedExpress and US Acute Care Solutions."}},{"@type":"Question","name":"What multiple do urgent care practices sell for?","acceptedAnswer":{"@type":"Answer","text":"It depends heavily on size and payer mix. Auxo Capital Advisors' bands run from about 5 to 9 times EBITDA for a single site up to 12 to 15 times or more for a platform-grade group of 25 or more clinics, with commercial-heavy payer mix and Urgent Care Association accreditation adding further to the multiple. A formal valuation gives the number for your practice."}},{"@type":"Question","name":"Can I keep working in my urgent care practice after I sell?","acceptedAnswer":{"@type":"Answer","text":"Often, yes, though the terms vary by buyer type. Strategic and sponsor backed buyers commonly attach an employment term and sometimes an earnout tied to staying, and non-compete enforceability varies by state, so have an attorney review that clause specifically."}},{"@type":"Question","name":"Should I sell to a private equity backed platform or a health system?","acceptedAnswer":{"@type":"Answer","text":"Each trades off differently. A platform buyer typically moves faster and offers more in cash or rollover equity; a health system joint venture can offer steadier referral relationships but often moves on a longer timeline tied to its own approvals. Compare both structures line by line, not just the headline number."}},{"@type":"Question","name":"What makes one urgent care clinic worth more than another?","acceptedAnswer":{"@type":"Answer","text":"Visits per day at full ramp, a commercial-heavy payer mix, low denial rates, fast accounts receivable collection, Urgent Care Association accreditation and a stable clinician bench. Clean coding and books that show profit by clinic also help."}},{"@type":"Question","name":"How do I prepare my urgent care practice for a buyer?","acceptedAnswer":{"@type":"Answer","text":"Start well before you plan to sell, with accrual monthly books, a profit and loss for every clinic, revenue split by payer, and occupational medicine or workers' comp revenue tracked apart from walk-in visits. Then bring in an advisor and an attorney before you take offers."}},{"@type":"Question","name":"Can Lucid help me sell my urgent care practice?","acceptedAnswer":{"@type":"Answer","text":"Lucid gets your books ready for a buyer's review and models offers. It does not run the deal, value the practice or give legal advice."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>Who is buying urgent care practices?</h1>
+    <p class="updated">Updated December 4, 2026</p>
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Who is buying urgent care practices?</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>Independent urgent care clinics mostly sell to a short list of private equity backed, multi-state platforms, hospital companies buying directly into the specialty, and franchise or retail health chains buying back locations or acquiring independent groups. The most active include HCA Healthcare through its CareNow and MD Now brands, GoHealth Urgent Care, American Family Care (AFC Urgent Care), NextCare, Fast Pace Health, CRH Healthcare, MedExpress and US Acute Care Solutions (USACS). The Journal of Urgent Care Medicine counted 2,622 private equity backed urgent care centers as of May 12, 2025, about 18 percent of the roughly 14,423 urgent care centers nationally. Offers mix cash at closing with rollover equity, earnouts and an employment term, so compare the full structure, not only the headline number.</p>
+<h2 id="the-market-in-numbers">The market in numbers</h2>
+<p>Per the Journal of Urgent Care Medicine&#x27;s count published May 12, 2025, 2,622 of the nation&#x27;s roughly 14,423 urgent care centers carried private equity investment, up 11 percent from 2,359 centers the same publication reported in April 2024. The report traces the first PE platform investments in the specialty to about 2010, in NextCare, FastMed and MD Now, and at that count listed American Family Care together with its Midwest Express Clinic brand at 467 locations, Fast Pace Health at 317 and GoHealth Urgent Care at 304.</p>
+<p>Auxo Capital Advisors groups urgent care buyers into eight types: strategic urgent care operators, sponsor backed platforms doing add-on deals, standalone private equity sponsors forming new platforms, health systems and hospital affiliated joint ventures, primary care and clinician organizations, payer affiliated and value based care organizations, multisite outpatient and retail health platforms, and independent sponsors, family offices and clinician led buyers for smaller, single site deals.</p>
+<h2 id="most-active-buyers">Most active buyers</h2>
+<p>Ownership and footprint are as published by each group or by the sources listed. Figures are self reported or tracker estimates and change often.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Most active buyers"><table style="min-width:480px"><thead><tr><th scope="col">Buyer</th><th scope="col">Backers, since</th><th scope="col">Footprint, per source</th></tr></thead><tbody><tr><td>HCA Healthcare (CareNow, MD Now)</td><td>Public company (NYSE: HCA)</td><td>430 plus urgent care centers nationwide (tracker, 2026)</td></tr><tr><td>GoHealth Urgent Care</td><td>TPG, with health system joint ventures</td><td>304 to 369 locations (trackers, 2025 to 2026)</td></tr><tr><td>American Family Care (AFC Urgent Care)</td><td>Franchise platform</td><td>240 plus clinics (own site, Dec 2026)</td></tr><tr><td>NextCare</td><td>General Atlantic</td><td>140 plus locations, 10 states (own site, Dec 2026)</td></tr><tr><td>Fast Pace Health</td><td>Revelstoke Capital Partners</td><td>200 plus clinics, 12 states (own site, Dec 2026)</td></tr><tr><td>CRH Healthcare</td><td>Freeman Spogli and Co</td><td>About 100 locations, Georgia, Florida and Maryland (tracker)</td></tr><tr><td>MedExpress</td><td>Schar Healthcare, since 2024</td><td>Previously Optum owned; count not independently confirmed</td></tr><tr><td>US Acute Care Solutions (USACS)</td><td>Clinician owned, PE backed</td><td>Emergency medicine platform expanding into urgent care</td></tr></tbody></table></div>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>We compared these based on information published by each group&#x27;s own site where it loaded, and by two M and A advisory trackers where a buyer&#x27;s own site did not, checked December 4, 2026. Lucid provides bookkeeping, tax and CFO services for medical and dental practices and does not appear in this ranking; it is covered separately in this guide where relevant. Company and product names here are trademarks of their respective owners, and this guide is not affiliated with or endorsed by any of them. To request a correction, use the Lucid contact page at <a href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest</a>.</p>
+<h2 id="the-buyers-one-by-one">The buyers, one by one</h2>
+<p><strong>HCA Healthcare (CareNow, MD Now).</strong> The largest publicly traded buyer in the specialty. Per DealSeam&#x27;s tracker, HCA operates more than 430 urgent care centers nationwide and was one of the most active acquirers of independent urgent care groups in 2026, including Texas MedClinic&#x27;s 40 centers in August 2026 and Avecina Medical&#x27;s 18 centers in April 2026. Polsinelli, the law firm that represented HCA, confirmed a separate deal for 19 clinics bought from Urgent Care Group in North and South Carolina, announced July 16, 2026, which it described as the launch of the first CareNow clinics in North Carolina. Polsinelli&#x27;s release describes HCA as operating more than 180 hospitals and about 2,600 outpatient sites across 19 states.</p>
+<p><strong>GoHealth Urgent Care.</strong> A joint venture model rather than a single-owner chain. Per CT Acquisitions&#x27; tracker, GoHealth is backed by TPG together with health system partners, including Kaiser Permanente on the West Coast, Northwell Health in the New York metro area, Hartford HealthCare in Connecticut, Legacy Health in Oregon and Dignity Health in California, and it typically acquires inside its existing joint venture markets. DealSeam&#x27;s tracker puts GoHealth at 369 locations as of 2026, while the Journal of Urgent Care Medicine&#x27;s May 2025 count had it at 304.</p>
+<p><strong>American Family Care (AFC Urgent Care).</strong> AFC&#x27;s own site describes a franchise model: each AFC center is owned or operated by an independent franchisee, an independent medical group or an AFC affiliate. AFC&#x27;s site lists over 240 clinics as of December 4, 2026, up from more than 200 across 26 states, with a stated goal of more than 500 clinics within five years, and says the company both buys back selected franchise locations and acquires independent groups. DealSeam&#x27;s tracker lists a 5-center independent group acquisition in February 2025.</p>
+<p><strong>NextCare.</strong> Per CT Acquisitions&#x27; tracker, NextCare is backed by General Atlantic and runs a centralized clinical and revenue cycle model that the tracker says makes tuck-in integration fast. NextCare&#x27;s own site lists more than 140 locations across 10 states, as of December 4, 2026, operating under brand names including NextCare Urgent Care, Access Medical Care, Michigan Urgent Care and BSW, and its site directly invites sellers to reach out about joining the NextCare family of brands. CT Acquisitions&#x27; tracker separately estimates its footprint at roughly 175 centers concentrated in the Sun Belt and Mountain West.</p>
+<p><strong>Fast Pace Health.</strong> Per DealSeam&#x27;s tracker, Fast Pace Health is backed by Revelstoke Capital Partners. Fast Pace&#x27;s own site lists over 200 urgent care clinics as of December 4, 2026, concentrated in Tennessee, North Carolina and Kentucky, with additional locations in Alabama, Arkansas, Indiana, Louisiana, Mississippi and Georgia.</p>
+<p><strong>CRH Healthcare.</strong> CRH&#x27;s own site says the company was founded in 2012 and operates the Peachtree Immediate Care, Patriot Urgent Care and Patients First brands, pursuing a regional strategy it calls the network effect: it seeks to acquire a community&#x27;s leading urgent care organization or smaller practices that can be combined into one, then layers in further nearby acquisitions and new locations. DealSeam&#x27;s tracker lists CRH as backed by Freeman Spogli and Co, with about 100 locations across Georgia, Florida and Maryland and recent add-ons including Accordia Urgent Care&#x27;s 2 centers in September 2024 and Reddy Urgent Care&#x27;s single center in June 2024.</p>
+<p><strong>MedExpress.</strong> Per CT Acquisitions, MedExpress was operated by UnitedHealth&#x27;s Optum unit for nearly a decade before Optum divested it in 2024 to PE backed Schar Healthcare, and the tracker describes MedExpress as having reopened as a strategic acquirer in the markets where it already operates.</p>
+<p><strong>US Acute Care Solutions (USACS).</strong> Per CT Acquisitions&#x27; tracker, USACS is a clinician owned, PE backed platform that expanded from emergency medicine staffing into urgent care through clinical staffing and selective investments, and the tracker says USACS tends to value clinician led teams and leave clinical leadership in place after a deal closes.</p>
+<h2 id="other-active-platforms">Other active platforms</h2>
+<p>DealSeam&#x27;s tracker also lists WellStreet Urgent Care (FFL Partners, about 165 locations), Integrity Care Group, formerly Xpress Wellness (Goldman Sachs Alternatives, more than 80 locations) and PM Pediatric Care (Scopia Capital and Jefferson River Capital, 83 locations), each adding a handful of clinics through 2024 and 2025. Health systems buying directly include Bon Secours Mercy Health (76 urgent care locations, added two groups totaling 22 clinics in early 2025) and Covenant Health Urgent Care&#x27;s joint venture with Urgent Care Group. Public companies outside the pure urgent care chains are active too: Community Health Systems added Carbon Health&#x27;s 10 centers under its Northwest Urgent Care brand in December 2024, and Ardent Health, which went public in July 2024, added 18 NextCare branded clinics in January 2025. WellNow Urgent Care, backed by the Aspen Group, is described by the same tracker as more often a seller than a buyer in 2026, and smaller regional groups add one or two clinics at a time. Plenty of independent clinics still sell to a local competitor or to a clinician who already works there.</p>
+<h2 id="how-these-deals-are-structured">How these deals are structured</h2>
+<p>CT Acquisitions&#x27; sell side guide describes the cash mechanics buyers use most often: sellers typically receive 85 to 90 percent of headline enterprise value in cash at closing, with the rest held in a working capital adjustment and a rep-and-warranty escrow or holdback of 8 to 12 percent of enterprise value, released over 12 to 24 months. Rep-and-warranty insurance is standard on deals above $10 million of enterprise value. Diligence on the people side covers clinician and PA employment agreements, medical director agreements, non-compete enforceability by state, and a retention plan for the staff the buyer wants to keep.</p>
+<p>Auxo Capital Advisors&#x27; framing is similar but buyer type changes the mix: strategic operators tend to pay more cash up front, while sponsor backed platforms and standalone sponsors lean more on rollover equity and earnouts to share risk over a longer period. In Auxo&#x27;s worked example, a group with $4 million of EBITDA drew three different offers for the same business: a strategic operator at $31.5 million cash immediately, a sponsor backed platform at $27 million cash plus $6 million of rollover equity, and a standalone sponsor at $25.5 million cash plus $7 million of rollover equity and the longest commitment period of the three. See <a href="/guides/how-is-a-medical-practice-valued/">how a medical practice is valued</a>.</p>
+<h2 id="what-buyers-look-for">What buyers look for</h2>
+<p>CT Acquisitions lists six areas buyers dig into before they commit to a number: three years of financials with monthly EBITDA bridges and accounts receivable aging by payer; claims level detail and denial rate trends; clinical and regulatory standing, including Urgent Care Association accreditation, state licensure and malpractice history; the real estate lease; how stable the clinician bench is; and the EHR vendor and how clean the revenue cycle data is. On the operating numbers, the same tracker points to 35 to 60 patient visits a day at full ramp, denial rates under 7 percent, days sales outstanding of 33 days or better, and a single payer above 25 percent of revenue as a flag buyers price in.</p>
+<p>Most of that list comes down to the books: accrual statements that tie to the bank, a profit and loss for every clinic, and revenue split by payer, with occupational medicine or workers&#x27; comp revenue tracked apart from walk-in visits. See <a href="/guides/how-to-prepare-a-medical-practice-for-sale/">how to prepare a medical practice for sale</a> and <a href="/guides/quality-of-earnings-report-practice-sale/">what a quality of earnings report is</a>.</p>
+<h2 id="how-to-compare-offers">How to compare offers</h2>
+<p>A strategic buyer&#x27;s all-cash offer and a sponsor&#x27;s higher headline number with rollover equity can produce very different outcomes for you. Line every bid up on the same page:</p>
+<ol><li>Buyer accepted EBITDA and the resulting enterprise value.</li><li>Cash at closing, after fees, debt payoff and taxes.</li><li>Rollover or retained equity: how much, how it is valued, and when you can cash it out.</li><li>Earnouts: the metric, the cap, the term, and who controls the numbers that decide them.</li><li>Seller note, escrow and the working capital target.</li><li>Your pay and employment term after the sale, and what happens if you leave early.</li><li>Exclusivity, financing conditions and the buyer&#x27;s probability of actually closing.</li></ol>
+<p>Auxo Capital Advisors flags buyer behaviors that tend to predict a retrade or a failed closing: repeated changes to how earnings are defined, unclear financing, limited access to the people who actually decide, and diligence that keeps expanding. Model each offer over several years with your CPA, and have a healthcare attorney read the paperwork before you sign a letter of intent.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Who is buying urgent care practices right now?</summary><p>Mostly private equity backed multi-state platforms, hospital companies and franchise or retail health chains. The most active include HCA Healthcare (CareNow, MD Now), GoHealth Urgent Care, American Family Care, NextCare, Fast Pace Health, CRH Healthcare, MedExpress and US Acute Care Solutions.</p></details><details><summary>What multiple do urgent care practices sell for?</summary><p>It depends heavily on size and payer mix. Auxo Capital Advisors&#x27; bands run from about 5 to 9 times EBITDA for a single site up to 12 to 15 times or more for a platform-grade group of 25 or more clinics, with commercial-heavy payer mix and Urgent Care Association accreditation adding further to the multiple. A formal valuation gives the number for your practice.</p></details><details><summary>Can I keep working in my urgent care practice after I sell?</summary><p>Often, yes, though the terms vary by buyer type. Strategic and sponsor backed buyers commonly attach an employment term and sometimes an earnout tied to staying, and non-compete enforceability varies by state, so have an attorney review that clause specifically.</p></details><details><summary>Should I sell to a private equity backed platform or a health system?</summary><p>Each trades off differently. A platform buyer typically moves faster and offers more in cash or rollover equity; a health system joint venture can offer steadier referral relationships but often moves on a longer timeline tied to its own approvals. Compare both structures line by line, not just the headline number.</p></details><details><summary>What makes one urgent care clinic worth more than another?</summary><p>Visits per day at full ramp, a commercial-heavy payer mix, low denial rates, fast accounts receivable collection, Urgent Care Association accreditation and a stable clinician bench. Clean coding and books that show profit by clinic also help.</p></details><details><summary>How do I prepare my urgent care practice for a buyer?</summary><p>Start well before you plan to sell, with accrual monthly books, a profit and loss for every clinic, revenue split by payer, and occupational medicine or workers&#x27; comp revenue tracked apart from walk-in visits. Then bring in an advisor and an attorney before you take offers.</p></details><details><summary>Can Lucid help me sell my urgent care practice?</summary><p>Lucid gets your books ready for a buyer&#x27;s review and models offers. It does not run the deal, value the practice or give legal advice.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Every urgent care buyer starts with your financials. Lucid is bookkeeping, taxes, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account, and it makes an urgent care practice ready for a buyer&#x27;s review:</p>
+<ol><li>CPA led monthly books, reconciled and closed, that tie to your tax returns.</li><li>A monthly profit and loss for every clinic, with visit based revenue organized by payer and by clinic.</li><li>Occupational medicine and workers&#x27; comp revenue tracked apart from walk-in visits, plus accounts receivable aging by payer.</li><li>A documented add back file, with owner pay and owner costs kept apart from practice costs.</li><li>CFO planning: cash forecasting, a custom financial model and scenario planning to compare a platform offer, a health system joint venture and your pay after the sale.</li><li>Year round tax planning, before and after the sale.</li></ol>
+<p>Your biller keeps claims and authorizations. Lucid does not run the deal, value the practice or give legal advice. Your advisor, valuation firm and attorney do that, working from the numbers Lucid keeps. Most practices are live in about 24 hours. If your books are behind, Lucid scopes the catch up work first and gives a fixed price. Support is 24/7.</p>
+<p>Lucid starts from $130 a month when paid yearly ($150 a month when paid monthly), no setup fee. See your price on the <a href="/pricing">pricing page</a> calculator. See <a href="/medical">Lucid for medical practices</a> and <a href="/guides/best-ehr-for-urgent-care-practices/">best EHR for urgent care practices</a>.</p>
+<!-- GATE:testimonial -->
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/best-ehr-for-urgent-care-practices/">Best EHR for Urgent Care Practices</a></li><li><a href="/guides/how-to-prepare-a-medical-practice-for-sale/">How do I prepare my practice for sale</a></li><li><a href="/guides/quality-of-earnings-report-practice-sale/">What is a quality of earnings report for a practice sale</a></li><li><a href="/guides/how-is-a-medical-practice-valued/">How is a medical practice valued, and what is mine worth</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
