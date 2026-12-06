@@ -689,6 +689,18 @@ header.nav{top:var(--lp-h,0px)!important}
     </div>
   </div>
 </section>
+<script>
+(function(){
+  var V='cta_multiloc_test_v1';
+  window.__lucidCtaExtraFor=function(el){
+    try{ if(el.closest && el.closest('.spec-cta')) return {cta_variant:V}; }catch(e){}
+    return null;
+  };
+  function ph(){return window.posthog && typeof window.posthog.capture==='function';}
+  function whenReady(test,fn){if(test()){fn();return;}var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100)clearInterval(iv);},100);}
+  whenReady(ph,function(){try{window.posthog.capture('cta_variant_shown',{cta_variant:V,page_path:location.pathname});}catch(e){}});
+})();
+</script>
 </main>
 
 <footer>
