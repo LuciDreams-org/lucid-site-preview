@@ -8,6 +8,11 @@ cd "$(dirname "$0")"
 # Edit the partials, not the per-page TRACKING markers directly.
 python3 inject_tracking.py
 
+# Re-inject the sticky promo banner from partials/promo-banner.html into
+# every page (site-wide, blog/guides/specialty included) except intro.html.
+# Edit the partial, not the per-page LUCID-PROMO-BANNER markers directly.
+python3 inject_promo_banner.py
+
 # Guard: fail loudly if any page hardcodes a *different* lucid.now domain
 # than the one this site actually deploys to (CNAME is the single source
 # of truth). Catches the exact bug found 2026-10-29: 80 hardcoded
