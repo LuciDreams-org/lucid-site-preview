@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lucid - Up to $15M Growth Financing</title>
+<meta name="description" content="Clean books, done for you - and up to $15M in growth financing. Plus the tax credits most businesses miss." />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://www.lucid.now/growth-financing" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0b2545;--ink-soft:#334155;--muted:#55627a;--line:#e6e2f3;
+    --bg:#fff;--bg-soft:#f7f5ff;--brand:#7c3aed;--brand-ink:#6d28d9;
+    --mint:#ede9fe;--gold:#8b5cf6;--radius:18px;--radius-lg:26px;
+    --grad:linear-gradient(100deg,#7c3aed,#6d28d9);
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --ease:cubic-bezier(.22,.9,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased;position:relative}
+  html{-webkit-tap-highlight-color:transparent}
+  .btn,.dot,.linkish,.card,summary,input[type=range]{touch-action:manipulation}
+  .orb{position:fixed;border-radius:50%;filter:blur(64px);opacity:.5;z-index:0;pointer-events:none}
+  .orb.a{width:620px;height:620px;background:radial-gradient(circle,#7c3aed30,transparent 65%);top:-200px;right:-120px;animation:drift1 22s var(--ease) infinite alternate}
+  .orb.b{width:540px;height:540px;background:radial-gradient(circle,#8b5cf626,transparent 65%);bottom:-220px;left:-160px;animation:drift2 26s var(--ease) infinite alternate}
+  @keyframes drift1{to{transform:translate(-70px,60px) scale(1.12)}}
+  @keyframes drift2{to{transform:translate(80px,-50px) scale(1.1)}}
+  .top{position:fixed;top:0;left:0;right:0;height:64px;z-index:40;display:flex;align-items:center;gap:16px;
+    padding:0 24px;background:rgba(255,255,255,.82);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+  .logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:19px;letter-spacing:-.02em}
+  .logo-img{height:26px;width:auto;display:block}
+  .top .trust{margin-left:14px;display:flex;align-items:center;gap:14px;color:var(--muted);font-weight:600;font-size:12.5px}
+  .top .trust b{color:var(--ink)}
+  .top .cta-top{margin-left:auto}
+  .btn{font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;border:0;border-radius:999px;padding:12px 22px;
+    background:var(--grad);color:#fff;box-shadow:0 12px 30px #7c3aed45;transition:transform .14s var(--ease),box-shadow .14s var(--ease);min-height:44px}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px #7c3aed57}
+  .btn:active{transform:translateY(0)}
+  .btn.lg{padding:17px 38px;font-size:17px}
+  .btn.ghost{background:#fff;color:var(--brand-ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--brand)}
+  .progress{position:fixed;top:64px;left:0;height:3px;background:var(--grad);width:0;z-index:40;transition:width .55s var(--ease)}
+  .dots{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:9px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d7d2ec;transition:all .4s var(--ease);cursor:pointer}
+  .dot.on{background:var(--brand);transform:scale(1.3)}
+  .dot.done{background:#b7a7ef}
+  .back{position:fixed;bottom:20px;left:26px;z-index:30;border:1px solid var(--line);background:#fff;color:var(--muted);
+    width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transition:all .3s var(--ease);box-shadow:0 6px 18px #0b1b3614}
+  .back.show{opacity:1;pointer-events:auto}
+  .back:hover{color:var(--brand);border-color:var(--brand)}
+  .scrollhint{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:31;display:none;
+    flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;
+    color:var(--brand-ink);font-family:inherit;font-weight:700;font-size:12px;letter-spacing:.01em;
+    opacity:0;transition:opacity .4s var(--ease)}
+  .scrollhint .chev{font-size:22px;line-height:1;animation:hintbounce 1.5s var(--ease) infinite}
+  @keyframes hintbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+  body[data-scene="0"] .scrollhint{display:flex;opacity:1}
+  @media (max-width:860px){.scrollhint{bottom:96px}}
+  .stage{position:absolute;inset:64px 0 0 0;z-index:5}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    text-align:center;padding:28px 24px 80px;opacity:0;transform:translateY(32px) scale(.986);pointer-events:none;
+    transition:opacity .6s var(--ease),transform .6s var(--ease);overflow-y:auto}
+  .scene.active{opacity:1;transform:none;pointer-events:auto}
+  .wrap{max-width:1060px;width:100%;margin:auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:var(--brand-ink);font-weight:700;
+    font-size:13px;letter-spacing:.01em;padding:7px 15px;border-radius:999px;margin-bottom:22px}
+  h1{font-size:clamp(34px,5.2vw,60px);line-height:1.03;letter-spacing:-.035em;font-weight:900;margin-bottom:18px}
+  h2{font-size:clamp(28px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:900;margin-bottom:18px}
+  .grad{color:var(--brand-ink)}
+  @supports((-webkit-background-clip:text) or (background-clip:text)){.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}}
+  .sub{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:600px;margin:0 0 26px;line-height:1.5}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .scene.active .reveal{opacity:1;transform:none}
+  .scene.active .reveal:nth-child(1){transition-delay:.04s}
+  .scene.active .reveal:nth-child(2){transition-delay:.12s}
+  .scene.active .reveal:nth-child(3){transition-delay:.2s}
+  .scene.active .reveal:nth-child(4){transition-delay:.28s}
+  .scene.active .reveal:nth-child(5){transition-delay:.36s}
+  .scene.active .reveal:nth-child(6){transition-delay:.44s}
+  .ctarow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .assure{color:var(--muted);font-weight:600;font-size:13.5px;margin-top:14px}
+  .assure b{color:var(--ink)}
+  .linkish{background:none;border:0;color:var(--brand-ink);font:inherit;font-weight:700;cursor:pointer;font-size:15px;padding:12px 6px}
+  .linkish:hover{text-decoration:underline}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center;text-align:left}
+  .hero-left{min-width:0}
+  .trustrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-weight:600;font-size:13px}
+  .trustrow .stars{color:#f59e0b;letter-spacing:1px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .finbadge{display:inline-block;margin:-4px 0 18px;font-weight:800;font-size:clamp(14px,1.7vw,17px);color:var(--brand-ink);background:var(--mint);border:1px solid #d6c9fb;border-radius:999px;padding:9px 16px}
+  .finbadge b{color:var(--brand-ink)}
+  .mock{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 50px 110px #0b1b352e,0 12px 30px #0b1b3514;padding:18px;overflow:hidden}
+  .mock::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--grad)}
+  .mock .head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .mock .head .d{width:16px;height:16px;border-radius:50%;background:var(--grad);box-shadow:0 0 0 4px var(--mint);flex:none}
+  .mock .head .title{font-weight:800;font-size:13.5px;letter-spacing:-.01em}
+  .mock .head .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#15803d;background:#ecfdf3;border:1px solid #c7f0d8;border-radius:999px;padding:3px 9px}
+  .mock .head .live i{width:6px;height:6px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #16a34a33;animation:pulse 2s var(--ease) infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .mock .mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+  .mock .kpi{position:relative;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;overflow:hidden}
+  .mock .kpi::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--brand)}
+  .mock .kpi.k2::before{background:#16a34a}.mock .kpi.k3::before{background:#2563eb}
+  .mock .kpi .l{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .mock .kpi .v{font-size:23px;font-weight:900;letter-spacing:-.03em;margin-top:4px;line-height:1}
+  .mock .kpi .v.g{color:#15803d}
+  @supports((-webkit-background-clip:text) or (background-clip:text)){.mock .kpi .v.g{background:linear-gradient(100deg,#16a34a,#15803d);-webkit-background-clip:text;background-clip:text;color:transparent}}
+  .mock .kpi .t{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:10px;font-weight:800;color:#15803d;white-space:nowrap}
+  .mock .chart{position:relative;border:1px solid var(--line);border-radius:14px;padding:11px 13px 7px;background:linear-gradient(180deg,#faf9ff,#fff)}
+  .mock .chart .ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .mock .chart .ct b{font-size:11.5px;font-weight:800}
+  .mock .chart .ct .up{font-size:10px;font-weight:800;color:#15803d;background:#ecfdf3;border-radius:999px;padding:2px 8px}
+  .mock .chart svg{display:block;width:100%;height:104px}
+  .mock .chart .tip{position:absolute;top:30px;right:14px;background:var(--ink);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;box-shadow:0 6px 14px #0b1b3540}
+  .mock .chart .x{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px}
+  .mock .linep{stroke-dasharray:640;stroke-dashoffset:640;animation:draw 1.6s var(--ease) .35s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .mock .dotp{opacity:0;animation:fadept .4s var(--ease) 1.5s forwards}
+  @keyframes fadept{to{opacity:1}}
+  .mock .fin{display:flex;align-items:center;gap:11px;margin-top:12px;background:linear-gradient(100deg,#f6f3ff,#fdf1fa);border:1px solid #ecd9f6;border-radius:14px;padding:11px 13px}
+  .mock .fin .score{font-size:12px;font-weight:800;white-space:nowrap}
+  .mock .fin .barwrap{flex:1;height:7px;border-radius:999px;background:#e7d9fb;overflow:hidden}
+  .mock .fin .barwrap i{display:block;height:100%;width:92%;background:var(--grad);border-radius:999px}
+  .mock .fin .pill{font-size:10px;font-weight:800;color:var(--brand-ink);white-space:nowrap}
+  .mock .ai{display:flex;align-items:flex-start;gap:9px;margin-top:12px;background:var(--ink);color:#fff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.42}
+  .mock .ai .av{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+  .mock .ai .nm{font-weight:800;font-size:10.5px;color:#c4b5fd;display:block;margin-bottom:2px}
+  .svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:4px auto 24px;max-width:780px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;text-align:left;
+    box-shadow:0 18px 50px #0b1b360f;opacity:0;transform:translateY(24px) scale(.93);
+    transition:opacity .55s var(--ease),transform .55s var(--ease);cursor:pointer}
+  .card.in{opacity:1;transform:none}
+  .card .tag{display:inline-block;background:var(--mint);color:var(--brand-ink);font-weight:700;font-size:12px;padding:5px 11px;border-radius:999px;margin-bottom:11px}
+  .card h3{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:7px}
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:2px auto 22px;max-width:960px}
+  .q{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px;text-align:left;box-shadow:0 18px 50px #0b1b360d}
+  .q .stars{color:#f59e0b;letter-spacing:2px;font-size:14px;margin-bottom:9px}
+  .q blockquote{font-size:14px;color:var(--ink-soft);font-weight:500;margin-bottom:12px;line-height:1.5}
+  .q .who strong{display:block;font-weight:800;font-size:13.5px}
+  .q .who span{color:var(--muted);font-size:12px}
+  .metrics{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+  .metric b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em;color:var(--brand-ink)}
+  @supports((-webkit-background-clip:text) or (background-clip:text)){.metric b{background:linear-gradient(100deg,#7c3aed,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent}}
+  .metric span{color:var(--muted);font-weight:600;font-size:13px}
+  .calc{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:0 30px 70px #0b1b3618;
+    padding:30px;max-width:560px;margin:0 auto 24px;text-align:left}
+  .calc .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--ink-soft);font-size:14px;margin-bottom:10px}
+  .calc .lab b{color:var(--brand-ink);font-size:16px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;outline:none;
+    background:linear-gradient(90deg,var(--brand) var(--fill,30%),#ece8fa var(--fill,30%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 4px 12px #7c3aed55;cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 4px 12px #7c3aed55;cursor:pointer}
+  input[type=range]::-moz-range-progress{background:var(--brand);height:8px;border-radius:999px}
+  input[type=range]:focus-visible{outline:none;box-shadow:0 0 0 4px #7c3aed33}
+  .btn:focus-visible,.linkish:focus-visible,.dot:focus-visible,.card:focus-visible,summary:focus-visible{outline:none;box-shadow:0 0 0 4px #7c3aed40}
+  .calc .price{margin-top:22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .calc .price .n{font-size:46px;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .calc .price .u{color:var(--muted);font-weight:700}
+  .calc .priceSub{margin-top:6px;color:var(--muted);font-weight:600;font-size:14px}
+  .calc .priceSub .was{color:var(--muted);text-decoration:line-through;font-weight:600;font-size:17px;margin-right:6px}
+  .calc .note{color:var(--muted);font-size:13px;margin-top:6px}
+  .mobile-cta{display:none}
+  .faq{max-width:600px;margin:22px auto 0;text-align:left}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;margin-bottom:10px;box-shadow:0 10px 30px #0b1b360a}
+  .faq summary{list-style:none;cursor:pointer;font-weight:700;font-size:14.5px;color:var(--ink);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--brand-ink);font-weight:800;font-size:18px;line-height:1}
+  .faq details[open] summary::after{content:"-"}
+  .faq details p{color:var(--muted);font-size:13.5px;line-height:1.5;padding:0 16px 14px}
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:26px}
+    .hero-left{display:flex;flex-direction:column}
+    .hero-left .eyebrow{order:0}
+    .hero-left h1{order:1}
+    .hero-left .finbadge{order:1}
+    .hero-left .sub{order:2}
+    .hero-left .ctarow{order:3}
+    .hero-left .hero-testimonial{order:4}
+    .hero-left .assure{order:5}
+    .hero-left .trustrow{order:6}
+    .mock{display:block;transform:none;margin-top:4px}
+    .svc-grid,.quotes{grid-template-columns:1fr}
+    .scene{padding:24px 18px calc(150px + env(safe-area-inset-bottom));justify-content:flex-start}
+    .top .trust{display:flex;font-size:11.5px;gap:8px;margin-left:10px}
+    .top .trust span:nth-child(2),
+    .top .trust span:nth-child(4),
+    .top .trust span:nth-child(5){display:none}
+    .top{padding:0 14px;gap:10px}
+    .top .cta-top{display:none}
+    input[type=range]::-webkit-slider-thumb{width:40px;height:40px}
+    input[type=range]::-moz-range-thumb{width:40px;height:40px}
+    .mobile-cta{display:block;position:fixed;bottom:0;left:0;right:0;z-index:35;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);
+      backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+    .mobile-cta .btn{width:100%;min-height:48px}
+    .dots,.back{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.scene,.reveal,.card{transition:opacity .3s linear!important}}
+</style>
+</head>
+<body data-booking="https://calendar.app.google/Tix1rUcodChiVVHt7">
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+  <div class="orb a"></div><div class="orb b"></div>
+  <header class="top">
+    <span class="logo"><img class="logo-img" src="https://www.lucid.now/assets/lucid-logo.webp" alt="Lucid" /></span>
+    <span class="trust"><span><b>$0 if we find no credits</b> · ★4.9/5 · 87 Google reviews</span><span>·</span><span><b>SOC 2 Type II</b> · bank-level encryption</span><span>·</span><span>Live in <b>24 hrs</b></span></span>
+    <button class="btn cta-top" data-signup>Claim My Consult</button>
+  </header>
+  <div class="progress" id="bar"></div>
+  <div class="dots" id="dots"></div>
+  <button class="back" id="back" aria-label="Back">←</button>
+  <button class="scrollhint" id="scrollhint" aria-label="Continue"><span>Scroll or tap to continue</span><span class="chev" aria-hidden="true">⌄</span></button>
+
+  <main class="stage" id="stage">
+
+    <section class="scene" data-scene="0">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <span class="eyebrow reveal" id="eyebrow0">⏳ Onboard by Dec 31 - lock this year's deductions</span>
+            <h1 class="reveal">Clean books, done for you - and up to <span class="grad">$15M</span> in growth financing</h1>
+            <div class="finbadge reveal">💰 Plus we find the <b>$50,000+</b> in tax credits most businesses miss every year</div>
+            <p class="sub reveal">Your evenings shouldn't be QuickBooks at 9pm after a full day running your business. A CPA who actually knows how your business runs handles your books, taxes, credits and CFO work for you. <b>You run the business. We handle the numbers.</b></p>
+            <div class="ctarow reveal">
+              <button class="btn lg" data-signup>Claim My Consult</button>
+              <button class="linkish" data-next>See what we found for 200+ businesses →</button>
+            </div>
+            <div class="assure reveal hero-testimonial" style="margin-top:14px;font-style:italic;color:var(--ink-soft);font-size:15px">"$62k in credits our old CPA missed - and clean, real-time books from day one." - McCall McPherson, Founder, Northpoint Studio · Houston, TX</div>
+            <div class="assure reveal">✓ Free 30-min call with a dedicated CPA - leave with a written estimate of the credits you're missing and a flat quote &nbsp;·&nbsp; ✓ Keep QuickBooks, no rip-and-replace &nbsp;·&nbsp; ✓ No setup fee, cancel anytime</div>
+            <div class="assure reveal">Already have a CPA? Most of our clients did - they switched once we showed them what their once-a-year CPA was missing every month. Switching takes one email; we do the handoff.</div>
+            <div class="trustrow reveal">
+              <span class="chip"><span class="stars">★★★★★</span> 4.9/5 · 87 reviews</span>
+              <span class="chip">🔒 We work only from your bank, card, and billing totals - read-only, never your internal systems of record. SOC 2 Type II · bank-level encryption.</span>
+            </div>
+          </div>
+          <div class="hero-right reveal">
+            <div class="mock" aria-hidden="true">
+              <div class="head"><span class="d"></span><span class="title">Lucid · Finance</span><span class="live"><i></i> Live</span></div>
+              <div class="mrow">
+                <div class="kpi k1"><div class="l">Revenue MTD</div><div class="v">$142k</div><div class="t">▲ 18% vs last mo</div></div>
+                <div class="kpi k2"><div class="l">Credits found</div><div class="v g">$50.7k</div><div class="t">▲ YTD</div></div>
+                <div class="kpi k3"><div class="l">Hours saved /mo</div><div class="v">40+</div><div class="t" style="color:#2563eb">▲ 6 this mo</div></div>
+              </div>
+              <div class="chart">
+                <div class="ct"><b>Revenue · last 6 months</b><span class="up">▲ 31%</span></div>
+                <span class="tip">$142k</span>
+                <svg viewBox="0 0 320 104" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0409c"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+                    <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3aed40"/><stop offset="1" stop-color="#7c3aed00"/></linearGradient>
+                  </defs>
+                  <line x1="0" y1="30" x2="320" y2="30" stroke="#ece5fb" stroke-width="1"/>
+                  <line x1="0" y1="62" x2="320" y2="62" stroke="#ece5fb" stroke-width="1"/>
+                  <path d="M4,82 C44,76 66,78 96,62 S156,48 192,38 S258,20 296,12 L314,8 L314,104 L4,104 Z" fill="url(#ar)"/>
+                  <path class="linep" d="M4,82 C44,76 66,78 96,62 S156,48 192,38 S258,20 296,12 L314,8" fill="none" stroke="url(#ln)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="dotp" cx="314" cy="8" r="4.5" fill="#7c3aed" stroke="#fff" stroke-width="2"/>
+                </svg>
+                <div class="x"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+              </div>
+              <div class="fin"><span class="score">Lender-ready 92/100</span><span class="barwrap"><i></i></span><span class="pill">Pre-qualified · up to $15M</span></div>
+              <div class="ai"><span class="av">✦</span><span><span class="nm">Lucid AI · just now</span>Flagged a $2,310 duplicate vendor charge - and your books are lender-ready for financing.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="1">
+      <div class="wrap" style="text-align:center">
+        <h2 class="reveal">AI accounting, <span class="grad">done for you</span></h2>
+        <div class="trustrow reveal" style="justify-content:center;margin-top:0;margin-bottom:14px"><span class="chip">E-commerce</span><span class="chip">Agencies</span><span class="chip">Professional Services</span><span class="chip">Restaurants</span><span class="chip">Startups</span><span class="chip">+ your industry</span></div>
+        <p class="sub reveal" style="margin:0 auto 22px">Smart tech, smarter humans. Here's what your business gets.</p>
+        <div class="svc-grid" id="svcGrid">
+          <div class="card" data-card><span class="tag">Bookkeeping</span><h3>Always-current, accurate books</h3><p>Income and expenses auto-categorized by AI the moment they happen - and we reconcile what actually hit your account against what you invoiced, catching duplicate charges, vendor overbilling, and missed revenue a generic bookkeeper never sees.</p></div>
+          <div class="card" data-card><span class="tag">Taxes</span><h3>Filed on time, deductions maxed</h3><p>Quarterly estimates, S-corp strategy, and industry-specific deductions most CPAs miss - then filed on time, every time.</p></div>
+          <div class="card" data-card><span class="tag">CFO Services</span><h3>Forecasts &amp; board-ready clarity</h3><p>A full finance department: a bookkeeper, a CPA, and a CFO who all know your business and respond within one business day.</p></div>
+          <div class="card" data-card><span class="tag">Tax Credits</span><h3>Keep more of what you earn</h3><p>Avg $50,711 recovered - R&amp;D credits on the products and software you build in-house, §179 on equipment and build-outs, and the cost-segregation study most businesses skip. We handle the paperwork - pay $0 if we find none.</p></div>
+        </div>
+        <div class="reveal" style="text-align:center;margin-bottom:18px"><button class="linkish" id="svcBtn">See reviews →</button></div>
+        <div class="ctarow reveal" style="justify-content:center">
+          <button class="btn lg" data-signup>Claim My Consult</button>
+          <div class="assure" style="width:100%;text-align:center">✓ Free 30-min call with a dedicated CPA - leave with a written estimate of the credits you're missing and a flat quote · $0 if we find no credits · cancel anytime</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="2">
+      <div class="wrap" style="text-align:center">
+        <h2 class="reveal">Loved by business owners <span class="grad">nationwide</span></h2>
+        <div class="metrics reveal">
+          <div class="metric"><b>$50,711</b><span>avg tax credits found</span></div>
+          <div class="metric"><b>200+</b><span>businesses on Lucid</span></div>
+          <div class="metric"><b>24 hrs</b><span>fully live, zero disruption</span></div>
+        </div>
+        <div class="quotes reveal">
+          <div class="q"><div class="stars">★★★★★</div><blockquote>We fired our old CPA after Lucid found $47k in credits he never mentioned in four years. Now I see every location's numbers in real time.</blockquote><div class="who" style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">SH</span><span><strong>Samantha Hewett</strong><span>Ascend Group · Austin, TX · Multi-location services</span></span></div><span style="display:inline-block;margin-top:6px;color:#15803d;font-size:11px;font-weight:700">✓ Verified Lucid client · Google review</span></div>
+          <div class="q"><div class="stars">★★★★★</div><blockquote>Clean, real-time books from day one. Lucid just gets growing businesses. Found $62k in credits our old CPA missed.</blockquote><div class="who" style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">MM</span><span><strong>McCall McPherson, PA-C</strong><span>Founder, Northpoint Studio · Houston, TX · Professional services</span></span></div><span style="display:inline-block;margin-top:6px;color:#15803d;font-size:11px;font-weight:700">✓ Verified Lucid client · Google review</span></div>
+          <div class="q"><div class="stars">★★★★★</div><blockquote>Three locations, one dashboard - I finally see each location's margin in real time, and Lucid caught $19k in vendor overcharges in Q2 alone.</blockquote><div class="who" style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">TS</span><span><strong>Tracie Swayden</strong><span>Founder, Summit Retail · Scottsdale, AZ · Multi-location retail</span></span></div><span style="display:inline-block;margin-top:6px;color:#15803d;font-size:11px;font-weight:700">✓ Verified Lucid client · Google review</span></div>
+        </div>
+        <div class="ctarow reveal" style="justify-content:center">
+          <button class="btn lg" data-signup>Claim My Consult</button>
+          <button class="linkish" data-next>See your price →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="3">
+      <div class="wrap" style="text-align:center">
+        <h2 class="reveal">See exactly what you'd save <span class="grad">vs. hiring the team yourself</span></h2>
+        <p class="sub reveal" style="margin:0 auto 22px">Drag to your monthly collections and see what Lucid costs vs. hiring the same team yourself - no demo, no surprises.</p>
+        <div class="calc reveal">
+          <div class="lab"><span>Your monthly collections</span><b id="calcAmt">$15k</b></div>
+          <input type="range" id="slider" min="0" max="200000" step="5000" value="15000" />
+          <div class="price"><span class="n" id="calcNow">$150</span><span class="u">/mo</span></div>
+          <div class="priceSub" id="calcSub"><span class="was" id="calcWas">$2,400</span>to hire separately</div>
+          <div class="note" id="calcCompare" style="font-size:12.5px">vs. ~$2,400/mo to hire a bookkeeper + CPA + part-time CFO separately.</div>
+          <div class="note" id="calcSrc" style="font-size:11px">Market rate: ~$1,400/mo bookkeeper + ~$900/mo CPA + ~$600/mo part-time CFO (US SMB averages, 2026).</div>
+          <div class="note" id="calcLoss" style="font-size:20px;font-weight:800;color:var(--brand-ink);margin-top:12px;background:var(--mint);padding:10px 14px;border-radius:12px;display:inline-block"></div>
+          <div class="note" id="calcFloor" style="font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-top:8px;display:none"></div>
+          <div class="note" id="calcNote" style="font-size:12.5px">All-in: bookkeeping, taxes &amp; CFO · 2 months free billed yearly · cancel anytime</div>
+          <div class="note" id="calcYear" style="font-size:12.5px;display:none"></div>
+          <div class="note" id="calcRoi" style="font-size:12.5px;display:none">Most businesses recover an avg $50,711 in tax credits - many times your first-year fee.</div>
+        </div>
+        <div class="faq reveal" style="max-width:560px;margin:0 auto 10px">
+          <details><summary>Is this really all-in - any hidden fees?</summary><p>One flat monthly price covers bookkeeping, taxes, and CFO. No per-return charges, no setup fee, no onboarding fee. Catch-up on prior months is included.</p></details>
+          <details><summary>Am I locked into a contract?</summary><p>No. Month-to-month, cancel anytime. The yearly option just adds 2 months free - and you can still cancel for a prorated refund.</p></details>
+          <details><summary>How can it be this cheap - is it just software?</summary><p>No catch, and no - a dedicated human bookkeeper, a licensed CPA, and a CFO own your account and reply within one business day. AI does the categorizing and reconciling that used to eat a bookkeeper's week, so one senior CPA can oversee many businesses instead of a handful. You pay for the brain, not three salaries, benefits, and idle hours.</p></details>
+        </div>
+        <div class="ctarow reveal" style="justify-content:center">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <button class="btn lg" data-signup>Claim My Consult</button>
+            <span class="assure" id="calcCta" style="margin-top:0;font-weight:800;color:#15803d">Net +$49,211 year one</span>
+          </div>
+          <button class="linkish" data-next>Last thing →</button>
+          <div class="assure" style="width:100%;text-align:center">✓ Free 30-min call with a dedicated CPA - leave with a written estimate of the credits you're missing and a flat quote · ✓ No setup fee · ✓ Cancel anytime · ✓ $0 if we find no credits</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="4">
+      <div class="wrap">
+        <span class="eyebrow reveal" id="eyebrow4">Onboard before year-end - lock this year's deductions</span>
+        <h2 class="reveal">Ready to focus on your business, <span class="grad">not paperwork?</span></h2>
+        <p class="sub reveal" style="margin-left:auto;margin-right:auto">Join 200+ businesses who trust Lucid with their numbers. A dedicated CPA on your team from day one.</p>
+        <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+          <button class="btn lg" data-signup>Claim My Consult</button>
+          <span class="assure"><b>✓ Cancel anytime</b> &nbsp;·&nbsp; ✓ $0 if we find no credits &nbsp;·&nbsp; ✓ No setup fee &nbsp;·&nbsp; ✓ Free 30-min call with a dedicated CPA - leave with a written estimate of the credits you're missing and a flat quote</span>
+          <span class="assure" style="margin-top:2px">🔒 Read-only bank access · Independently audited SOC 2 Type II · bank-level encryption - we see transactions, never your systems of record.</span>
+        </div>
+        <div class="faq reveal">
+          <details><summary>I already have a CPA - why switch?</summary><p>Most businesses come to us from a CPA who files once a year and never looks at the business in between. We run your books monthly, flag credits in real time, and your CPA actually knows your industry. Bring your current filings to the call - we'll show you for free what's being left on the table. Switching is painless - we request your files from your current CPA and run free catch-up, so you don't have to have an awkward conversation or lift a finger.</p></details>
+          <details><summary>What happens on the free 30-min call?</summary><p>A real CPA reviews your current books and taxes, estimates the credits you're leaving on the table, and gives you a flat quote. No slide deck, no pressure - book only if it's a clear win.</p></details>
+          <details><summary>Is my data safe?</summary><p>Read-only bank access, independently audited SOC 2 Type II controls, and bank-level encryption. We see transactions, never your systems of record.</p></details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="mobile-cta"><span style="display:block;text-align:center;font-size:11px;color:var(--muted);margin-bottom:4px">Free 30-min call with a real CPA · $0 if no credits</span><button class="btn" data-signup>Claim My Consult</button></div>
+
+<script>
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var N=scenes.length,i=0,zel=document.body.getAttribute('data-booking');
+  var bar=document.getElementById('bar'),back=document.getElementById('back'),dotsEl=document.getElementById('dots');
+  for(var d=0;d<N;d++){var s=document.createElement('span');s.className='dot';s.dataset.i=d;s.addEventListener('click',function(e){go(+e.target.dataset.i);});dotsEl.appendChild(s);}
+  var dots=[].slice.call(dotsEl.children);
+  function render(){
+    scenes.forEach(function(sc,x){sc.classList.toggle('active',x===i);});
+    dots.forEach(function(dt,x){dt.classList.toggle('on',x===i);dt.classList.toggle('done',x<i);});
+    bar.style.width=(i/(N-1))*100+'%';back.classList.toggle('show',i>0);
+    document.body.setAttribute('data-scene',i);
+    scenes[i].scrollTop=0;
+    if(i===1)resetSvc();
+  }
+  var scrollhint=document.getElementById('scrollhint');
+  if(scrollhint)scrollhint.addEventListener('click',function(){next();});
+  function go(n){if(n<0||n>=N||n===i)return;i=n;render();}
+  function next(){go(i+1);} function prev(){go(i-1);}
+  document.querySelectorAll('[data-next]').forEach(function(b){b.addEventListener('click',next);});
+  document.querySelectorAll('[data-signup]').forEach(function(b){b.addEventListener('click',function(){window.dispatchEvent(new CustomEvent('lucid_cta_click',{detail:{scene:i,label:this.textContent.trim()}}));try{sessionStorage.setItem('lucid_cta_scene',i);}catch(e){}if(window.gtag)gtag('event','cta_click',{scene:i,label:this.textContent.trim()});var dest=zel+(location.search?((zel.indexOf('?')>-1?'&':'?')+location.search.substring(1)):'');(window.top||window).location.href=dest;});});
+  back.addEventListener('click',prev);
+  var cards=[].slice.call(document.querySelectorAll('#svcGrid [data-card]'));
+  var svcBtn=document.getElementById('svcBtn');var shown=0;
+  function resetSvc(){shown=cards.length;cards.forEach(function(c){c.classList.add('in');});svcBtn.textContent='See reviews →';}
+  function revealNext(){ next(); }
+  svcBtn.addEventListener('click',revealNext);
+  cards.forEach(function(c){c.addEventListener('click',function(){if(!c.classList.contains('in'))c.classList.add('in');});});
+  var slider=document.getElementById('slider');
+  function priceFor(v){return v<=20000?150:v<=50000?250:v<=100000?350:v<=150000?450:550;}
+  function tierIndex(v){return v<=20000?0:v<=50000?1:v<=100000?2:v<=150000?3:4;}
+  var hireCost=[2400,2900,3600,4200,4800];
+  function calc(){
+    var v=+slider.value;slider.style.setProperty('--fill',(v/200000*100)+'%');
+    document.getElementById('calcAmt').textContent= v>=200000?'$200k+':('$'+Math.round(v/1000)+'k');
+    if(v>=200000){document.getElementById('calcNow').textContent='Custom';document.getElementById('calcSub').style.display='none';
+      document.getElementById('calcCompare').style.display='none';
+      document.getElementById('calcSrc').style.display='none';
+      document.getElementById('calcCta').textContent='Six-figure credits, typically';
+      document.getElementById('calcNote').textContent='Multi-entity / groups - get a tailored quote on your consult';
+      document.getElementById('calcYear').textContent='';
+      document.getElementById('calcLoss').style.display='none';
+      document.getElementById('calcFloor').textContent='Even on a custom plan, you consolidate three hires into one flat fee.';
+      document.getElementById('calcRoi').textContent='Multi-location groups routinely recover six figures in credits.';return;}
+    var base=priceFor(v);var anchor=hireCost[tierIndex(v)];
+    document.getElementById('calcSub').style.display='';
+    document.getElementById('calcWas').textContent='$'+anchor.toLocaleString();
+    document.getElementById('calcNow').textContent='$'+base;
+    document.getElementById('calcCta').textContent='Net +$'+(50711-base*10).toLocaleString()+' year one';
+    document.getElementById('calcCompare').style.display='';
+    document.getElementById('calcCompare').textContent='vs. ~$'+anchor.toLocaleString()+'/mo to hire a bookkeeper + CPA + part-time CFO separately.';
+    document.getElementById('calcSrc').style.display='';
+    document.getElementById('calcNote').textContent='All-in: bookkeeping, taxes & CFO · 2 months free billed yearly · cancel anytime';
+    document.getElementById('calcYear').textContent='That\'s $'+(base*10).toLocaleString()+'/yr all-in (2 months free) - vs. ~$'+(anchor*12).toLocaleString()+'/yr hiring separately.';
+    document.getElementById('calcLoss').style.display='';
+    document.getElementById('calcLoss').textContent='You\'re overpaying ~$'+((anchor-base)*12).toLocaleString()+' every year for the same work.';
+    document.getElementById('calcFloor').textContent='Even if we find $0 in credits, you still save ~$'+((anchor-base)*12).toLocaleString()+'/yr vs. hiring the same team.';
+    var yr=base*10; var mult=Math.round(50711/yr);
+    document.getElementById('calcRoi').innerHTML='Net ~$'+(50711-yr).toLocaleString()+' in your pocket year one - the avg $50,711 in credits we find dwarfs your $'+yr.toLocaleString()+'/yr fee (~'+mult+'x over).';
+  }
+  slider.addEventListener('input',calc);calc();
+  var _end=new Date(new Date().getFullYear(),11,31); var _days=Math.max(0,Math.ceil((_end-new Date())/864e5));
+  var _ey;
+  if(_days>45){_ey='Get live in 24 hrs - start seeing your real numbers this week';}
+  else if(_days>=1){_ey='⏳ '+_days+' days left to lock this year\'s deductions';}
+  else {_ey='Start clean for 2027 - onboard in 24 hrs';}
+  document.getElementById('eyebrow0').textContent=_ey;
+  document.getElementById('eyebrow4').textContent=_ey;
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();i===1?revealNext():next();}
+    if(e.key==='ArrowLeft'){e.preventDefault();prev();}
+  });
+  var _wl=0; window.addEventListener('wheel',function(e){if(i===3 && (e.target.closest && e.target.closest('.calc')))return;var t=Date.now();if(t-_wl<700)return;if(Math.abs(e.deltaY)<12)return;_wl=t;if(e.deltaY>0){i===1?revealNext():next();}else{prev();}},{passive:true});
+  var _ty=0,_tyTarget=null; window.addEventListener('touchstart',function(e){_ty=e.touches[0].clientY;_tyTarget=e.target;},{passive:true});
+  window.addEventListener('touchend',function(e){if(i===3 && _tyTarget && _tyTarget.closest && _tyTarget.closest('.calc'))return;var dy=_ty-(e.changedTouches[0].clientY);if(Math.abs(dy)<45)return;if(dy>0){i===1?revealNext():next();}else{prev();}},{passive:true});
+  render();
+</script>
+</body>
+</html>
