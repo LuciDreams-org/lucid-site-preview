@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Injects an author byline into every built guides/*/index.html directly (same pattern as
-inject_promo_banner.py: marker-delimited region, idempotent, re-run anytime to refresh all
-pages from one source). No per-article rebuild/gate/verify/PR pipeline needed for this -- the
-byline is the same two authors everywhere, so it is a site-wide partial, not per-article content.
+"""Injects an author byline into every built guides/*/index.html and blog/*/index.html directly
+(same pattern as inject_promo_banner.py: marker-delimited region, idempotent, re-run anytime to
+refresh all pages from one source). No per-article rebuild/gate/verify/PR pipeline needed for
+this -- the byline is the same two authors everywhere, so it is a site-wide partial, not
+per-article content.
 
 Default author for every guide is Erez Lankri (Co-Founder/CEO - tax/accounting/bookkeeping/CFO/
 business is the topic of ~all of this corpus). Add a slug to TOMER_SLUGS below for the rare
@@ -25,6 +26,9 @@ byline_region_re = re.compile(re.escape(BYLINE_START) + r".*?" + re.escape(BYLIN
 # separate byline. Re-run safe: always matches and replaces the current prefix (Lucid default or
 # an already-merged author), so a second run is a no-op rather than re-stacking anything.
 LC_BYLINE_PREFIX_RE = re.compile(r'(<p class="lc-byline">)By <a href="[^"]*">[^<]*</a>(?:, [^·]*?)?(?=\s*·)')
+# blog template (build_blog.py / SEObot import): no "updated" paragraph, has
+# <div class="article-meta"><time ...>...</time> &middot; N min read</div> right after the h1.
+ARTICLE_META_RE = re.compile(r'(<div class="article-meta">.*?</div>)', re.DOTALL)
 
 AUTHORS = {
     "tomer": {"name": "Tomer Lankri", "title": "Co-Founder and CTO, Lucid", "slug": "tomer-lankri"},
@@ -32,7 +36,9 @@ AUTHORS = {
 }
 TOMER_SLUGS = set()  # add guide slugs here that should carry Tomer's byline instead of Erez's
 
-OLD_AUTHOR_LD = '"author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}'
+# guides/ (minified, has url) and blog/ (spaced, no url) format the same placeholder differently
+OLD_AUTHOR_LD_RE = re.compile(
+    r'"author":\s*\{"@type":\s*"Organization",\s*"name":\s*"Lucid"(?:,\s*"url":\s*"https://www\.lucid\.now/")?\}')
 
 
 def byline_for(slug):
@@ -46,7 +52,8 @@ def byline_for(slug):
 
 def main():
     injected, skipped = [], []
-    for path in sorted(glob.glob("guides/*/index.html")):
+    paths = sorted(glob.glob("guides/*/index.html")) + sorted(glob.glob("blog/*/index.html"))
+    for path in paths:
         slug = path.split("/")[1]
         with open(path, encoding="utf-8") as f:
             html = f.read()
@@ -62,6 +69,8 @@ def main():
             html = byline_region_re.sub(wrapped + "\n", html)
         elif UPDATED_RE.search(html):
             html = UPDATED_RE.sub(lambda m: m.group(1) + "\n" + wrapped, html, count=1)
+        elif ARTICLE_META_RE.search(html):
+            html = ARTICLE_META_RE.sub(lambda m: m.group(1) + "\n" + wrapped, html, count=1)
         elif H1_RE.search(html):
             # question-style pages (build_question.py template) have no "Updated" line at all
             html = H1_RE.sub(lambda m: m.group(1) + "\n" + wrapped, html, count=1)
@@ -69,8 +78,8 @@ def main():
             skipped.append(path)
             continue
 
-        if OLD_AUTHOR_LD in html:
-            html = html.replace(OLD_AUTHOR_LD, ld, 1)
+        if OLD_AUTHOR_LD_RE.search(html):
+            html = OLD_AUTHOR_LD_RE.sub(ld.replace("\\", "\\\\"), html, count=1)
 
         if html != original:
             with open(path, "w", encoding="utf-8") as f:
