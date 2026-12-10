@@ -849,9 +849,18 @@ window.addEventListener('load', function () {
     if(e.key==='ArrowRight'){e.preventDefault();i===1?revealNext():next();}
     if(e.key==='ArrowLeft'){e.preventDefault();prev();}
   });
-  var _wl=0; window.addEventListener('wheel',function(e){if(i===3 && (e.target.closest && e.target.closest('.calc')))return;var t=Date.now();if(t-_wl<700)return;if(Math.abs(e.deltaY)<12)return;_wl=t;if(e.deltaY>0){i===1?revealNext():next();}else{prev();}},{passive:true});
+  // Only advance/retreat scenes once the active scene's own internal scroll has
+  // reached that edge - otherwise a scroll/swipe just scrolls the scene's own
+  // content natively. Fixes: on mobile, scrolling a bit inside a tall scene
+  // (e.g. the services cards or calculator+FAQ scene) was jumping straight to
+  // the next scene before the user saw the rest of the current one, because
+  // the old handlers advanced on gesture distance alone with no boundary check.
+  var EDGE_TOL=4;
+  function atBottom(el){return el.scrollHeight-el.scrollTop-el.clientHeight<=EDGE_TOL;}
+  function atTop(el){return el.scrollTop<=EDGE_TOL;}
+  var _wl=0; window.addEventListener('wheel',function(e){if(i===3 && (e.target.closest && e.target.closest('.calc')))return;if(Math.abs(e.deltaY)<12)return;var sc=scenes[i];if(e.deltaY>0){if(!atBottom(sc))return;}else{if(!atTop(sc))return;}var t=Date.now();if(t-_wl<700)return;_wl=t;if(e.deltaY>0){i===1?revealNext():next();}else{prev();}},{passive:true});
   var _ty=0,_tyTarget=null; window.addEventListener('touchstart',function(e){_ty=e.touches[0].clientY;_tyTarget=e.target;},{passive:true});
-  window.addEventListener('touchend',function(e){if(i===3 && _tyTarget && _tyTarget.closest && _tyTarget.closest('.calc'))return;var dy=_ty-(e.changedTouches[0].clientY);if(Math.abs(dy)<45)return;if(dy>0){i===1?revealNext():next();}else{prev();}},{passive:true});
+  window.addEventListener('touchend',function(e){if(i===3 && _tyTarget && _tyTarget.closest && _tyTarget.closest('.calc'))return;var dy=_ty-(e.changedTouches[0].clientY);if(Math.abs(dy)<45)return;var sc=scenes[i];if(dy>0){if(!atBottom(sc))return;i===1?revealNext():next();}else{if(!atTop(sc))return;prev();}},{passive:true});
   render();
 </script>
 </body>
