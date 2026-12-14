@@ -574,19 +574,6 @@ window.addEventListener('load', function () {
     <div class="opts" id="opts-situation" data-step="situation"></div>
   </section>
 
-  <!-- ============ SCREEN 3b: PROVIDERS (added 2026-12-14, size signal for bigger practices) ============ -->
-  <section class="screen" id="s-providers">
-    <img class="kicker-logo" src="/assets/lucid-logo.webp" alt="Lucid" />
-    <div class="bar"><i style="width:90%"></i></div>
-    <h2 class="q">How many <span class="hl">providers</span> does your practice have?</h2>
-    <div class="opts" id="opts-providers" data-step="providers">
-      <button class="opt" data-k="1">Just me</button>
-      <button class="opt" data-k="2_5">2 to 5</button>
-      <button class="opt" data-k="6_10">6 to 10</button>
-      <button class="opt" data-k="11_plus">11 or more</button>
-    </div>
-  </section>
-
   <!-- ============ SCREEN 4: EMAIL ============ -->
   <section class="screen" id="s-welcome">
     <div id="seg-head-wrap"></div>
@@ -664,8 +651,8 @@ window.addEventListener('load', function () {
   if (window.__intro) return;
   var FUNNEL_ID='9001', FUNNEL_NAME='email-hero-native', GA4_ID='G-C7R39B4QSW';
   var ENDPOINT='https://zellify-ingest.49-13-173-94.sslip.io/events', KEY='Hk2qD9M1DpgyTQSKnEkrG9IECCTcqba3SgFrym3RzYs';
-  var SLUG={entity_type:'specialty',service:'service',situation:'situation',providers:'providers',welcome:'email',evaluating:'meeting-ready',book:'book'};
-  var ORDER=['entity_type','service','situation','providers','welcome','evaluating','book'];
+  var SLUG={entity_type:'specialty',service:'service',situation:'situation',welcome:'email',evaluating:'meeting-ready',book:'book'};
+  var ORDER=['entity_type','service','situation','welcome','evaluating','book'];
   var ps=new URLSearchParams(location.search||'');
   var OFF=ps.has('tracking_off')||ps.get('test')==='1';
   var I={off:OFF}; window.__intro=I;
@@ -720,7 +707,7 @@ window.addEventListener('load', function () {
     for(var k in d) e[k]=d[k];
     if(email){ e.email=email; e.data={email:email}; }
     var a=answersRef||{};
-    var ans={entry_source:'native'}; ['entity_type','service','situation','num_providers'].forEach(function(k){ if(a[k]){e[k]=a[k];ans[k]=a[k];} }); if(email) ans.email=email;
+    var ans={entry_source:'native'}; ['entity_type','service','situation'].forEach(function(k){ if(a[k]){e[k]=a[k];ans[k]=a[k];} }); if(email) ans.email=email;
     e.answers=ans;
     if(extra) for(var x in extra) e[x]=extra[x];
     if(e.element_tag!==undefined){ e.data=Object.assign(e.data||{},{cta_label:e.cta_label,cta_href:e.cta_href,element_tag:e.element_tag,element_id:e.element_id,element_name:e.element_name,element_type:e.element_type,element_role:e.element_role}); }
@@ -912,16 +899,9 @@ window.addEventListener('load', function () {
     bindOpts('opts-situation', null, function(k, label){
       answers.situation = k;
       track('z:answer', { step:'situation', value:k, label:label });
-      setTimeout(function(){ show('s-providers','providers'); }, 180);
+      setTimeout(function(){ show('s-welcome','welcome'); }, 180);
     });
   }
-
-  // --- screen 3b: providers ---
-  bindOpts('opts-providers', null, function(k, label){
-    answers.num_providers = k;
-    track('z:answer', { step:'providers', value:k, label:label });
-    setTimeout(function(){ show('s-welcome','welcome'); }, 180);
-  });
 
   // --- screen 4: email (segment title from ?segment=, max 2 rows, "|" forces the break) ---
   (function(){
