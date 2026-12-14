@@ -357,13 +357,13 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Practice of the Practice Listener Perk | Lucid</title>
-<meta name="description" content="Joe Sanok of Practice of the Practice partnered with Lucid. Listeners get a free tax consult plus 100% off a 2026 books cleanup, a $4,700+ value." />
+<meta name="description" content="Joe Sanok of Practice of the Practice partnered with Lucid. Listeners get a free tax consult plus 50% off a 2026 books cleanup, a $4,700+ value." />
 <link rel="canonical" href="https://www.lucid.now/partners/joesanok" />
 <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
 <meta name="theme-color" content="#7C3AED" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Practice of the Practice Listener Perk | Lucid" />
-<meta property="og:description" content="Free tax consult plus 100% off a 2026 books cleanup for Practice of the Practice listeners, a $4,700+ value." />
+<meta property="og:description" content="Free tax consult plus 50% off a 2026 books cleanup for Practice of the Practice listeners, a $4,700+ value." />
 <meta property="og:url" content="https://www.lucid.now/partners/joesanok" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
@@ -414,10 +414,18 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 .jsp-loader>i::before{content:"";position:absolute;top:0;left:-40%;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--purple1,#8B5CF6),var(--purple2,#7C3AED));animation:jspload 1.05s ease-in-out infinite;}
 @keyframes jspload{0%{left:-40%}100%{left:100%}}
 .jsp-loader.done{display:none;}
-.jsp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;padding:6px;max-width:900px;margin:0 auto;}
+.jsp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;padding:6px;max-width:900px;margin:0 auto;position:relative;}
 .jsp-cal iframe{width:100%;border:0;display:block;border-radius:16px;background:#fff;height:1450px;}
-@media (max-width:640px){.jsp-cal iframe{height:1700px;}}
 @media (min-width:880px){.jsp-cal iframe{height:1250px;}}
+/* Mobile: Google's own booking widget doesn't reliably reflow to a narrow cross-origin iframe on
+   every real phone (confirmed live, Dec 14 2026 - box measured a correct 330px wide, but Google's
+   content still rendered at its wider desktop layout, squeezed small inside it). We cannot restyle
+   calendar.google.com's own page, so instead we render it at the width it actually handles well,
+   then uniformly scale the whole thing down to fit - see the script below (.jsp-mobile-scaled). */
+@media (max-width:640px){
+  .jsp-cal.jsp-mobile-scaled{height:var(--jsp-scaled-h,auto);}
+  .jsp-cal.jsp-mobile-scaled iframe{width:760px;height:1700px;transform-origin:top left;transform:scale(var(--jsp-scale,1));}
+}
 /* The sitewide floating "Claim Your Perk" bar is fixed-position and never leaves the screen once
    revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
    Google Calendar day/time buttons underneath it (Joe Sanok mobile feedback, Dec 14 2026).
@@ -435,6 +443,7 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
 
 /* Same real pain-point copy as /specialty/behavioral-health/ (proven, already-approved) - shown
    here too so this page speaks to therapy group practices specifically, not generic healthcare. */
+.jsp-pains{padding:36px 0 44px;}
 .jsp-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:22px auto 0;}
 .jsp-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
 .jsp-pains .scard h3{font-size:1.02rem;margin:0 0 8px;}
@@ -475,7 +484,7 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
 }
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name": "Accounting for Medical & Healthcare Practices","serviceType":"Accounting for Medical & Healthcare Practices","provider":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"areaServed":"US","description":"Partner perk for Practice of the Practice listeners: free tax consult plus 100% off a 2026 books cleanup."}
+{"@context":"https://schema.org","@type":"Service","name": "Accounting for Medical & Healthcare Practices","serviceType":"Accounting for Medical & Healthcare Practices","provider":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"areaServed":"US","description":"Partner perk for Practice of the Practice listeners: free tax consult plus 50% off a 2026 books cleanup."}
 </script>
 </head>
 <body>
@@ -684,7 +693,7 @@ header.nav{top:var(--lp-h,0px)!important}
   <div class="wrap" style="max-width:900px;">
     <div class="sec-head center"><span class="eyebrow">Practice of the Practice Listener Perk</span><h2>Pick a time<span class="grad">, right now.</span></h2></div>
     <div class="jsp-loader" id="jsp-loader" role="status" aria-label="Loading available times"><i></i><span style="display:inline-block;margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:600;">Loading your available times&hellip;</span></div>
-    <div class="jsp-cal">
+    <div class="jsp-cal" id="jspCalBox">
       <iframe id="jsp-gcal" title="Select an appointment time"
         src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1zVh3EHPEEEGWyIYWys3UsrPawYKTI-4Gp5NTmmbQXnJi8vJxpqP4GpMTSaxMwqOl2MNKIDaCn?gv=true"
         loading="eager" fetchpriority="high" importance="high"></iframe>
@@ -692,12 +701,33 @@ header.nav{top:var(--lp-h,0px)!important}
   </div>
 </section>
 <script>
-/* Exact same iframe + loader flow as /book.html (the proven pattern already live there). */
+/* Same iframe + loader flow as /book.html (the proven pattern already live there). */
 (function(){
   var cal=document.getElementById('jsp-gcal'), ld=document.getElementById('jsp-loader');
   function hide(){ if(ld) ld.classList.add('done'); }
   if(cal){ cal.addEventListener('load', hide); }
   setTimeout(hide, 12000);
+})();
+(function(){
+  /* Confirmed live on a real phone (Dec 14 2026): the box measures correctly, but Google's own
+     booking widget still renders its wider layout inside it, squeezed small - a cross-origin
+     page we cannot restyle. Fix: render it at a width Google handles well (760px, matches what
+     already works on desktop), then scale the whole iframe down to fit the real mobile box. */
+  var NATURAL_W = 760, NATURAL_H = 1700;
+  var box = document.getElementById('jspCalBox'), cal = document.getElementById('jsp-gcal');
+  if(!box||!cal) return;
+  function fit(){
+    if(window.innerWidth > 640){ box.classList.remove('jsp-mobile-scaled'); return; }
+    var avail = box.clientWidth - 12; /* minus the box's own 6px+6px padding */
+    if(avail <= 0) return;
+    var scale = Math.min(1, avail / NATURAL_W);
+    box.style.setProperty('--jsp-scale', scale);
+    box.style.setProperty('--jsp-scaled-h', Math.round(NATURAL_H * scale + 12) + 'px');
+    box.classList.add('jsp-mobile-scaled');
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 200); });
 })();
 (function(){
   var book=document.getElementById('book');
@@ -728,7 +758,7 @@ header.nav{top:var(--lp-h,0px)!important}
       <div class="offer-card">
         <div class="tag">Cleanup perk</div>
         <div class="was">$4,700+</div>
-        <div class="price">100% <small>off your cleanup</small></div>
+        <div class="price">50% <small>off your cleanup</small></div>
         <div class="saving">A full year of your books, rebuilt from scratch</div>
         <ul class="offer-incl"><li><span class="ck">&#10003;</span>Every 2026 transaction categorized and reconciled</li><li><span class="ck">&#10003;</span>Clean, audit-ready books by the time you file</li><li><span class="ck">&#10003;</span>A dedicated CPA who knows your specialty</li></ul>
         <div class="hero-actions" style="justify-content:center;">
@@ -777,7 +807,7 @@ header.nav{top:var(--lp-h,0px)!important}
         <p>A quick call to look at your current setup and flag tax credits or savings you may be missing - no cost, no obligation.</p>
       </details>
       <details>
-        <summary>How does the 100% off cleanup work with the perk?</summary>
+        <summary>How does the 50% off cleanup work with the perk?</summary>
         <p>Book a free consult through this page, mention Practice of the Practice, and the discount applies automatically to a full 2026 books cleanup - no separate code needed.</p>
       </details>
       <details>
@@ -787,6 +817,14 @@ header.nav{top:var(--lp-h,0px)!important}
       <details>
         <summary>Will I get the same CPA every month?</summary>
         <p>Yes. You get one dedicated CPA who knows your business, not a rotating queue.</p>
+      </details>
+      <details>
+        <summary>What about Headway, Alma, Rula, or Grow?</summary>
+        <p>Those platforms get you credentialed and paid faster, but they don't do your books. On your own contracts, a denied claim or a slow payer is still your cash problem, and Alma's insurance program runs $95 a month on top of whatever you already pay a biller. Lucid works alongside any of them - reconciling what actually lands in the bank by payer and by clinician, so you know what each one nets the practice, not just what got billed.</p>
+      </details>
+      <details>
+        <summary>Should my therapists be W-2 or 1099?</summary>
+        <p>It depends on how much control you have over their schedule, methods and clients, and the rules differ by state. Lucid reviews how your clinicians are paid from the tax side and flags where the risk looks high, so you can take it to your attorney. Lucid does not give legal advice.</p>
       </details>
     </div>
   </div>
