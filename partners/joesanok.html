@@ -418,6 +418,20 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 .jsp-cal iframe{width:100%;border:0;display:block;border-radius:16px;background:#fff;height:1450px;}
 @media (max-width:640px){.jsp-cal iframe{height:1700px;}}
 @media (min-width:880px){.jsp-cal iframe{height:1250px;}}
+/* The sitewide floating "Claim Your Perk" bar is fixed-position and never leaves the screen once
+   revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
+   Google Calendar day/time buttons underneath it (Joe Sanok mobile feedback, Dec 14 2026).
+   Force-hide it only while #book is on screen; untouched everywhere else on this page and site. */
+body.jsp-hide-sticky .sticky-cta{display:none!important;}
+
+/* Curated reading for therapy/behavioral-health practice owners, pulled from our best-performing
+   guides on these exact topics (real Search Console data, Dec 14 2026). */
+.jsp-reads{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:900px;margin:26px auto 0;}
+.jsp-reads a{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-sm);text-decoration:none;transition:transform .15s;}
+.jsp-reads a:hover{transform:translateY(-2px);}
+.jsp-reads .rt{display:block;color:var(--ink);font-weight:700;font-size:.98rem;margin-bottom:4px;}
+.jsp-reads .rd{display:block;color:var(--muted);font-size:.85rem;}
+@media (max-width:640px){.jsp-reads{grid-template-columns:1fr;}}
 
 @media (max-width:640px){
   .spec-hero{padding-top:14px;}
@@ -653,6 +667,14 @@ header.nav{top:var(--lp-h,0px)!important}
   if(cal){ cal.addEventListener('load', hide); }
   setTimeout(hide, 12000);
 })();
+(function(){
+  var book=document.getElementById('book');
+  if(!book||!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(entries){
+    document.body.classList.toggle('jsp-hide-sticky', entries[0].isIntersecting);
+  },{threshold:0});
+  io.observe(book);
+})();
 </script>
 
 <section class="spec-handle">
@@ -668,10 +690,8 @@ header.nav{top:var(--lp-h,0px)!important}
   <div class="wrap">
     <div class="sec-head center"><h2><span class="grad">Loved</span> by practice owners nationwide</h2></div>
     <div class="spec-cards">
-      <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:10px 0;color:var(--ink);font-weight:600;">A sports-medicine surgeon running a portfolio of healthcare businesses - he leans on Lucid for real-time books, taxes, and CFO insight across every entity.</blockquote><figcaption class="who"><strong>Dr. Frank McCormick, M.D.</strong><span style="display:block;color:var(--muted);font-size:.88rem;">Founder, Sigma</span></figcaption></figure>
       <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:10px 0;color:var(--ink);font-weight:600;">Founder of Restorative Resilience Counseling, a trauma-focused private counseling practice built on steady, people-first care.</blockquote><figcaption class="who"><strong>Victoria Hudson</strong><span style="display:block;color:var(--muted);font-size:.88rem;">Founder, Restorative Resilience Counseling</span></figcaption></figure>
-      <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:10px 0;color:var(--ink);font-weight:600;">Founder of Skin MD, a fast-growing dermatology and medical-aesthetics practice - with Lucid keeping the finances clean as she scales.</blockquote><figcaption class="who"><strong>Dr. Tracie Swayden</strong><span style="display:block;color:var(--muted);font-size:.88rem;">Founder, Skin MD</span></figcaption></figure>
-      <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:10px 0;color:var(--ink);font-weight:600;">Founder of Modern Thyroid Clinic in Austin - a nationally recognized thyroid specialist, TEDx speaker, and author scaling patient-first endocrine care.</blockquote><figcaption class="who"><strong>McCall McPherson, PA-C</strong><span style="display:block;color:var(--muted);font-size:.88rem;">Founder, Modern Thyroid Clinic</span></figcaption></figure>
+      <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:10px 0;color:var(--ink);font-weight:600;">Owner of Ascend Behavioral Health Network, a multi-location behavioral health group, plus Archangel Centers - real-time financial clarity across every clinic and location.</blockquote><figcaption class="who"><strong>Samantha Hewett</strong><span style="display:block;color:var(--muted);font-size:.88rem;">Owner, Ascend Behavioral Health Network</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -710,6 +730,18 @@ header.nav{top:var(--lp-h,0px)!important}
       <div class="omfs-stat"><div class="num">$50,711</div><p>Average tax credits found per practice - you only pay if we find them</p></div>
       <div class="omfs-stat"><div class="num">&lt;24 hrs</div><p>How current your books stay, instead of a month behind at the next close</p></div>
       <div class="omfs-stat"><div class="num">1</div><p>Dedicated CPA who knows your business, not a rotating queue</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="spec-handle">
+  <div class="wrap">
+    <div class="sec-head center"><span class="eyebrow">Helpful reading</span><h2>For <span class="grad">therapy and behavioral health</span> practice owners</h2></div>
+    <div class="jsp-reads">
+      <a href="/guides/who-is-buying-behavioral-health-practices/"><span class="rt">Who's buying behavioral health practices</span><span class="rd">Our most-read guide for group practice owners weighing a sale or growth.</span></a>
+      <a href="/guides/best-accountants-for-therapists/"><span class="rt">Best accountants for therapists</span><span class="rd">What to actually look for, and where generic bookkeepers fall short.</span></a>
+      <a href="/guides/who-is-buying-aba-therapy-companies/"><span class="rt">Who's buying ABA therapy companies</span><span class="rd">The same question for ABA groups - buyer types, timing, valuation drivers.</span></a>
+      <a href="/guides/therapist-credentialing-service-vs-headway-alma/"><span class="rt">Credentialing: Lucid vs. Headway/Alma</span><span class="rd">Where a credentialing service ends and real accounting has to start.</span></a>
     </div>
   </div>
 </section>
