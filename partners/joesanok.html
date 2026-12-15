@@ -414,18 +414,12 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 .jsp-loader>i::before{content:"";position:absolute;top:0;left:-40%;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--purple1,#8B5CF6),var(--purple2,#7C3AED));animation:jspload 1.05s ease-in-out infinite;}
 @keyframes jspload{0%{left:-40%}100%{left:100%}}
 .jsp-loader.done{display:none;}
-.jsp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;padding:6px;max-width:900px;margin:0 auto;position:relative;}
-.jsp-cal iframe{width:100%;border:0;display:block;border-radius:16px;background:#fff;height:1450px;}
-@media (min-width:880px){.jsp-cal iframe{height:1250px;}}
-/* Mobile: Google's own booking widget doesn't reliably reflow to a narrow cross-origin iframe on
-   every real phone (confirmed live, Dec 14 2026 - box measured a correct 330px wide, but Google's
-   content still rendered at its wider desktop layout, squeezed small inside it). We cannot restyle
-   calendar.google.com's own page, so instead we render it at the width it actually handles well,
-   then uniformly scale the whole thing down to fit - see the script below (.jsp-mobile-scaled). */
-@media (max-width:640px){
-  .jsp-cal.jsp-mobile-scaled{height:var(--jsp-scaled-h,auto);}
-  .jsp-cal.jsp-mobile-scaled iframe{width:760px;height:1700px;transform-origin:top left;transform:scale(var(--jsp-scale,1));}
-}
+/* Same calendar card flow as /intro (that page's .calwrap/.bk-cal): plain width:100%, generous
+   fixed height, no transform/scale tricks - the scale-to-fit approach tried here Dec 14 2026
+   made real-mobile rendering worse, reverted per Tomer's direct instruction to just copy /intro. */
+.jsp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;padding:6px;max-width:900px;margin:0 auto;min-height:1800px;}
+.jsp-cal iframe{width:100%;height:1800px;border:0;display:block;border-radius:16px;background:#fff;}
+@media (min-width:880px){.jsp-cal{min-height:1250px;}.jsp-cal iframe{height:1250px;}}
 /* The sitewide floating "Claim Your Perk" bar is fixed-position and never leaves the screen once
    revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
    Google Calendar day/time buttons underneath it (Joe Sanok mobile feedback, Dec 14 2026).
@@ -699,7 +693,7 @@ header.nav{top:var(--lp-h,0px)!important}
   <div class="wrap" style="max-width:900px;">
     <div class="sec-head center"><span class="eyebrow">Practice of the Practice Listener Perk</span><h2>Pick a time<span class="grad">, right now.</span></h2></div>
     <div class="jsp-loader" id="jsp-loader" role="status" aria-label="Loading available times"><i></i><span style="display:inline-block;margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:600;">Loading your available times&hellip;</span></div>
-    <div class="jsp-cal" id="jspCalBox">
+    <div class="jsp-cal">
       <iframe id="jsp-gcal" title="Select an appointment time"
         src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1zVh3EHPEEEGWyIYWys3UsrPawYKTI-4Gp5NTmmbQXnJi8vJxpqP4GpMTSaxMwqOl2MNKIDaCn?gv=true"
         loading="eager" fetchpriority="high" importance="high"></iframe>
@@ -713,27 +707,6 @@ header.nav{top:var(--lp-h,0px)!important}
   function hide(){ if(ld) ld.classList.add('done'); }
   if(cal){ cal.addEventListener('load', hide); }
   setTimeout(hide, 12000);
-})();
-(function(){
-  /* Confirmed live on a real phone (Dec 14 2026): the box measures correctly, but Google's own
-     booking widget still renders its wider layout inside it, squeezed small - a cross-origin
-     page we cannot restyle. Fix: render it at a width Google handles well (760px, matches what
-     already works on desktop), then scale the whole iframe down to fit the real mobile box. */
-  var NATURAL_W = 760, NATURAL_H = 1700;
-  var box = document.getElementById('jspCalBox'), cal = document.getElementById('jsp-gcal');
-  if(!box||!cal) return;
-  function fit(){
-    if(window.innerWidth > 640){ box.classList.remove('jsp-mobile-scaled'); return; }
-    var avail = box.clientWidth - 12; /* minus the box's own 6px+6px padding */
-    if(avail <= 0) return;
-    var scale = Math.min(1, avail / NATURAL_W);
-    box.style.setProperty('--jsp-scale', scale);
-    box.style.setProperty('--jsp-scaled-h', Math.round(NATURAL_H * scale + 12) + 'px');
-    box.classList.add('jsp-mobile-scaled');
-  }
-  fit();
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function(){ setTimeout(fit, 200); });
 })();
 (function(){
   var book=document.getElementById('book');
