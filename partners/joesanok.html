@@ -417,9 +417,8 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 /* Same calendar card flow as /intro (that page's .calwrap/.bk-cal): plain width:100%, generous
    fixed height, no transform/scale tricks - the scale-to-fit approach tried here Dec 14 2026
    made real-mobile rendering worse, reverted per Tomer's direct instruction to just copy /intro. */
-.jsp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;padding:6px;max-width:900px;margin:0 auto;min-height:1800px;}
-.jsp-cal iframe{width:100%;height:1800px;border:0;display:block;border-radius:16px;background:#fff;}
-@media (min-width:880px){.jsp-cal{min-height:1250px;}.jsp-cal iframe{height:1250px;}}
+#jsp-gcal{height:1800px;}
+@media (min-width:880px){#jsp-gcal{height:1250px;}}
 /* The sitewide floating "Claim Your Perk" bar is fixed-position and never leaves the screen once
    revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
    Google Calendar day/time buttons underneath it (Joe Sanok mobile feedback, Dec 14 2026).
@@ -440,9 +439,9 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
 /* Explicit spacing cap for this page (Tomer, Dec 15 2026): the shared sitewide section
    padding (56-84px) reads as way too much air on a page this proof/content-dense.
    Desktop capped at 30px top/bottom, mobile at 16px, on every content section here. */
-.jsp-hero,.spec-handle,.jsp-pains,.spec-hero,.spec-cta{padding-top:30px;padding-bottom:30px;}
+.jsp-hero,.spec-handle,.jsp-pains,.spec-hero,.spec-cta{padding-top:38px;padding-bottom:38px;}
 @media (max-width:640px){
-  .jsp-hero,.spec-handle,.jsp-pains,.spec-hero,.spec-cta{padding-top:16px;padding-bottom:16px;}
+  .jsp-hero,.spec-handle,.jsp-pains,.spec-hero,.spec-cta{padding-top:22px;padding-bottom:22px;}
 }
 .jsp-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:22px auto 0;}
 .jsp-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
@@ -668,6 +667,17 @@ header.nav{top:var(--lp-h,0px)!important}
   </div>
 </section>
 
+<section class="jsp-booksec" id="book">
+  <div class="wrap" style="max-width:900px;">
+    <div class="sec-head center"><span class="eyebrow">Practice of the Practice Listener Perk</span><h2>Pick a time<span class="grad">, right now.</span></h2></div>
+    <div class="jsp-loader" id="jsp-loader" role="status" aria-label="Loading available times"><i></i><span style="display:inline-block;margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:600;">Loading your available times&hellip;</span></div>
+    <iframe id="jsp-gcal" title="Select an appointment time"
+      src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1zVh3EHPEEEGWyIYWys3UsrPawYKTI-4Gp5NTmmbQXnJi8vJxpqP4GpMTSaxMwqOl2MNKIDaCn?gv=true"
+      loading="eager" fetchpriority="high" importance="high"
+      style="width:100%;border:0;display:block;border-radius:16px;background:#fff;"></iframe>
+  </div>
+</section>
+
 <section class="spec-handle" style="padding-top:10px;">
   <div class="wrap">
     <div class="sec-head center"><h2><span class="grad">Loved</span> by therapists and practice owners</h2></div>
@@ -689,17 +699,6 @@ header.nav{top:var(--lp-h,0px)!important}
   </div>
 </section>
 
-<section class="jsp-booksec" id="book">
-  <div class="wrap" style="max-width:900px;">
-    <div class="sec-head center"><span class="eyebrow">Practice of the Practice Listener Perk</span><h2>Pick a time<span class="grad">, right now.</span></h2></div>
-    <div class="jsp-loader" id="jsp-loader" role="status" aria-label="Loading available times"><i></i><span style="display:inline-block;margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:600;">Loading your available times&hellip;</span></div>
-    <div class="jsp-cal">
-      <iframe id="jsp-gcal" title="Select an appointment time"
-        src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1zVh3EHPEEEGWyIYWys3UsrPawYKTI-4Gp5NTmmbQXnJi8vJxpqP4GpMTSaxMwqOl2MNKIDaCn?gv=true"
-        loading="eager" fetchpriority="high" importance="high"></iframe>
-    </div>
-  </div>
-</section>
 <script>
 /* Same iframe + loader flow as /book.html (the proven pattern already live there). */
 (function(){
