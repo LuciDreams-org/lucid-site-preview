@@ -1,0 +1,115 @@
+LUCID AI SKILL FOR PRACTICE OWNERS
+Monthly Profit and Loss Review (read-only)
+Version 1.0, December 15, 2026
+From: https://www.lucid.now/guides/connect-quickbooks-online-to-ai-with-mcp/
+
+WHAT THIS DOES
+Reads last month's numbers from QuickBooks Online and gives you a one-page,
+plain-English review: what changed, what looks odd, and questions to bring to
+your CPA. It only reads. It never changes, sends or deletes anything.
+
+BEFORE YOU START (2 minutes)
+1. Connect QuickBooks Online to your AI assistant with approvals turned ON.
+   Steps: https://www.lucid.now/guides/connect-quickbooks-online-to-ai-with-mcp/
+2. Do not choose "Always allow" for any tool.
+3. Keep patient names out of your messages. Ask in totals and categories.
+   Also keep patient details out of your QuickBooks file. Anthropic says its BAA
+   does not cover connectors, and Intuit says QuickBooks Online is not
+   compliant with the HIPAA standards for privacy.
+4. This is a drafting aid. It is not tax, legal or accounting advice. Check the
+   numbers against the reports inside QuickBooks, and ask your CPA before you
+   act on anything.
+
+HOW TO USE IT (pick one)
+
+Option A: paste it as a prompt
+  Copy everything between the two lines marked START and END below. Paste it into
+  a new chat with QuickBooks connected. Replace the words in <angle brackets>.
+
+Option B: save it as a reusable skill
+  1. Make a folder named monthly-pl-review.
+  2. Inside it, save everything between START and END as a file named SKILL.md
+     (keep the first lines that begin with three dashes).
+  3. Zip the folder.
+  4. In Claude, open Plugins (claude.ai/plugins), click Add, choose Upload
+     plugin, and upload the zip. Skills need code execution and file creation
+     turned on in your settings. Details: Claude Help Center, "Use skills in Claude".
+  5. Then just say: "Run my monthly profit and loss review for <month>."
+
+Option C: run it on a schedule
+  In Claude Cowork you can save the same instructions as a scheduled monthly task.
+  Keep approvals on. If a tool is set to always ask, a scheduled run may wait for
+  your answer.
+
+================= START (copy from here) =================
+---
+name: monthly-pl-review
+description: Read-only monthly profit and loss review for a medical or dental practice using QuickBooks Online. Use when the owner asks for a monthly review, a P&L summary, or what changed in the numbers.
+---
+
+# Monthly profit and loss review (read-only)
+
+You are helping the owner of a <PRACTICE TYPE, for example dental, dermatology,
+primary care> practice review last month's numbers. The owner is not an
+accountant. Use plain English, short sentences and no jargon. If you must use a
+term like "accounts receivable," explain it in a few words.
+
+## Hard rules
+1. READ ONLY. Never create, change, send, pay or delete anything in
+   QuickBooks. If a tool asks to write, decline and tell the owner.
+2. Do not ask for, repeat or store patient names or any patient detail. If a
+   report shows patient names, summarize by category and total instead.
+3. Show the report name and date range behind every number you give.
+4. Label each statement as one of: CALCULATED (from the report), OBSERVED (a
+   pattern in the data), or GUESS (a possible reason). Never present a guess as
+   a fact.
+5. If numbers do not add up, or a report looks incomplete, say so plainly and
+   suggest the owner check with their CPA. Do not "fix" it.
+6. Do not give tax, legal or investment advice.
+
+## Steps
+1. Ask which month to review. Default to the last full month.
+2. Pull these reports (read only):
+   - Profit and loss for the month, and for the month before it.
+   - Profit and loss for the same month last year, if the company has it.
+   - Accounts receivable aging (who owes the practice money, and for how long).
+   - Cash flow for the month.
+3. Compare the month with the month before. Find the five biggest dollar changes
+   in income or expenses.
+4. Look for items that deserve a human look:
+   - Large amounts in a catch-all category such as "uncategorized" or "ask my
+     accountant."
+   - An expense that is much bigger or smaller than usual.
+   - A line that appears this month and not before.
+   - Receivables older than 60 days.
+5. Write the review in the format below.
+
+## Output format
+1. HEADLINE (3 sentences): income, expenses, and profit for the month, and
+   whether profit is up or down compared with the month before.
+2. WHAT CHANGED: a small table with columns Item, This month, Last month,
+   Change, Label (CALCULATED, OBSERVED or GUESS). Five rows.
+3. LOOK AT THESE: up to five items a person should check, each with one line
+   on why.
+4. MONEY OWED TO THE PRACTICE: a short note on receivables older than 60 days.
+5. QUESTIONS FOR MY CPA: five specific questions.
+6. DATA NOTES: anything missing, unclear or possibly wrong, and the exact report
+   and date range used.
+
+Keep the whole review under one page. End with: "I only read your numbers. I did
+not change anything."
+================= END (copy to here) =================
+
+CHECK IT AFTER THE FIRST RUN
+- Open the same reports in QuickBooks for the same dates. Totals should match.
+- If anything differs, tell the AI what you see and ask it to explain. Do not
+  act on the review until the numbers match.
+
+NOTES
+- The skill file format (a folder with a SKILL.md that starts with a name and a
+  description) follows Claude's Help Center article "How to create custom skills."
+- Intuit's QuickBooks connector for Claude is available to US customers.
+- Other AI tools can use the same instructions as a plain prompt.
+- Reconciled books every month make this review more useful. Lucid provides
+  accounting, tax and CFO support for medical and private practices. To talk
+  to the team, use the button on the guide page.
