@@ -413,6 +413,8 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 .gt-stext{font-size:14px;color:#55627a;line-height:1.55;margin:0 0 18px;overflow-wrap:anywhere}
 .gt-ssub{font-size:12.5px;color:#55627a;line-height:1.5;margin:14px 0 0}
 .gt-extra{display:inline-block;margin-top:14px;color:#6d28d9;font-weight:600;text-decoration:underline}
+.gt-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
+.gt-more{margin-top:4px}.gt-more .gt-extra{margin:12px 14px 0}.gt-more .gt-extra .gt-badge{background:#ede9fe;color:#6d28d9;margin-left:6px}
 .gt-retry{background:none;border:1.5px solid #d9d4ee;color:#334155;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
 .gt-nf{max-width:560px;margin:30px auto;text-align:center;background:#fff;border:1px solid #e4defa;border-radius:20px;padding:40px 24px}
 .gt-nf h1{font-family:Inter,sans-serif;font-size:24px;color:#0b2545;margin:0 0 10px}
@@ -619,8 +621,8 @@ header.nav{top:var(--lp-h,0px)!important}
       <div class="gt-icon ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="gt-stitle">You're all set</div>
       <p class="gt-stext">It's also on its way to <strong id="gt-sent"></strong>.</p>
-      <a href="#" class="gt-btn" id="gt-dl" target="_blank" rel="noopener noreferrer">Open the resource</a>
-      <a href="#" class="gt-extra" id="gt-extra" target="_blank" rel="noopener noreferrer" style="display:none"></a>
+      <a href="#" class="gt-btn" id="gt-dl" download rel="noopener">Download</a>
+      <div class="gt-more" id="gt-more" style="display:none"></div>
       <p class="gt-ssub">Didn't get the email in a minute or two? Check spam or promotions.</p>
     </div>
     <div class="gt-state" id="gt-bad" aria-live="polite">
@@ -709,8 +711,15 @@ function wire(f){
     .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {r:r,d:d};});})
     .then(function(x){
       if(x.r.ok&&x.d.ok){
-        $('gt-sent').textContent=email;$('gt-dl').href=f.asset_url;
-        if(f.extra_url){var a=$('gt-extra');a.href=f.extra_url;a.textContent=f.extra_label||'Alternate version';a.style.display='inline-block';}
+        $('gt-sent').textContent=email;
+        var dls=(f.downloads||[]).filter(function(d){return d&&d.url;});
+        if(dls.length){
+          var p0=dls[0],b=$('gt-dl');b.href=p0.url;b.textContent=p0.label||'Download';
+          var bd=document.createElement('span');bd.className='gt-badge';bd.textContent=(p0.type||'').toUpperCase();b.appendChild(bd);
+          var more=$('gt-more');more.innerHTML='';
+          dls.slice(1).forEach(function(d){var a=document.createElement('a');a.className='gt-extra';a.href=d.url;a.setAttribute('download','');a.rel='noopener';a.textContent=d.label||'Alternate version';var g=document.createElement('span');g.className='gt-badge';g.textContent=(d.type||'').toUpperCase();a.appendChild(g);more.appendChild(a);});
+          if(dls.length>1)more.style.display='block';
+        }else{$('gt-dl').style.display='none';}
         $('gt-form-state').style.display='none';$('gt-ok').classList.add('active');
       }else if(x.r.status===400&&x.d.error==='invalid_input'){
         // show the server's validation message inline on the relevant step
