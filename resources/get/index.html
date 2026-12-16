@@ -371,10 +371,14 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 .gt-crumb a{color:#6d28d9;text-decoration:none;font-weight:600}
 .gt-crumb a:hover{text-decoration:underline}
 .gt-card{display:grid;grid-template-columns:1.15fr 1fr;background:#fff;border:1px solid #e4defa;border-radius:26px;overflow:hidden;box-shadow:0 18px 50px rgba(11,27,54,.1)}
-.gt-left{padding:44px 40px;background:#f5f3ff;color:#0b2545}
+.gt-card{grid-template-rows:auto 1fr}
+.gt-head,.gt-tail{background:#f5f3ff;color:#0b2545;grid-column:1}
+.gt-head{padding:44px 40px 0;grid-row:1}
+.gt-tail{padding:0 40px 44px;grid-row:2}
+.gt-right{grid-column:2;grid-row:1 / span 2}
 .gt-right{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .gt-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6d28d9;background:#ede9fe;border:1px solid #c7b6f7;padding:5px 11px;border-radius:999px;margin-bottom:18px}
-.gt-left h1{font-family:Inter,sans-serif;font-size:28px;line-height:1.22;margin:0 0 14px;letter-spacing:-.015em;font-weight:700;color:#0b2545}
+.gt-head h1{font-family:Inter,sans-serif;font-size:28px;line-height:1.22;margin:0 0 14px;letter-spacing:-.015em;font-weight:700;color:#0b2545}
 .gt-teaser{font-size:15.5px;line-height:1.55;color:#334155;margin:0 0 26px}
 .gt-inside{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#55627a;margin:0 0 12px}
 .gt-bullets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
@@ -424,9 +428,13 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 @media(max-width:760px){
 .gt-sec{padding:20px 0 44px}
 .gt-card{grid-template-columns:1fr;border-radius:20px}
-.gt-right{order:-1;padding:28px 22px}
-.gt-left{padding:28px 22px}
-.gt-left h1{font-size:23px}
+.gt-card{grid-template-rows:none}
+.gt-head,.gt-tail,.gt-right{grid-column:1;grid-row:auto}
+.gt-head{order:1;padding:28px 22px 22px}
+.gt-right{order:2;padding:26px 22px}
+.gt-tail{order:3;padding:22px 22px 28px}
+.gt-head h1{font-size:23px}
+.gt-teaser{margin:0}
 }
 
 </style>
@@ -582,11 +590,13 @@ header.nav{top:var(--lp-h,0px)!important}
 <p class="gt-crumb"><a href="/resources/">&larr; All resources</a></p>
 <div class="gt-load" id="gt-load">Loading your resource...</div>
 <div class="gt-card" id="gt-card" style="display:none">
-  <div class="gt-left">
+  <div class="gt-head">
     <div class="gt-eyebrow">Free resource</div>
     <h1 id="gt-title"></h1>
     <p class="gt-teaser" id="gt-teaser"></p>
-    <div class="gt-inside">Inside you'll find</div>
+  </div>
+  <div class="gt-tail">
+    <div class="gt-inside">Get instant access to</div>
     <ul class="gt-bullets" id="gt-bullets"></ul>
   </div>
   <div class="gt-right">
@@ -620,7 +630,7 @@ header.nav{top:var(--lp-h,0px)!important}
     <div class="gt-state" id="gt-ok" aria-live="polite">
       <div class="gt-icon ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="gt-stitle">You're all set</div>
-      <p class="gt-stext">It's also on its way to <strong id="gt-sent"></strong>.</p>
+      <p class="gt-stext" id="gt-stext">It's also on its way to <strong id="gt-sent"></strong>.</p>
       <a href="#" class="gt-btn" id="gt-dl" download rel="noopener">Download</a>
       <div class="gt-more" id="gt-more" style="display:none"></div>
       <p class="gt-ssub">Didn't get the email in a minute or two? Check spam or promotions.</p>
@@ -667,12 +677,16 @@ var slug=(new URLSearchParams(location.search).get('freebie')||'').trim();
 var TOTAL=3, step=1;
 var $=function(id){return document.getElementById(id);};
 var tick='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function hasAccess(sl){try{return !!localStorage.getItem('lucidRes:'+sl);}catch(e){return false;}}
+function grant(sl,id){try{localStorage.setItem('lucidRes:'+sl,String(Date.now()));localStorage.setItem('lucidResId',JSON.stringify(id));}catch(e){}}
+function prefill(){try{var id=JSON.parse(localStorage.getItem('lucidResId')||'null');if(!id)return;if(id.email)$('gt-email').value=id.email;if(id.name)$('gt-name').value=id.name;if(id.phone)$('gt-phone').value=id.phone;}catch(e){}}
 function notFound(){$('gt-load').style.display='none';$('gt-nf').style.display='block';}
 if(!slug){notFound();return;}
 fetch('/resources/_app/freebies.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){
   var f=(list||[]).filter(function(x){return x.slug===slug;})[0];
   if(!f){notFound();return;}
-  render(f);wire(f);
+  if(f.delivery==='tool'&&f.tool_url&&hasAccess(f.slug)&&!/[?&]relock=1/.test(location.search)){location.replace(new URL(f.tool_url).pathname);return;}
+  render(f);wire(f);prefill();
 }).catch(notFound);
 function render(f){
   document.title=f.title+' | Lucid';
@@ -680,6 +694,7 @@ function render(f){
   $('gt-teaser').textContent=f.teaser||'';
   var ul=$('gt-bullets');ul.innerHTML='';
   (f.bullets||[]).forEach(function(b){var li=document.createElement('li');li.innerHTML=tick;var s=document.createElement('span');s.textContent=b;li.appendChild(s);ul.appendChild(li);});
+  if(f.delivery==='tool'){$('gt-submit').textContent=f.cta_label||'Open it';}
   $('gt-load').style.display='none';$('gt-card').style.display='grid';
 }
 function setErr(k,msg){$('gt-err-'+k).textContent=msg||'';$('gt-'+k).classList.toggle('invalid',!!msg);}
@@ -712,6 +727,13 @@ function wire(f){
     .then(function(x){
       if(x.r.ok&&x.d.ok){
         $('gt-sent').textContent=email;
+        grant(f.slug,{name:name,email:email,phone:phone});
+        if(f.delivery==='tool'&&f.tool_url){
+          var tb=$('gt-dl');tb.href=new URL(f.tool_url).pathname;tb.removeAttribute('download');tb.textContent=f.cta_label||'Open it';
+          $('gt-stext').innerHTML='We also emailed the link to <strong id="gt-sent">'+email.replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';})+'</strong>.';
+          $('gt-form-state').style.display='none';$('gt-ok').classList.add('active');
+          return;
+        }
         var dls=(f.downloads||[]).filter(function(d){return d&&d.url;});
         if(dls.length){
           var p0=dls[0],b=$('gt-dl');b.href=p0.url;b.textContent=p0.label||'Download';
@@ -729,7 +751,7 @@ function wire(f){
       }else{fail((x.d&&x.d.message)||"We couldn't send it just now. Please try again.");}
     })
     .catch(function(){fail("We couldn't reach our server. Please check your connection and try again.");})
-    .then(function(){btn.disabled=false;btn.textContent='Get the resource';});
+    .then(function(){btn.disabled=false;btn.textContent=(f.delivery==='tool'?(f.cta_label||'Open it'):'Get the resource');});
   });
   ui(false);
 }

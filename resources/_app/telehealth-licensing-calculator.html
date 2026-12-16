@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{if(!localStorage.getItem("lucidRes:telehealth-licensing-calculator")){top.location.replace("/resources/get/?freebie=telehealth-licensing-calculator&cta=gate_telehealth-licensing-calculator");}}catch(e){}})();</script>
 <meta name="robots" content="noindex, nofollow"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
@@ -921,6 +922,8 @@ updateLicenseCost();
 var API_BASE = 'https://telehealth-licensing-calculator.vercel.app';
 var FUNNEL_API = 'https://freebie-funnel.vercel.app/api/submit';
 var SUBMIT_ERR = 'Something went wrong on our end. Please try again in a moment.';
+(function(){try{var id=JSON.parse(localStorage.getItem('lucidResId')||'null');if(!id)return;
+  var set=function(i,v){var e=document.getElementById(i);if(e&&v&&!e.value)e.value=v;};set('leadName',id.name);set('leadEmail',id.email);set('leadPhone',id.phone);}catch(e){}})();
 function submitLead(){
   var nameEl = document.getElementById('leadName');
   var emailEl = document.getElementById('leadEmail');
@@ -945,7 +948,7 @@ function submitLead(){
 
   var company = (scrapeResult && scrapeResult.companyName) || enteredDomain || null;
   var payload = {
-    freebie_slug: 'telehealth-licensing-calculator',
+    freebie_slug: 'telehealth-licensing-calculator-results',
     name: name,
     email: email,
     phone: phone,
