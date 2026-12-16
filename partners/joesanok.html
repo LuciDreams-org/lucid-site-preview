@@ -454,8 +454,13 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
    homepage carousel). Sits in its own full-width section (not the narrow hero column anymore),
    so it keeps the homepage's own max-width/padding - just a min-height on the quote to reduce
    layout jump between a short testimonial and a long one. */
-.jsp-tqf blockquote{min-height:104px;}
-@media (max-width:1024px){.jsp-tqf blockquote{min-height:140px;}}
+/* Homepage's default 1.5rem blockquote font-size, combined with how many of these quotes
+   embed long bold phrases (proper nouns), made long quotes wrap one clause per line when
+   centered - e.g. a stray comma or period landing alone on its own row. Smaller font-size
+   fits more words per line and reads naturally; a fixed height + line-clamp (same technique
+   as the marquee cards) keeps the card the same size no matter which of the 11 is showing. */
+.jsp-tqf blockquote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:1.15rem;line-height:1.5;height:110px;min-height:0;}
+@media (max-width:1024px){.jsp-tqf blockquote{-webkit-line-clamp:5;height:138px;}}
 /* The shared .testi-feature/.testi-dots defaults (homepage values: 44px bottom padding + 46px
    margin below the card, 22px+46px around the dots) stack into a lot of dead air on this page's
    tighter layout - tighten them here only. */
