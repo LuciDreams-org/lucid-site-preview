@@ -448,7 +448,6 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
    padding (56-84px) reads as way too much air on a page this proof/content-dense.
    Desktop capped at 30px top/bottom, mobile at 16px, on every content section here. */
 .jsp-hero .hero-grid{align-items:start;}
-.jsp-clogo{display:block;height:64px;width:auto;margin:0 0 14px;}
 /* Featured testimonial carousel (Dec 16 2026) - literally the same .testi-feature component as
    www.lucid.now's testimonials section (quote-mark, stars, testi-person), not a one-off custom
    card, cycling through every homepage testimonial (dataset ported verbatim from script.js's own
@@ -457,6 +456,11 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
    layout jump between a short testimonial and a long one. */
 .jsp-tqf blockquote{min-height:104px;}
 @media (max-width:1024px){.jsp-tqf blockquote{min-height:140px;}}
+/* The shared .testi-feature/.testi-dots defaults (homepage values: 44px bottom padding + 46px
+   margin below the card, 22px+46px around the dots) stack into a lot of dead air on this page's
+   tighter layout - tighten them here only. */
+.jsp-tqf{margin-bottom:0;padding-bottom:28px;}
+#jsp-tq-dots{margin:12px 0 0;}
 /* Endless left-to-right revolving testimonial marquee (Dec 16 2026) - exact same mechanism as
    this site's own .logo-reel/.logo-track client-logo marquee (edge-fade mask, flex track at
    width:max-content, @keyframes translateX(0)->-50%), applied to full tcard testimonials
@@ -464,11 +468,20 @@ body.jsp-hide-sticky .sticky-cta{display:none!important;}
    point lines up seamlessly. Paused on hover so a visitor can actually read one. */
 .jsp-testi-marquee{overflow:hidden;margin-top:28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);}
 .jsp-testi-track{display:flex;align-items:stretch;gap:20px;width:max-content;}
-.jsp-testi-track .tcard{flex:none;width:320px;}
+/* Fixed card height so all 11 line up evenly regardless of quote length - the quote is
+   line-clamped (reads cleanly, no mid-word or awkward single-word wraps) and the name/role
+   is pinned to the bottom of the card via margin-top:auto, so short and long quotes still
+   end at the same baseline instead of each card being its own height. */
+.jsp-testi-track .tcard{flex:none;width:320px;height:324px;display:flex;flex-direction:column;}
+.jsp-testi-track .tcard blockquote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;}
+.jsp-testi-track .tcard figcaption.who{margin-top:auto;}
 @media (prefers-reduced-motion:no-preference){.jsp-testi-track{animation:jspTestiReel 60s linear infinite;}}
 .jsp-testi-marquee:hover .jsp-testi-track{animation-play-state:paused;}
 @keyframes jspTestiReel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (max-width:640px){.jsp-testi-track .tcard{width:270px;}}
+@media (max-width:640px){
+  .jsp-testi-track .tcard{width:270px;height:375px;}
+  .jsp-testi-track .tcard blockquote{-webkit-line-clamp:6;}
+}
 .jsp-hero,.spec-handle,.spec-hero{padding-top:55px;padding-bottom:55px;}
 @media (max-width:640px){
   .jsp-hero,.spec-handle,.spec-hero{padding-top:37px;padding-bottom:37px;}
@@ -727,7 +740,7 @@ header.nav{top:var(--lp-h,0px)!important}
       <div class="jsp-testi-track">
         <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Runs Sigma Orthopedics within a broader portfolio of nine healthcare businesses, with elite training from Harvard and the University of Pennsylvania.</blockquote><figcaption class="who"><img src="/assets/img/avatar-12.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="Dr. Frank McCormick, M.D." /><div><strong>Dr. Frank McCormick, M.D.</strong><span>Founder, Sigma</span></div></figcaption></figure>
         <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Runs Nanoom Medical Group, a multi-entity medical organization spanning primary care, cosmetic surgery, and an IPA across California and Maryland.</blockquote><figcaption class="who"><img src="/assets/img/nanoom.svg" width="48" height="48" loading="lazy" decoding="async" alt="Edwin Choi" /><div><strong>Edwin Choi</strong><span>Nanoom Medical Group</span></div></figcaption></figure>
-        <figure class="tcard reveal"><img class="jsp-clogo" src="/client-logos/ascend-behavioral-health.png" width="180" height="64" loading="lazy" decoding="async" alt="Ascend Behavioral Health"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Owner of Ascend Behavioral Health Network, a multi-location behavioral health group, plus Archangel Centers - real-time financial clarity across every clinic and location.</blockquote><figcaption class="who"><img src="/assets/img/samantha-hewett.webp" width="48" height="48" loading="lazy" decoding="async" alt="Samantha Hewett" /><div><strong>Samantha Hewett</strong><span>Owner, Ascend Behavioral Health Network</span></div></figcaption></figure>
+        <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Owner of Ascend Behavioral Health Network, a multi-location behavioral health group, plus Archangel Centers - real-time financial clarity across every clinic and location.</blockquote><figcaption class="who"><img src="/assets/img/samantha-hewett.webp" width="48" height="48" loading="lazy" decoding="async" alt="Samantha Hewett" /><div><strong>Samantha Hewett</strong><span>Owner, Ascend Behavioral Health Network</span></div></figcaption></figure>
         <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Founder of Modern Thyroid Clinic in Austin - a nationally recognized thyroid specialist, TEDx speaker, and author scaling patient-first endocrine care.</blockquote><figcaption class="who"><img src="/assets/img/mccall.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="McCall McPherson, PA-C" /><div><strong>McCall McPherson, PA-C</strong><span>Founder, Modern Thyroid Clinic</span></div></figcaption></figure>
         <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Founder of Skin MD, a fast-growing dermatology and medical-aesthetics practice - with Lucid keeping the finances clean as she scales.</blockquote><figcaption class="who"><img src="/assets/img/tracie.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="Dr. Tracie Swayden" /><div><strong>Dr. Tracie Swayden</strong><span>Founder, Skin MD</span></div></figcaption></figure>
         <figure class="tcard reveal"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Business owner at Terraway, an innovative health and food tech startup recognized with a White House Champion of Change Award.</blockquote><figcaption class="who"><img src="/assets/img/fitzgerald.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="Erin Fitzgerald" /><div><strong>Erin Fitzgerald</strong><span>Business Owner, Terraway</span></div></figcaption></figure>
@@ -739,7 +752,7 @@ header.nav{top:var(--lp-h,0px)!important}
         <!-- Second copy, identical, for the seamless loop -->
         <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Runs Sigma Orthopedics within a broader portfolio of nine healthcare businesses, with elite training from Harvard and the University of Pennsylvania.</blockquote><figcaption class="who"><img src="/assets/img/avatar-12.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Dr. Frank McCormick, M.D.</strong><span>Founder, Sigma</span></div></figcaption></figure>
         <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Runs Nanoom Medical Group, a multi-entity medical organization spanning primary care, cosmetic surgery, and an IPA across California and Maryland.</blockquote><figcaption class="who"><img src="/assets/img/nanoom.svg" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Edwin Choi</strong><span>Nanoom Medical Group</span></div></figcaption></figure>
-        <figure class="tcard reveal" aria-hidden="true"><img class="jsp-clogo" src="/client-logos/ascend-behavioral-health.png" width="180" height="64" loading="lazy" decoding="async" alt=""><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Owner of Ascend Behavioral Health Network, a multi-location behavioral health group, plus Archangel Centers - real-time financial clarity across every clinic and location.</blockquote><figcaption class="who"><img src="/assets/img/samantha-hewett.webp" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Samantha Hewett</strong><span>Owner, Ascend Behavioral Health Network</span></div></figcaption></figure>
+        <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Owner of Ascend Behavioral Health Network, a multi-location behavioral health group, plus Archangel Centers - real-time financial clarity across every clinic and location.</blockquote><figcaption class="who"><img src="/assets/img/samantha-hewett.webp" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Samantha Hewett</strong><span>Owner, Ascend Behavioral Health Network</span></div></figcaption></figure>
         <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Founder of Modern Thyroid Clinic in Austin - a nationally recognized thyroid specialist, TEDx speaker, and author scaling patient-first endocrine care.</blockquote><figcaption class="who"><img src="/assets/img/mccall.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>McCall McPherson, PA-C</strong><span>Founder, Modern Thyroid Clinic</span></div></figcaption></figure>
         <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Founder of Skin MD, a fast-growing dermatology and medical-aesthetics practice - with Lucid keeping the finances clean as she scales.</blockquote><figcaption class="who"><img src="/assets/img/tracie.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Dr. Tracie Swayden</strong><span>Founder, Skin MD</span></div></figcaption></figure>
         <figure class="tcard reveal" aria-hidden="true"><div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Business owner at Terraway, an innovative health and food tech startup recognized with a White House Champion of Change Award.</blockquote><figcaption class="who"><img src="/assets/img/fitzgerald.webp?v=4" width="48" height="48" loading="lazy" decoding="async" alt="" /><div><strong>Erin Fitzgerald</strong><span>Business Owner, Terraway</span></div></figcaption></figure>
