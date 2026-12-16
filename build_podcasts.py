@@ -295,7 +295,7 @@ def show_page(head, foot, k):
     title = f"{name}: Lucid Episode, Clips and Transcript | Lucid" if ep else f"{name} and Lucid | Podcast Partner"
     h = meta(head, title, (f"{name} with {HOST[k]}. " + rel_txt)[:300], path, f"/assets/podcasts/{k}.webp", ld)
     about = "".join(f"<p>{e(p)}</p>" for p in ABOUT[k])
-    facts = f'<ul class="facts"><li><span>Host</span>{e(HOST[k])}</li><li><span>Audience</span>{e(TAG[k])}</li><li><span>Episodes</span>{s["eps"]} on Apple Podcasts</li><li><span>Lucid is</span>{e(rel_tag)}</li></ul>'
+    facts = f'<ul class="facts"><li><span>Host</span>{e(HOST[k])}</li><li><span>Audience</span>{e(TAG[k])}</li><li><span>Episodes</span>{s["eps"]} on Apple Podcasts</li></ul>'
     listen = [f'<a class="btn btn-primary" href="{e(s["apple"])}" target="_blank" rel="noopener">Listen on Apple Podcasts</a>']
     if s.get("site"): listen.append(f'<a class="btn btn-ghost" href="{e(s["site"])}" target="_blank" rel="noopener">Visit the show</a>')
     sec_ep = ""
