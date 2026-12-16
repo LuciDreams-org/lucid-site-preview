@@ -581,9 +581,36 @@ header.nav{top:var(--lp-h,0px)!important}
 <p class="gt-crumb"><a href="/resources/">&larr; All resources</a></p>
 <h1 style="font-family:Inter,sans-serif;font-size:clamp(24px,3vw,32px);color:#0b2545;margin:0 0 6px;letter-spacing:-.02em">Telehealth Licensing Calculator</h1>
 <p style="color:#475569;margin:0 0 18px;font-size:16px">Estimate what you could save by licensing providers you already have into new states.</p>
-<iframe class="tc-frame" src="https://telehealth-licensing-calculator.vercel.app" title="Telehealth Licensing Calculator" loading="lazy" allow="clipboard-write"></iframe>
+<iframe id="calc-frame" class="tc-frame" src="/resources/_app/telehealth-licensing-calculator.html" title="Telehealth Licensing Calculator" scrolling="no" loading="eager"></iframe>
+<noscript><p>This calculator needs JavaScript. <a href="/resources/_app/telehealth-licensing-calculator.html">Open it on its own page</a>.</p></noscript>
 </div></section>
 </main>
+<script>
+(function(){
+  var f=document.getElementById('calc-frame'),last=0,ro=null,mo=null;
+  function size(){
+    try{
+      var d=f.contentDocument; if(!d||!d.body) return;
+      var h=Math.ceil(Math.max(d.body.scrollHeight,d.body.getBoundingClientRect().bottom+d.defaultView.pageYOffset,d.documentElement.getBoundingClientRect().height));
+      if(h>100&&Math.abs(h-last)>1){last=h;f.style.height=h+'px';}
+    }catch(e){}
+  }
+  function hook(){
+    size();
+    try{
+      var d=f.contentDocument;
+      if(window.ResizeObserver){ if(ro)ro.disconnect(); ro=new ResizeObserver(size); ro.observe(d.body); ro.observe(d.documentElement); }
+      if(window.MutationObserver){ if(mo)mo.disconnect(); mo=new MutationObserver(size); mo.observe(d.body,{childList:true,subtree:true,attributes:true,characterData:true}); }
+      d.addEventListener('input',function(){setTimeout(size,0)},true);
+      d.addEventListener('click',function(){setTimeout(size,50)},true);
+    }catch(e){}
+  }
+  f.addEventListener('load',function(){hook();setTimeout(size,300);setTimeout(size,1200);});
+  window.addEventListener('resize',size);
+  setInterval(size,700);
+  if(f.contentDocument&&f.contentDocument.readyState==='complete')hook();
+})();
+</script>
 
 <footer>
   <div class="wrap">

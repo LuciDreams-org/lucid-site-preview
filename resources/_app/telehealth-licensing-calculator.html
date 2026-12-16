@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>Telehealth Provider Licensing Savings Calculator | Lucid</title>
+<meta name="description" content="Free calculator: see how much a multi-state telehealth or med spa group can save by licensing existing providers into high-demand states instead of hiring new ones."/>
+<!-- GA4 (same Lucid property as lucid.now) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW', { page_path: '/telehealth-licensing-calculator' });
+(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);})();
+</script>
+<style>
+  :root{
+    --ink:#0B2545; --ink-soft:#334155; --muted:#55627a; --line:#e2ebe9;
+    --bg:#ffffff; --bg-soft:#F5F3FF; --brand:#7C3AED; --brand-ink:#6D28D9;
+    --danger:#C81E3A; --danger-bg:#FDEEEF;
+    --radius:16px; --radius-lg:24px;
+    --shadow:0 18px 50px rgba(11,27,54,.10);
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:640px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:var(--font);color:var(--ink-soft);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;font-size:16px}
+  h1,h2,h3{color:var(--ink);line-height:1.18;margin:0 0 .4em;letter-spacing:-.02em}
+  h1{font-size:clamp(1.5rem,6vw,2rem);font-weight:800}
+  h2{font-size:clamp(1.15rem,5vw,1.4rem);font-weight:800}
+  p{margin:0 0 1rem}
+  a{color:var(--brand-ink)}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px}
+  header.top{padding:18px 0 4px;display:flex;align-items:center;justify-content:space-between}
+  .logo{color:var(--ink);font-weight:800;font-size:1.05rem}
+  .eyebrow{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+
+  /* progress */
+  .progress-wrap{padding:14px 0 6px}
+  .progress-track{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .progress-fill{height:100%;background:var(--brand);border-radius:99px;transition:width .3s ease;width:25%}
+  .progress-label{font-size:.76rem;color:var(--muted);margin-top:8px;font-weight:600}
+
+  .step{display:none;padding:18px 0 28px}
+  .step.active{display:block;animation:fadein .25s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .lead{font-size:1rem;color:var(--muted);margin-bottom:22px}
+
+  /* number stepper (step 1) */
+  .stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:26px 0}
+  .stepper button{
+    width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
+    font-size:1.6rem;font-weight:700;color:var(--brand-ink);cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .stepper button:active{background:var(--bg-soft)}
+  .stepper .num{font-size:3rem;font-weight:800;color:var(--ink);min-width:70px;text-align:center}
+  .hint-center{text-align:center;font-size:.86rem;color:var(--muted)}
+
+  .field{margin-bottom:16px}
+  label{display:block;font-weight:700;font-size:.92rem;color:var(--ink);margin-bottom:8px}
+  .hint{display:block;font-size:.8rem;color:var(--muted);margin-top:6px}
+  input[type=number], input[type=text]{
+    width:100%;padding:16px;border-radius:14px;border:1.5px solid var(--line);
+    font-size:17px;font-family:var(--font);color:var(--ink);background:#fff;
+  }
+  input[type=number]:focus, input[type=text]:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+  select{
+    width:100%;padding:16px;border-radius:14px;border:1.5px solid var(--line);
+    font-size:17px;font-family:var(--font);color:var(--ink);background:#fff;
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355627a' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;background-size:18px;
+  }
+  select:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+  .step3-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:420px){.step3-grid{grid-template-columns:1fr}}
+  .autocomplete-list{
+    position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    max-height:240px;overflow-y:auto;box-shadow:var(--shadow);display:none;
+  }
+  .autocomplete-list.open{display:block}
+  .ac-option{
+    padding:13px 16px;font-size:16px;color:var(--ink-soft);cursor:pointer;
+    min-height:44px;display:flex;align-items:center;
+  }
+  .ac-option:hover, .ac-option.highlighted{background:var(--bg-soft)}
+  .ac-option strong{color:var(--brand-ink)}
+  .ac-empty{padding:13px 16px;font-size:.9rem;color:var(--muted)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{
+    padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;
+    font-size:.85rem;font-weight:700;color:var(--ink-soft);cursor:pointer;
+  }
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .nav-row{display:flex;gap:10px;margin-top:24px}
+  button.primary{
+    flex:1;padding:17px 18px;border:none;border-radius:14px;background:var(--brand);
+    color:#fff;font-weight:800;font-size:1.02rem;cursor:pointer;min-height:54px;
+  }
+  button.primary:active{background:var(--brand-ink)}
+  a.primary{flex:1;padding:17px 18px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;font-size:1.02rem;min-height:54px;display:flex;align-items:center;justify-content:center}
+  button.secondary{
+    padding:17px 18px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    color:var(--ink-soft);font-weight:700;font-size:.96rem;cursor:pointer;min-height:54px;
+  }
+
+  .card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 20px;box-shadow:var(--shadow)}
+
+  .result{padding:24px 20px;border-radius:var(--radius-lg);background:var(--ink);color:#fff;margin-bottom:18px}
+  .result .big{font-size:clamp(2rem,10vw,2.6rem);font-weight:800;color:#fff;margin-bottom:4px;word-break:break-word}
+  .result .sub{color:#c9d2e8;font-size:.9rem;margin-bottom:0}
+  .breakdown{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:.84rem;color:#c9d2e8}
+  .breakdown div{margin-bottom:6px}
+
+  .caveat{font-size:.82rem;color:var(--muted);margin:16px 0;padding:14px;background:#fff;border-radius:12px;border:1px dashed var(--line)}
+  .benchmarks{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .benchmarks h3{font-size:1rem}
+  .benchmarks ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--ink-soft)}
+  .benchmarks li{margin-bottom:8px}
+
+  .cta-block{padding:22px 18px;border-radius:var(--radius-lg);background:var(--bg-soft);text-align:center}
+  .cta-block p{font-size:.92rem}
+  a.btn{
+    display:block;padding:17px 18px;border-radius:14px;background:var(--brand);
+    color:#fff;font-weight:800;text-decoration:none;min-height:54px;line-height:1.2;
+  }
+  a.btn:active{background:var(--brand-ink)}
+
+  footer{padding:24px 0 40px;text-align:center;color:var(--muted);font-size:.8rem}
+
+  .scrape-banner{
+    display:flex;align-items:center;gap:12px;padding:16px;margin:0 0 18px;
+    border-radius:var(--radius);background:var(--bg-soft);border:1px solid var(--line);
+  }
+  .spinner{
+    width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--line);
+    border-top-color:var(--brand);animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scrape-insights{
+    padding:20px;margin:0 0 18px;border-radius:var(--radius);background:#fff;
+    border:1.5px solid var(--brand);
+  }
+  .scrape-insights h3{font-size:1rem;color:var(--brand-ink)}
+  .scrape-insights ul{margin:0;padding-left:18px;font-size:.88rem}
+  .scrape-insights li{margin-bottom:6px}
+
+  .report-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .report-header img{width:32px;height:32px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}
+  .report-header .domain{font-weight:800;color:var(--ink);font-size:.95rem}
+  .report-header .tag{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+
+  .report-header-big{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+  .top-cta-pill{
+    flex:none;padding:9px 16px;border-radius:99px;border:none;background:var(--brand);
+    color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;
+  }
+  .top-cta-pill:active{background:var(--brand-ink)}
+  @media (max-width:420px){.top-cta-pill{flex:1 1 100%;text-align:center;padding:11px 16px}}
+  .report-header-big img{width:68px;height:68px;border-radius:14px;object-fit:contain;background:#fff;border:1.5px solid var(--line);flex:none;box-shadow:var(--shadow)}
+  .report-header-big .domain-big{font-weight:900;color:var(--ink);font-size:1.3rem;line-height:1.15}
+  .report-header-big .tag{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:2px;display:block}
+
+  .company-banner{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;
+    border-radius:14px;background:var(--bg-soft);border:1px solid var(--line);display:none;
+  }
+  .company-banner.show{display:flex}
+  .company-banner img{width:28px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}
+  .company-banner span{font-size:.85rem;font-weight:700;color:var(--ink)}
+
+  .overspend-block{
+    margin:14px 0;padding:18px;border-radius:var(--radius);background:var(--danger-bg);
+    border:1.5px solid var(--danger);text-align:center;
+  }
+  .overspend-block .label{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--danger)}
+  .overspend-block .amount{font-size:clamp(1.9rem,8vw,2.4rem);font-weight:900;color:var(--danger);line-height:1.1;margin:4px 0}
+  .overspend-block .fine{font-size:.76rem;color:var(--muted);margin-top:6px}
+
+  .compare-bars{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-label{flex:0 0 72px;font-size:.78rem;font-weight:700;color:var(--ink-soft)}
+  .bar-track{flex:1;height:22px;border-radius:7px;background:var(--bg-soft);overflow:hidden}
+  .bar-fill{height:100%;border-radius:7px;transition:width .4s ease}
+  .bar-bad{background:var(--danger)}
+  .bar-good{background:#1f9d55}
+  .bar-value{flex:0 0 auto;font-size:.82rem;font-weight:800;color:var(--ink);min-width:70px;text-align:right}
+
+  .state-breakdown{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+  .state-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.86rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .state-row .st{font-weight:800;color:var(--ink)}
+  .state-row .detail{color:var(--muted);font-size:.78rem}
+
+  .stat-pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .stat-pill{padding:8px 12px;border-radius:12px;background:var(--bg-soft);font-size:.8rem;font-weight:700;color:var(--ink)}
+
+  .found-list{margin:14px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .found-title{padding:10px 14px;background:var(--bg-soft);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+  .found-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem}
+  .found-check{flex:none;width:20px;height:20px;border-radius:50%;background:#1f9d55;color:#fff;font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .found-label{flex:1;color:var(--muted);font-weight:600}
+  .found-value{font-weight:800;color:var(--ink);text-align:right}
+  .advice-row{padding:11px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--ink-soft);line-height:1.4}
+  .advice-row::before{content:'\2192';color:var(--brand);font-weight:900;margin-right:8px}
+
+  @media (min-width:480px){
+    .nav-row{justify-content:flex-start}
+    button.primary{flex:0 0 auto;min-width:220px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="logo">Lucid</span>
+    <span class="eyebrow" style="margin:0">Free Calculator</span>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">Step 1 of 7</div>
+  </div>
+
+  <div class="company-banner" id="companyBanner"></div>
+
+  <!-- STEP 1: website (optional) -->
+  <section class="step active" data-step="1">
+    <h1>What's your website?</h1>
+    <p class="lead">Optional, but we'll scan it in the background while you answer a few questions, and use anything useful (states you serve, states you're hiring in) to sharpen your results.</p>
+    <div class="field">
+      <label for="siteUrl">Website (optional)</label>
+      <input type="text" inputmode="url" id="siteUrl" placeholder="yourpractice.com"/>
+      <span class="hint" id="scrapeStatusHint">We only read public pages - nothing is stored unless you ask for the full analysis.</span>
+    </div>
+    <div class="nav-row">
+      <button class="primary" onclick="startScrapeAndAdvance()">Next</button>
+    </div>
+    <p class="hint-center" style="margin-top:18px">
+      Already know you want this done on your real numbers?
+      <a href="#" onclick="goStep(7);return false" style="font-weight:700">Skip straight to booking a call &rarr;</a>
+    </p>
+    <p class="hint-center" style="margin-top:8px">
+      <a href="#" onclick="skipToReportWithDefaults();return false" style="font-weight:700">Skip to report (defaults) &rarr;</a>
+    </p>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" data-step="2">
+    <h1>Are you hiring when you should be licensing?</h1>
+    <p class="lead">In the last 12 months, how many new providers did you hire <em>mainly</em> to cover demand in a specific state? (Think: "we hired because a state was backed up," not general growth.)</p>
+    <div class="stepper">
+      <button type="button" aria-label="decrease" onclick="changeHires(-1)">&minus;</button>
+      <div class="num" id="hiresNum">2</div>
+      <button type="button" aria-label="increase" onclick="changeHires(1)">+</button>
+    </div>
+    <p class="hint-center">Tap to adjust - 0 is fine if you're not sure yet.</p>
+    <div class="nav-row">
+      <button class="secondary" onclick="goStep(1)">Back</button>
+      <button class="primary" onclick="goStep(3)">Next</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: utilization reality check -->
+  <section class="step" data-step="3">
+    <h2>How booked are your providers right now?</h2>
+    <p class="lead">This is the real gate on everything below: licensing only saves money if someone actually has unbooked hours to take the new work. Be honest - the next screen's number depends on it.</p>
+    <div class="chips" id="utilChips" style="margin-top:0">
+      <button type="button" class="chip active" data-util="spare" onclick="setUtil('spare',this)">Most are under 70% booked</button>
+      <button type="button" class="chip" data-util="mixed" onclick="setUtil('mixed',this)">Mixed - some have room, some don't</button>
+      <button type="button" class="chip" data-util="full" onclick="setUtil('full',this)">Everyone's basically full</button>
+    </div>
+    <div class="nav-row">
+      <button class="secondary" onclick="goStep(2)">Back</button>
+      <button class="primary" onclick="goStep(4)">Next</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" data-step="4">
+    <h2>What does a new hire actually cost you?</h2>
+    <p class="lead">Fully-loaded, per provider, per year - wage, benefits, payroll tax, workers comp, malpractice, recruiting.</p>
+    <div class="field">
+      <label for="hireCost">Cost per new hire ($/yr)</label>
+      <input type="number" inputmode="numeric" id="hireCost" min="0" step="1000" value="197000"/>
+      <span class="hint">Default $197K = fully-loaded estimate. Verified against real market data: Glassdoor/ZipRecruiter telehealth NP pay runs $121K&ndash;$194K/yr median depending on title, so this is realistic, not inflated.</span>
+      <div class="chips">
+        <button type="button" class="chip" onclick="setVal('hireCost',163800,this)">$163.8K base wage only</button>
+        <button type="button" class="chip active" onclick="setVal('hireCost',197000,this)">$197K fully loaded</button>
+        <button type="button" class="chip" onclick="setVal('hireCost',221000,this)">$221K high end</button>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="secondary" onclick="goStep(3)">Back</button>
+      <button class="primary" onclick="goStep(5)">Next</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step" data-step="5">
+    <h2>What does licensing an existing provider cost instead?</h2>
+    <p class="lead">Pick the actual state and role - this pulls real researched fee and processing-time data, not a flat average.</p>
+    <div class="step3-grid">
+      <div class="field" style="position:relative">
+        <label for="stateInput">State</label>
+        <input type="text" id="stateInput" autocomplete="off" inputmode="text"
+               placeholder="Type a state..."
+               oninput="filterStates(this.value)"
+               onfocus="filterStates(this.value)"
+               onkeydown="stateKeydown(event)"/>
+        <input type="hidden" id="stateSel" value="TX"/>
+        <div id="stateDropdown" class="autocomplete-list"></div>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <div class="chips" id="roleChips" style="margin-top:0">
+          <button type="button" class="chip active" data-role="NP" onclick="setRole('NP',this)">NP</button>
+          <button type="button" class="chip" data-role="PA" onclick="setRole('PA',this)">PA</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="licenseCost">Cost to license ($)</label>
+      <input type="number" inputmode="numeric" id="licenseCost" min="0" step="25" value="825"/>
+      <span class="hint" id="licenseHint">State fee + $675 licensing-vendor fee. Editable if your real quote differs.</span>
+    </div>
+    <div class="nav-row">
+      <button class="secondary" onclick="goStep(4)">Back</button>
+      <button class="primary" onclick="showResult()">See what it's costing you</button>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="step" data-step="6">
+    <div class="result" id="fullUtilWarning" style="display:none;background:#fff;border:2px solid var(--ink);color:var(--ink)">
+      <div class="big" style="color:var(--ink);font-size:1.4rem">This probably doesn't apply to you yet</div>
+      <p class="sub" style="color:var(--ink-soft)">You said everyone's basically full. Licensing someone with zero spare hours just moves the bottleneck - it doesn't save anything. The theoretical math is below, but the real question for you right now is whether that's actually true everywhere, or just where you're looking. That's exactly what the free analysis checks.</p>
+    </div>
+    <div class="result" id="resultCard">
+      <div class="big" id="bigNum">$0/yr</div>
+      <p class="sub" id="resultSub">potential savings if those hires had been license-and-reallocate moves instead</p>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div id="scrapeInsights"></div>
+
+    <div class="cta-block" style="margin-bottom:18px">
+      <h2 id="ctaHeadline1">Want this run on your real numbers, free?</h2>
+      <p>No charge, no catch - we'll do the real version of this calculation on your actual data.</p>
+      <button type="button" class="primary" id="ctaBtn1" style="width:100%" onclick="goStep(7)">Get my free analysis</button>
+    </div>
+
+    <div class="caveat">
+      <strong id="caveatLeadIn">The honest caveat:</strong> this only works if an existing provider actually has spare bookable hours to take on that state's patients - licensing someone who's already fully booked just moves the bottleneck. This calculator assumes you have that spare capacity somewhere; the real version checks your actual schedules to confirm it does (and exactly who).
+    </div>
+
+    <div class="benchmarks">
+      <h3 id="benchmarksHeading">Real numbers, no inputs needed</h3>
+      <ul>
+        <li>Multi-state NP/PA licensing (via a licensing vendor) runs <strong>$150&ndash;$950 per state</strong> all-in, vs. a new full-time NP hire at roughly <strong>$197K/yr</strong> fully loaded (wage, benefits, payroll tax, workers comp, malpractice, recruiting) - verified against real market data (Glassdoor/ZipRecruiter telehealth NP pay: $121K&ndash;$194K/yr median).</li>
+        <li>New-state license processing typically takes <strong>4&ndash;16 weeks</strong> depending on the state board - comparable to, sometimes longer than, hiring and onboarding a new provider. The win here is cost, not always speed.</li>
+        <li>In one real multi-entity telehealth group we analyzed, front-desk routing had providers booking patients in more states than the license tracker could confirm they were actually licensed in - a compliance risk that's easy to miss without checking the two lists against each other.</li>
+      </ul>
+    </div>
+
+    <div class="cta-block" style="margin-bottom:18px">
+      <h2 id="ctaHeadline2">Ready for your real numbers?</h2>
+      <button type="button" class="primary" id="ctaBtn2" style="width:100%" onclick="goStep(7)">Get my free analysis</button>
+    </div>
+
+    <div class="nav-row">
+      <button class="secondary" onclick="goStep(5)">Back and edit numbers</button>
+    </div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section class="step" data-step="7">
+    <div id="step7Banner" class="report-header" style="display:none;margin-bottom:16px"></div>
+    <div id="leadForm">
+      <h2 id="step7Headline">Get your full custom analysis</h2>
+      <p class="lead" id="step7Lead">Drop your email and we'll follow up for your provider roster, license tracker, and appointments export - then book 20 minutes to walk through exactly which hires you can skip and who to license instead.</p>
+      <div class="field">
+        <label for="leadName">Your name</label>
+        <input type="text" id="leadName" autocomplete="name" placeholder="Jane Smith"/>
+        <span class="hint" id="leadNameError" style="display:none;color:#b3261e"></span>
+      </div>
+      <div class="field">
+        <label for="leadEmail">Work email</label>
+        <input type="text" inputmode="email" id="leadEmail" autocomplete="email" placeholder="you@yourpractice.com"/>
+        <span class="hint" id="leadError" style="display:none;color:#b3261e"></span>
+      </div>
+      <div class="field">
+        <label for="leadPhone">Phone (optional)</label>
+        <input type="text" inputmode="tel" id="leadPhone" autocomplete="tel" placeholder="(555) 123-4567"/>
+        <span class="hint" id="leadPhoneError" style="display:none;color:#b3261e"></span>
+      </div>
+      <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+        <label for="leadWebsite">Website</label>
+        <input type="text" id="leadWebsite" tabindex="-1" autocomplete="off"/>
+      </div>
+      <div class="nav-row">
+        <button class="primary" id="leadSubmitBtn" onclick="submitLead()" style="width:100%">Get my free analysis</button>
+      </div>
+      <div class="nav-row">
+        <button class="secondary" onclick="goStep(6)">Back</button>
+      </div>
+    </div>
+
+    <div id="leadSuccess" style="display:none">
+      <h2 id="step7SuccessHeadline">You're in. Check your inbox.</h2>
+      <p class="lead">We just emailed you your results, with a link back to this calculator so you can rerun it any time. If it does not show up in a minute or two, check your spam folder.</p>
+      <p class="lead">Want us to run this on your real provider and license data? Grab a free call with a Lucid co-founder.</p>
+      <div class="nav-row">
+        <a class="primary" id="bookBtn" href="https://lucid.now/book" target="_top" style="text-decoration:none">Book a free call</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>Lucid - AI-native back office for growing healthcare practices.</footer>
+</div>
+
+<script>
+// Real researched state license fee + processing time data (NP/PA), source:
+// MTC licensing-vendor fee guide, Oct 2026. [fee, processing_weeks_label] per role.
+var FEES_BY_STATE = {"AK":{"NP":[400.0,"13"],"PA":[350.0,"14"]},"AL":{"NP":[228.5,"11"],"PA":[200.0,"14"]},"AR":{"NP":[150.0,"13"],"PA":[5.0,"13"]},"AZ":{"NP":[150.0,"9"],"PA":[125.0,"10"]},"CA":{"NP":[500.0,"9"],"PA":[225.0,"11"]},"CO":{"NP":[75.0,"6"],"PA":[210.0,"13"]},"CT":{"NP":[200.0,"7"],"PA":[190.0,"6"]},"DC":{"NP":[230.0,"13"],"PA":[230.0,"10"]},"DE":{"NP":[181.0,"9"],"PA":[222.0,"8"]},"FL":{"NP":[110.0,"9"],"PA":[305.0,"10"]},"GA":{"NP":[75.0,"8"],"PA":[300.0,"13"]},"HI":{"NP":[60.0,"5"],"PA":[144.5,"14"]},"IA":{"NP":[169.0,"5"],"PA":[120.0,"8"]},"ID":{"NP":[118.25,"9"],"PA":[100.0,"12"]},"IL":{"NP":[125.0,"15"],"PA":[500.0,"13"]},"IN":{"NP":[50.0,"15"],"PA":[100.0,"9"]},"KS":{"NP":[50.0,"14"],"PA":[200.0,"9"]},"KY":{"NP":[165.0,"11"],"PA":[100.0,"5"]},"LA":{"NP":[100.0,"5"],"PA":[275.0,"13"]},"MA":{"NP":[150.0,"15"],"PA":[225.0,"9"]},"MD":{"NP":[100.0,"15"],"PA":[310.0,"6"]},"ME":{"NP":[100.0,"15"],"PA":[300.0,"5"]},"MI":{"NP":[48.0,"6"],"PA":[156.7,"7"]},"MN":{"NP":[138.25,"9"],"PA":[268.25,"12"]},"MO":{"NP":[150.0,"7"],"PA":[195.0,"13"]},"MS":{"NP":[100.0,"13"],"PA":[550.0,"11"]},"MT":{"NP":[75.0,"11"],"PA":[350.0,"5"]},"NC":{"NP":[100.0,"9"],"PA":[230.0,"14"]},"ND":{"NP":[125.0,"14"],"PA":[105.0,"14"]},"NE":{"NP":[68.0,"9"],"PA":[170.0,"13"]},"NH":{"NP":[100.0,"14"],"PA":[378.0,"14"]},"NJ":{"NP":[100.0,"13"],"PA":[125.0,"14"]},"NM":{"NP":[100.0,"11"],"PA":[400.0,"9"]},"NV":{"NP":[200.0,"12"],"PA":[700.0,"14"]},"NY":{"NP":[85.0,"11"],"PA":[115.0,"14"]},"OH":{"NP":[150.0,"7"],"PA":[400.0,"14"]},"OK":{"NP":[85.0,"12"],"PA":[150.0,"11"]},"OR":{"NP":[150.0,"8"],"PA":[841.0,"14"]},"PA":{"NP":[120.0,"13"],"PA":[35.0,"7"]},"RI":{"NP":[145.0,"15"],"PA":[310.0,"9"]},"SC":{"NP":[30.0,"11"],"PA":[120.0,"11"]},"SD":{"NP":[100.0,"15"],"PA":[75.0,"6"]},"TN":{"NP":[210.0,"9"],"PA":[325.0,"7"]},"TX":{"NP":[100.0,"10"],"PA":[220.0,"7"]},"UT":{"NP":[140.0,"7"],"PA":[180.0,"5"]},"VA":{"NP":[125.0,"7"],"PA":[130.0,"8"]},"VT":{"NP":[75.0,"9"],"PA":[225.0,"12"]},"WA":{"NP":[130.0,"11"],"PA":[116.0,"10"]},"WI":{"NP":[132.0,"15"],"PA":[150.0,"14"]},"WV":{"NP":[70.0,"9"],"PA":[250.0,"12"]},"WY":{"NP":[310.0,"9"],"PA":[200.0,"7"]}};
+var MLG_VENDOR_FEE = 675;
+var selectedRole = 'NP';
+var hires = 2;
+var totalSteps = 7;
+var utilAnswer = 'spare';
+
+// ---- Background site scrape ----
+var scrapeState = 'idle'; // idle | running | done | error | skipped
+var scrapeResult = null;
+
+var enteredDomain = null;
+
+// Deterministic, instant, no LLM involved -- works the moment a domain is
+// typed, doesn't wait on anything. Replaces an earlier approach of asking
+// Gemini to return a logo URL as text, which had a low hit rate and was the
+// main reason the logo kept not showing up.
+function faviconSrc(domain){
+  return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(domain) + '&sz=128';
+}
+
+function normalizeDomainClient(raw){
+  return raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].split('?')[0];
+}
+
+function updateCompanyBanner(){
+  var el = document.getElementById('companyBanner');
+  if (!el || !enteredDomain) return;
+  // Redundant on the report step -- the custom report card shows name+logo
+  // itself, bigger and in context. Only show this banner on steps 1-5.
+  var activeStep = document.querySelector('.step.active');
+  if (activeStep && (activeStep.dataset.step === '6' || activeStep.dataset.step === '7')){
+    el.className = 'company-banner';
+    return;
+  }
+  var label = (scrapeResult && scrapeResult.companyName) || enteredDomain;
+  el.className = 'company-banner show';
+  el.innerHTML = '<img src="' + faviconSrc(enteredDomain) + '" alt="" onerror="this.style.display=\'none\'"/>' +
+    '<span>' + (scrapeState === 'running' ? ('Analyzing ' + label + '...') : label) + '</span>' +
+    (scrapeState === 'running' ? '<div class="spinner" style="width:14px;height:14px;border-width:2px;margin-left:auto"></div>' : '');
+}
+
+function kickOffScrape(){
+  adviceState = 'idle';
+  var raw = document.getElementById('siteUrl').value.trim();
+  if (!raw){
+    scrapeState = 'skipped';
+    enteredDomain = null;
+    return;
+  }
+  enteredDomain = normalizeDomainClient(raw);
+  scrapeState = 'running';
+  updateCompanyBanner();
+  fetch(API_BASE + '/api/scrape-site', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({url: raw})
+  }).then(function(r){ return r.json(); })
+    .then(function(data){
+      scrapeResult = data && data.ok ? data : null;
+      scrapeState = 'done'; // report never depends on this succeeding -- see renderScrapeInsights
+      updateCompanyBanner();
+      renderScrapeInsights();
+    })
+    .catch(function(){ scrapeState = 'done'; scrapeResult = null; updateCompanyBanner(); renderScrapeInsights(); });
+  try{ gtag('event','scrape_started', {page_path:'/telehealth-licensing-calculator'}); }catch(e){}
+}
+
+function startScrapeAndAdvance(){
+  kickOffScrape();
+  goStep(2);
+}
+
+// Iteration helper: jump straight from step 1 to the final report using
+// whatever defaults are currently sitting in each field, without clicking
+// through steps 2-5 by hand. Not for end users -- for fast design iteration.
+function skipToReportWithDefaults(){
+  kickOffScrape();
+  showResult();
+}
+
+function renderScrapeInsights(){
+  var el = document.getElementById('scrapeInsights');
+  if (!el) return; // only exists on step 6, fine to no-op elsewhere
+
+  // While a scrape is in flight, show ONE clean loading state up top --
+  // never the manual-answer fallback first and then swap to real content
+  // once it lands. That swap reads as "wait, why did the number change?"
+  // The loader has to be the first thing visible on arrival, not something
+  // found by scrolling past other content.
+  if (scrapeState === 'running'){
+    el.innerHTML =
+      '<div class="scrape-insights" style="text-align:center;padding:32px 20px">' +
+      (enteredDomain ? ('<img src="' + faviconSrc(enteredDomain) + '" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1.5px solid var(--line);margin-bottom:14px" onerror="this.style.display=\'none\'"/>') : '') +
+      '<div class="spinner" style="margin:0 auto 14px"></div>' +
+      '<div style="font-weight:800;color:var(--ink);font-size:1rem">Building your custom report' + (enteredDomain ? (' for ' + enteredDomain) : '') + '...</div>' +
+      '<div style="font-size:.85rem;color:var(--muted);margin-top:6px">Usually takes a few seconds.</div>' +
+      '</div>';
+    var generic = document.getElementById('resultCard');
+    if (generic) generic.style.display = 'none';
+    return;
+  }
+
+  // The gap report never depends on the scrape succeeding -- it's always
+  // built from the user's own funnel answers first, with scraped facts
+  // (when available) layered on top to personalize the language and
+  // potentially widen the state list. Never a "couldn't verify" dead end.
+  var r = scrapeResult; // may be null (skipped / still running / scrape found nothing)
+
+  var hireCostNow = parseFloat(document.getElementById('hireCost').value) || 0;
+  var manualState = document.getElementById('stateSel').value;
+  var feeFor = function(st){ var e = FEES_BY_STATE[st] && FEES_BY_STATE[st][selectedRole]; return e ? {fee: e[0] + MLG_VENDOR_FEE, weeks: e[1]} : null; };
+
+  // Three-tier model, always consistent with the generic card's own math
+  // (hires x (hireCost - licenseCost)) so the "custom" number is never an
+  // unexplained fraction of the generic one -- it only ever REFINES the
+  // license-cost side using better real data, never silently shrinks the
+  // hires side.
+  var tier, perStateDetail = [], totalOverspend = 0, assumedHires, licenseTotal = 0;
+
+  if (r && r.hiringStatesFound && r.hiringStatesFound.length){
+    // Tier 1: real detected job postings. Never assume fewer hires than the
+    // user told us even if we found fewer postings than that.
+    tier = 'hiring';
+    var found = r.hiringStatesFound.map(function(st){ return {state: st, d: feeFor(st)}; }).filter(function(x){ return x.d; });
+    assumedHires = Math.max(hires, found.length);
+    var avgFee = found.reduce(function(s,x){ return s + x.d.fee; }, 0) / found.length;
+    found.forEach(function(x){
+      totalOverspend += Math.max(hireCostNow - x.d.fee, 0);
+      licenseTotal += x.d.fee;
+      perStateDetail.push({state: x.state, fee: x.d.fee, weeks: x.d.weeks});
+    });
+    var extra = assumedHires - found.length;
+    if (extra > 0) { totalOverspend += extra * Math.max(hireCostNow - avgFee, 0); licenseTotal += extra * avgFee; }
+  } else if (r && r.statesFound && r.statesFound.length){
+    // Tier 2: no specific hiring postings, but we know their real multi-state
+    // footprint -- use the REAL average license cost across it instead of one
+    // arbitrary default state. Same hires count as the generic card, better
+    // license-cost assumption.
+    tier = 'footprint';
+    assumedHires = hires;
+    var fees = r.statesFound.map(feeFor).filter(Boolean);
+    var avg = fees.reduce(function(s,f){ return s + f.fee; }, 0) / fees.length;
+    totalOverspend = assumedHires * Math.max(hireCostNow - avg, 0);
+    licenseTotal = assumedHires * avg;
+    perStateDetail = [{state: r.statesFound.length + ' states (avg)', fee: Math.round(avg), weeks: null}];
+  } else {
+    // Tier 3: nothing scraped -- same inputs as the generic card, so this
+    // number matches it exactly rather than looking like an unexplained cut.
+    tier = 'manual';
+    assumedHires = hires;
+    var d = feeFor(manualState);
+    if (d){
+      totalOverspend = assumedHires * Math.max(hireCostNow - d.fee, 0);
+      licenseTotal = assumedHires * d.fee;
+      perStateDetail = [{state: manualState, fee: d.fee, weeks: d.weeks}];
+    }
+  }
+  var hiringTotal = assumedHires * hireCostNow;
+
+  // Personalize the static caveat/benchmarks headings below, when we know
+  // enough to do it without sounding forced.
+  var specialtyFor = r && r.specialty;
+  var caveatEl = document.getElementById('caveatLeadIn');
+  if (caveatEl) caveatEl.textContent = specialtyFor ? ('The honest caveat for ' + specialtyFor + ' practices:') : 'The honest caveat:';
+  var benchEl = document.getElementById('benchmarksHeading');
+  if (benchEl) benchEl.textContent = specialtyFor ? ('Real numbers for ' + specialtyFor + ' practices') : 'Real numbers, no inputs needed';
+  var ctaName = (r && r.companyName) || enteredDomain;
+  ['ctaHeadline1', 'ctaHeadline2'].forEach(function(id){
+    var el2 = document.getElementById(id);
+    if (el2 && ctaName) el2.textContent = 'Want this run on ' + ctaName + "'s real numbers, free?";
+  });
+  ['ctaBtn1', 'ctaBtn2'].forEach(function(id){
+    var el2 = document.getElementById(id);
+    if (el2 && ctaName) el2.textContent = 'Get ' + ctaName + "'s free analysis";
+  });
+
+  // Header: BIG logo (deterministic, instant, never depends on Gemini) + name.
+  var headerLabel = (r && r.companyName) || enteredDomain || null;
+  var html = '<div class="scrape-insights">';
+  html += '<div class="report-header-big">';
+  if (enteredDomain){ html += '<img src="' + faviconSrc(enteredDomain) + '" alt="" onerror="this.style.display=\'none\'"/>'; }
+  html += '<div style="flex:1"><div class="tag">' + (headerLabel ? 'Your custom report' : 'Your likely gap') + '</div>' +
+    (headerLabel ? ('<div class="domain-big">' + headerLabel + '</div>') : '') +
+    (r && r.specialty ? ('<div style="font-size:.85rem;color:var(--muted);font-weight:600">' + r.specialty +
+      (r.hqCity && r.hqState ? (' &middot; ' + r.hqCity + ', ' + r.hqState) : (r.hqState ? (' &middot; ' + r.hqState) : '')) + '</div>') : '') +
+    '</div>' +
+    '<button type="button" class="top-cta-pill" onclick="goStep(7)">' + (ctaName ? 'Get ' + ctaName + "'s analysis" : 'Get free analysis') + ' &rarr;</button>' +
+    '</div>';
+
+  // Headline: one short, bolded line -- not a paragraph.
+  var headline;
+  if (tier === 'hiring'){
+    headline = 'Public job postings show hiring in ' + r.hiringStatesFound.join(', ') + '.';
+  } else if (tier === 'footprint'){
+    headline = 'Serves patients across ' + r.statesFound.length + ' states - a prime candidate for licensing over hiring.';
+  } else {
+    headline = 'Exposed in ' + manualState + ', per what you told us.';
+  }
+  html += '<p style="font-size:1.02rem;font-weight:800;color:var(--ink);margin:4px 0 10px">' + headline + '</p>';
+
+  // "Show your work": recap exactly what inputs drove the number below, so
+  // it's defensible, not just a big scary figure. (Outgrow calculator-design
+  // guidance: the #1 trust signal is letting the reader check your inputs.)
+  var utilLabel = {spare:'mostly spare capacity', mixed:'mixed capacity', full:'fully booked (per you)'}[utilAnswer] || utilAnswer;
+  var recap = [hires + ' hire(s)', selectedRole, '$' + Math.round(hireCostNow/1000) + 'K hire cost', utilLabel];
+  html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">' +
+    recap.map(function(x){ return '<span style="font-size:.72rem;font-weight:700;color:var(--muted);background:var(--bg-soft);padding:4px 9px;border-radius:99px">' + x + '</span>'; }).join('') +
+    '</div>';
+
+  if (perStateDetail.length){
+    var fineLabel = tier === 'hiring' ? ('Based on ' + r.hiringStatesFound.length + ' real job posting state(s) found (assuming ' + assumedHires + ' hire(s) total), ')
+      : tier === 'footprint' ? ('Based on your real average license cost across the ' + r.statesFound.length + ' states you serve, ')
+      : 'Based on the state you selected, ';
+    html +=
+      '<div class="overspend-block">' +
+      '<div class="label">Approx. overspend if these were hires, not licenses</div>' +
+      '<div class="amount">$' + Math.round(totalOverspend).toLocaleString('en-US') + '/yr</div>' +
+      '<div class="fine">' + fineLabel + 'at your $' + hireCostNow.toLocaleString('en-US') + ' hire-cost input vs. real ' + selectedRole + ' license cost.</div>' +
+      '</div>';
+
+    // Scenario comparison: the two paths side by side, not just the delta --
+    // easier to defend to a stakeholder than an abstract difference number.
+    var maxTotal = Math.max(hiringTotal, licenseTotal, 1);
+    html += '<div class="compare-bars">' +
+      '<div class="bar-row"><span class="bar-label">If hired</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:' + (hiringTotal/maxTotal*100) + '%"></div></div><span class="bar-value">$' + Math.round(hiringTotal).toLocaleString('en-US') + '</span></div>' +
+      '<div class="bar-row"><span class="bar-label">If licensed</span><div class="bar-track"><div class="bar-fill bar-good" style="width:' + (licenseTotal/maxTotal*100) + '%"></div></div><span class="bar-value">$' + Math.round(licenseTotal).toLocaleString('en-US') + '</span></div>' +
+      '</div>';
+
+    html += '<div class="state-breakdown">';
+    perStateDetail.forEach(function(d){
+      html += '<div class="state-row"><span class="st">' + d.state + '</span>' +
+              '<span class="detail">license ~$' + Math.round(d.fee).toLocaleString('en-US') + (d.weeks ? (' &middot; ~' + d.weeks + 'wk processing') : '') + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  // "What we found" checklist -- structured rows, not floating pill text.
+  var found = [];
+  if (r && r.statesFound && r.statesFound.length){
+    found.push(['States served', r.statesFound.length + ': ' + r.statesFound.slice(0,8).join(', ') + (r.statesFound.length > 8 ? ', ...' : '')]);
+  }
+  if (r && r.providerCountEstimate){
+    var c = r.providerCountEstimate;
+    found.push(['Provider headcount (public est.)', c.np + ' NP / ' + c.pa + ' PA']);
+  }
+  if (r && r.employeeEstimate){
+    found.push(['Employees (public est.)', '~' + r.employeeEstimate]);
+  }
+  if (found.length){
+    html += '<div class="found-list"><div class="found-title">What we found</div>';
+    found.forEach(function(f){
+      html += '<div class="found-row"><span class="found-check">&#10003;</span><span class="found-label">' + f[0] + '</span><span class="found-value">' + f[1] + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div id="adviceBlock"></div>';
+  html += '</div>';
+
+  // The generic baseline card only earns its place when we have nothing
+  // custom to show instead -- once real scraped data backs the number above,
+  // showing both reads as contradictory, not thorough.
+  var genericCard = document.getElementById('resultCard');
+  if (genericCard) genericCard.style.display = (tier === 'manual') ? '' : 'none';
+  el.innerHTML = html;
+
+  if (scrapeState === 'done' && tier !== 'manual' && adviceState === 'idle'){
+    fetchAdvice(r, hireCostNow);
+  }
+}
+
+var adviceState = 'idle'; // idle | loading | done
+
+function fetchAdvice(r, hireCostNow){
+  adviceState = 'loading';
+  var el = document.getElementById('adviceBlock');
+  if (el) el.innerHTML = '<div class="scrape-banner" style="margin-top:4px"><div class="spinner"></div>' +
+    '<div><strong>Working out what to actually do about it...</strong></div></div>';
+
+  fetch(API_BASE + '/api/advice', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      companyName: r && r.companyName,
+      specialty: r && r.specialty,
+      hqState: r && r.hqState,
+      statesFound: r && r.statesFound,
+      hiringStatesFound: r && r.hiringStatesFound,
+      providerCountEstimate: r && r.providerCountEstimate,
+      employeeEstimate: r && r.employeeEstimate,
+      funnel: {
+        hires: hires, utilization: utilAnswer, role: selectedRole,
+        state: document.getElementById('stateSel').value, hireCost: hireCostNow
+      }
+    })
+  }).then(function(resp){ return resp.json(); })
+    .then(function(data){
+      adviceState = 'done';
+      var el2 = document.getElementById('adviceBlock');
+      if (!el2) return;
+      var advice = (data && data.ok && data.advice) || [];
+      var pa = data && data.ok && data.practiceAuthority;
+      var out = '';
+      if (pa){
+        var paColor = pa.level === 'Full Practice' ? '#1f9d55' : (pa.level === 'Restricted Practice' ? 'var(--danger)' : '#b8860b');
+        out += '<div style="margin-top:14px;padding:14px;border-radius:var(--radius);background:#fff;border:1.5px solid ' + paColor + '">' +
+          '<div style="font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:' + paColor + '">' + pa.state + ' NP practice authority</div>' +
+          '<div style="font-weight:800;color:var(--ink);font-size:1rem;margin:3px 0">' + pa.level + '</div>' +
+          (pa.note ? ('<div style="font-size:.84rem;color:var(--ink-soft)">' + pa.note + '</div>') : '') +
+          '</div>';
+      }
+      if (advice.length){
+        out += '<div class="found-list" style="margin-top:14px">' +
+          '<div class="found-title">Recommended next steps</div>' +
+          advice.map(function(a){ return '<div class="advice-row">' + a + '</div>'; }).join('') +
+          '</div>';
+      }
+      el2.innerHTML = out;
+      try{ gtag('event','advice_shown', {page_path:'/telehealth-licensing-calculator', count: advice.length, practice_authority: pa && pa.level}); }catch(e){}
+    })
+    .catch(function(){
+      adviceState = 'done';
+      var el2 = document.getElementById('adviceBlock');
+      if (el2) el2.innerHTML = '';
+    });
+}
+
+function setUtil(val, btn){
+  utilAnswer = val;
+  document.querySelectorAll('#utilChips .chip').forEach(function(c){ c.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+var STATE_NAMES = {AK:"Alaska",AL:"Alabama",AR:"Arkansas",AZ:"Arizona",CA:"California",CO:"Colorado",CT:"Connecticut",DC:"Washington DC",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",IA:"Iowa",ID:"Idaho",IL:"Illinois",IN:"Indiana",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",MA:"Massachusetts",MD:"Maryland",ME:"Maine",MI:"Michigan",MN:"Minnesota",MO:"Missouri",MS:"Mississippi",MT:"Montana",NC:"North Carolina",ND:"North Dakota",NE:"Nebraska",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NV:"Nevada",NY:"New York",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VA:"Virginia",VT:"Vermont",WA:"Washington",WI:"Wisconsin",WV:"West Virginia",WY:"Wyoming"};
+var acHighlight = -1;
+
+function stateLabel(code){ return STATE_NAMES[code] + ' (' + code + ')'; }
+
+function filterStates(query){
+  var dd = document.getElementById('stateDropdown');
+  var q = (query || '').trim().toLowerCase();
+  var codes = Object.keys(FEES_BY_STATE).sort();
+  var matches = codes.filter(function(c){
+    return c.toLowerCase().indexOf(q) === 0 || STATE_NAMES[c].toLowerCase().indexOf(q) !== -1;
+  });
+  acHighlight = -1;
+  if (!matches.length){
+    dd.innerHTML = '<div class="ac-empty">No state matches "' + query + '"</div>';
+  } else {
+    dd.innerHTML = matches.map(function(c){
+      return '<div class="ac-option" data-code="' + c + '" onclick="selectState(\'' + c + '\')">' + stateLabel(c) + '</div>';
+    }).join('');
+  }
+  dd.classList.add('open');
+}
+
+function selectState(code){
+  document.getElementById('stateSel').value = code;
+  document.getElementById('stateInput').value = stateLabel(code);
+  document.getElementById('stateDropdown').classList.remove('open');
+  updateLicenseCost();
+}
+
+function stateKeydown(e){
+  var dd = document.getElementById('stateDropdown');
+  var opts = dd.querySelectorAll('.ac-option');
+  if (!opts.length) return;
+  if (e.key === 'ArrowDown'){ e.preventDefault(); acHighlight = Math.min(acHighlight + 1, opts.length - 1); }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); acHighlight = Math.max(acHighlight - 1, 0); }
+  else if (e.key === 'Enter'){ e.preventDefault(); var target = opts[acHighlight >= 0 ? acHighlight : 0]; if (target) selectState(target.dataset.code); return; }
+  else if (e.key === 'Escape'){ dd.classList.remove('open'); return; }
+  else return;
+  opts.forEach(function(o,i){ o.classList.toggle('highlighted', i === acHighlight); });
+}
+
+document.addEventListener('click', function(e){
+  if (!e.target.closest('#stateInput') && !e.target.closest('#stateDropdown')){
+    document.getElementById('stateDropdown').classList.remove('open');
+  }
+});
+
+function setRole(role, btn){
+  selectedRole = role;
+  document.querySelectorAll('#roleChips .chip').forEach(function(c){ c.classList.remove('active'); });
+  btn.classList.add('active');
+  updateLicenseCost();
+}
+
+function updateLicenseCost(){
+  var st = document.getElementById('stateSel').value;
+  var entry = FEES_BY_STATE[st] && FEES_BY_STATE[st][selectedRole];
+  if (!entry) return;
+  var stateFee = entry[0], weeks = entry[1];
+  var total = stateFee + MLG_VENDOR_FEE;
+  document.getElementById('licenseCost').value = total;
+  document.getElementById('licenseHint').innerHTML =
+    'Real ' + st + ' ' + selectedRole + ' rate: $' + stateFee.toLocaleString('en-US') +
+    ' state fee + $' + MLG_VENDOR_FEE + ' vendor fee = $' + total.toLocaleString('en-US') +
+    '. Board processing: ~' + weeks + ' weeks. Editable if your real quote differs.';
+}
+
+function changeHires(delta){
+  hires = Math.max(0, Math.min(20, hires + delta));
+  document.getElementById('hiresNum').textContent = hires;
+}
+
+function setVal(id, val, btn){
+  document.getElementById(id).value = val;
+  var siblings = btn.parentElement.querySelectorAll('.chip');
+  siblings.forEach(function(c){ c.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+function populateStep7Branding(){
+  var r = scrapeResult;
+  var name = (r && r.companyName) || enteredDomain;
+  var specialtyPhrase = (r && r.specialty) ? (r.specialty + ' ') : '';
+  var banner = document.getElementById('step7Banner');
+  if (name && banner){
+    banner.style.display = 'flex';
+    banner.innerHTML = (enteredDomain ? ('<img src="' + faviconSrc(enteredDomain) + '" alt="" onerror="this.style.display=\'none\'"/>') : '') +
+      '<div><div class="tag">Your free analysis</div><div class="domain">' + name + '</div></div>';
+  }
+  var headline = document.getElementById('step7Headline');
+  if (headline) headline.textContent = name ? ('Get ' + name + "'s full custom analysis") : 'Get your full custom analysis';
+  var lead = document.getElementById('step7Lead');
+  if (lead) lead.textContent = 'Drop your email and we\'ll follow up for ' + (name ? (name + "'s ") : 'your ') +
+    specialtyPhrase + 'provider roster, license tracker, and appointments export - then book 20 minutes to walk through exactly which hires you can skip and who to license instead.';
+  var btn = document.getElementById('leadSubmitBtn');
+  if (btn && !btn.disabled) btn.textContent = name ? ('Get ' + name + "'s free analysis") : 'Get my free analysis';
+  var successHeadline = document.getElementById('step7SuccessHeadline');
+  if (successHeadline) successHeadline.textContent = name ? ("You're in, " + name + " - book your call") : "You're in - book your call";
+}
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(function(s){
+    s.classList.toggle('active', parseInt(s.dataset.step,10) === n);
+  });
+  document.getElementById('progressFill').style.width = (n/totalSteps*100) + '%';
+  document.getElementById('progressLabel').textContent = 'Step ' + n + ' of ' + totalSteps;
+  updateCompanyBanner(); // re-evaluates visibility for the new active step
+  if (n === 7) populateStep7Branding();
+  window.scrollTo({top:0, behavior:'smooth'});
+  try{ gtag('event','funnel_step', {page_path:'/telehealth-licensing-calculator', step:n}); }catch(e){}
+}
+
+function showResult(){
+  var hireCost = parseFloat(document.getElementById('hireCost').value) || 0;
+  var licenseCost = parseFloat(document.getElementById('licenseCost').value) || 0;
+  var st = document.getElementById('stateSel').value;
+
+  var perHireSavings = Math.max(hireCost - licenseCost, 0);
+  var totalSavings = hires * perHireSavings;
+
+  document.getElementById('bigNum').textContent =
+    '$' + Math.round(totalSavings).toLocaleString('en-US') + '/yr';
+
+  document.getElementById('breakdown').innerHTML =
+    '<div>' + hires + ' hire(s) &times; ($' + hireCost.toLocaleString('en-US') +
+    ' hire cost &minus; $' + licenseCost.toLocaleString('en-US') + ' ' + selectedRole + '/' + st + ' license cost) = $' +
+    Math.round(totalSavings).toLocaleString('en-US') + '/yr</div>' +
+    '<div>That\'s before counting the 2&ndash;3 months a new hire takes to source, onboard, and ramp to full caseload.</div>';
+
+  var warn = document.getElementById('fullUtilWarning');
+  var card = document.getElementById('resultCard');
+  if (utilAnswer === 'full') {
+    warn.style.display = 'block';
+    card.style.marginTop = '14px';
+    document.getElementById('resultSub').textContent = 'theoretical savings IF that spare capacity existed - by your own answer, it may not right now';
+  } else {
+    warn.style.display = 'none';
+    card.style.marginTop = '0';
+    document.getElementById('resultSub').textContent = 'potential savings if those hires had been license-and-reallocate moves instead';
+  }
+
+  goStep(6);
+  renderScrapeInsights();
+  try {
+    gtag('event', 'calculator_result', {
+      page_path: '/telehealth-licensing-calculator',
+      hires_input: hires, savings_result: Math.round(totalSavings), state: st, role: selectedRole, utilization: utilAnswer
+    });
+  } catch(e) {}
+}
+
+document.getElementById('stateInput').value = stateLabel('TX'); // default: highest-volume state in our real dataset
+updateLicenseCost();
+
+var API_BASE = 'https://telehealth-licensing-calculator.vercel.app';
+var FUNNEL_API = 'https://freebie-funnel.vercel.app/api/submit';
+var SUBMIT_ERR = 'Something went wrong on our end. Please try again in a moment.';
+function submitLead(){
+  var nameEl = document.getElementById('leadName');
+  var emailEl = document.getElementById('leadEmail');
+  var phoneEl = document.getElementById('leadPhone');
+  var nameErr = document.getElementById('leadNameError');
+  var errEl = document.getElementById('leadError');
+  var phoneErr = document.getElementById('leadPhoneError');
+  var name = nameEl.value.trim();
+  var email = emailEl.value.trim();
+  var phone = phoneEl.value.trim();
+  var phoneDigits = phone.replace(/\D/g,'');
+  var nameOk = name.length > 0;
+  var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  var phoneOk = phone === '' || (phoneDigits.length >= 7 && phoneDigits.length <= 15 && /^[0-9+().\-\s]+$/.test(phone));
+  nameErr.textContent = 'Enter your name.'; nameErr.style.display = nameOk ? 'none' : 'block';
+  errEl.textContent = 'Enter a valid email to continue.'; errEl.style.display = emailOk ? 'none' : 'block';
+  phoneErr.textContent = 'That phone number does not look right. Fix it or leave it blank.'; phoneErr.style.display = phoneOk ? 'none' : 'block';
+  if (!(nameOk && emailOk && phoneOk)) return;
+  var btn = document.getElementById('leadSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  var company = (scrapeResult && scrapeResult.companyName) || enteredDomain || null;
+  var payload = {
+    freebie_slug: 'telehealth-licensing-calculator',
+    name: name,
+    email: email,
+    phone: phone,
+    website: document.getElementById('leadWebsite').value,
+    page_path: '/resources/telehealth-licensing-calculator/',
+    context: {
+      calculator: 'Telehealth Licensing Calculator',
+      company: company,
+      hires: hires,
+      hire_cost: parseFloat(document.getElementById('hireCost').value) || null,
+      license_cost: parseFloat(document.getElementById('licenseCost').value) || null,
+      state: document.getElementById('stateSel').value,
+      role: selectedRole,
+      utilization: utilAnswer,
+      savings_result: parseInt(document.getElementById('bigNum').textContent.replace(/[^0-9]/g,''), 10) || 0
+    }
+  };
+
+  function fail(msg){
+    errEl.textContent = msg || SUBMIT_ERR;
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Get my free analysis';
+  }
+  fetch(FUNNEL_API, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json().then(function(j){ return {status:r.status, body:j}; }); })
+    .then(function(res){
+      if (res.status === 200 && res.body && res.body.ok){
+        document.getElementById('leadForm').style.display = 'none';
+        document.getElementById('leadSuccess').style.display = 'block';
+        try{ gtag('event','lead_captured', {page_path:'/telehealth-licensing-calculator', state: payload.context.state, role: payload.context.role}); }catch(e){}
+      } else if (res.status === 400 && res.body && res.body.message){
+        fail(res.body.message);
+      } else if (res.status === 429){
+        fail('Too many attempts. Please wait a few minutes and try again.');
+      } else { fail(); }
+    })
+    .catch(function(){ fail(); });
+}
+</script>
+</body>
+</html>
