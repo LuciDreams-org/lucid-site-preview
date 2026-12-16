@@ -237,7 +237,7 @@ def transcript_html(key):
     if not os.path.exists(p):
         return ""
     segs = json.load(open(p))["segs"]
-    fix = lambda t: t.replace("Arez", "Erez").replace("Wiesman", "Wesemann").replace("Weisman", "Wesemann")
+    fix = lambda t: t.replace("Arez", "Erez").replace("Wiesman", "Wesemann").replace("Weisman", "Wesemann").replace("Hyches", "Hutchins")
     for x in segs: x["t"] = fix(x["t"])
     paras, cur, start = [], [], 0
     for s in segs:
