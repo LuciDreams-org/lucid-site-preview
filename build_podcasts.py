@@ -1,182 +1,169 @@
 #!/usr/bin/env python3
-"""Builds /podcasts/index.html and /affiliates/index.html.
-Source of truth: podcasts-data.json (+ the PODCAST_COPY / REELS tables below).
-Shell (head tracking, promo banner, nav, footer) is taken from resources/index.html so site-wide
-partials stay in sync; re-run after editing, then ./build.sh re-injects tracking/banner as usual.
+"""Builds /podcasts/ (hub), /podcasts/<slug>/ (one page per show) and /affiliates/.
+Sources (repo root): podcasts-data.json (shows, art, counts, audio urls), podcasts-reels.json (reels from
+@tomerbuilds + partner IG; thumbnails + self-hosted mp4 in assets/podcasts/reels), podcasts-content.json
+(episode summaries/takeaways), podcasts-transcripts/<key>.json (whisper transcripts), podcasts.css.
+Shell (tracking, promo banner, nav, footer) is taken from resources/index.html.
 Run: python3 build_podcasts.py
 """
 import json, re, html, os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-D = json.load(open(os.path.join(ROOT, "podcasts-data.json")))
-SHOWS, ORDER = D["shows"], D["order"]
-BOOK = "https://calendly.com/tomerlankri/30min"
-CAL = BOOK + "?utm_source=lucid-site&utm_medium=partners-page"
+J = lambda p, default=None: json.load(open(os.path.join(ROOT, p))) if os.path.exists(os.path.join(ROOT, p)) else default
+D = J("podcasts-data.json")
+SHOWS = D["shows"]
+REELS = J("podcasts-reels.json", [])
+CONTENT = J("podcasts-content.json", {})
+CAL = "https://calendly.com/tomerlankri/30min?utm_source=lucid-site&utm_medium=partners-page"
+SITE = "https://www.lucid.now"
 
-# Per-show copy. Audience wording comes from partner_audience_profiles.json, never invented stats.
-COPY = {
-    "joesanok": ("Therapy and counseling", "Joe Sanok", "The business of running a therapy practice, from one of the biggest voices in private practice."),
-    "donpelto": ("Podiatry", "Don Pelto, DPM", "Practice growth for established podiatry owners, with a catalog of 900+ episodes."),
-    "mommydentist": ("Dentistry", "Dr. Grace Yum", "Dentist moms building businesses and lives they love."),
-    "elishaslee": ("Counseling", "Elisha Lee", "Counseling and honest conversations on healing, trauma and burnout."),
-    "carolynsolo": ("EMDR therapists", "Carolyn Solo", "Business coaching for EMDR therapists and therapist parents."),
-    "ymyhealth": ("Wellness", "Melissa Schenkman and Julie Woon", "Wellness and healthcare insights, by millennials for millennials."),
-    "anishdesai": ("Physician founders", "Dr. Anish Desai", "Physicians who feel like underdogs, building businesses and health tech."),
-    "restingstitchface": ("Women in medicine", "Dr. Erin Sheffield and Dr. Sarah Harding", "Two oral surgeons on careers, burnout, parenting and practice life."),
-    "stephenlewellis": ("Dermatology", "Dr. Stephen Lewellis", "Physicians who want to own their practice, direct-pay models included."),
-    "danielwesemann": ("Psychiatric NPs", "Dan Wesemann, DNP", "Psychiatric-mental health NPs and the business of independent practice."),
-    "chrishutchins": ("Healthcare AI", "Chris Hutchins", "AI strategy, governance and ethics for healthcare leaders."),
+# order: biggest first (Tomer 2026-12-16): Practice of the Practice, Resting Stitch Face, Podiatry Practice Mastery, rest
+ORDER = ["joesanok", "restingstitchface", "donpelto", "mommydentist", "elishaslee", "carolynsolo", "ymyhealth",
+         "anishdesai", "stephenlewellis", "danielwesemann", "chrishutchins"]
+SLUG = {"joesanok": "practice-of-the-practice", "restingstitchface": "resting-stitch-face", "donpelto": "podiatry-practice-mastery",
+        "mommydentist": "mommy-dentists-in-business", "elishaslee": "elishas-space", "carolynsolo": "future-template-parent",
+        "ymyhealth": "ymyhealth-podcast", "anishdesai": "underdog-physician", "stephenlewellis": "above-and-beyond-dermatology",
+        "danielwesemann": "peplaus-ghost", "chrishutchins": "the-signal-room"}
+NAME = {"joesanok": "The Practice of the Practice", "donpelto": "Podiatry Practice Mastery",
+        "mommydentist": "Mommy Dentists in Business", "elishaslee": "Elisha's Space",
+        "carolynsolo": "Future Template Parent", "ymyhealth": "The YMyHealth Podcast",
+        "anishdesai": "The Underdog Physician", "restingstitchface": "The Resting Stitch Face Podcast",
+        "stephenlewellis": "Above & Beyond Dermatology", "danielwesemann": "Peplau's Ghost",
+        "chrishutchins": "The Signal Room"}
+TAG = {"joesanok": "Therapy practice owners", "donpelto": "Podiatry", "mommydentist": "Dentistry", "elishaslee": "Counseling",
+       "carolynsolo": "EMDR therapists", "ymyhealth": "Wellness", "anishdesai": "Physician founders",
+       "restingstitchface": "Women in medicine", "stephenlewellis": "Dermatology", "danielwesemann": "Psychiatric NPs",
+       "chrishutchins": "Healthcare AI"}
+HOST = {"joesanok": "Joe Sanok", "donpelto": "Don Pelto, DPM", "mommydentist": "Dr. Grace Yum", "elishaslee": "Elisha Lee",
+        "carolynsolo": "Carolyn Solo", "ymyhealth": "Melissa Schenkman and Julie Woon", "anishdesai": "Dr. Anish Desai",
+        "restingstitchface": "Dr. Erin Sheffield and Dr. Sarah Harding", "stephenlewellis": "Dr. Stephen Lewellis",
+        "danielwesemann": "Dan Wesemann, DNP", "chrishutchins": "Chris Hutchins"}
+BLURB = {
+    "joesanok": "The business of running a therapy practice, from one of the biggest voices in private practice.",
+    "restingstitchface": "Two oral surgeons on careers, burnout, parenting and practice life. Lucid has been on air.",
+    "donpelto": "Practice growth for established podiatry owners, with a catalog of 900+ episodes.",
+    "mommydentist": "Dentist moms building businesses and lives they love.",
+    "elishaslee": "Counseling and honest conversations on healing, trauma and burnout.",
+    "carolynsolo": "Business coaching for EMDR therapists and therapist parents.",
+    "ymyhealth": "Wellness and healthcare insights, by millennials for millennials.",
+    "anishdesai": "Physicians who feel like underdogs, building businesses and health tech.",
+    "stephenlewellis": "Physicians who want to own their practice, direct-pay models included.",
+    "danielwesemann": "Psychiatric-mental health NPs and the business of independent practice.",
+    "chrishutchins": "AI strategy, governance and ethics for healthcare leaders.",
 }
-NAME = {  # clean display names (Apple titles carry SEO suffixes)
-    "joesanok": "The Practice of the Practice", "donpelto": "Podiatry Practice Mastery",
-    "mommydentist": "Mommy Dentists in Business", "elishaslee": "Elisha's Space",
-    "carolynsolo": "Future Template Parent", "ymyhealth": "The YMyHealth Podcast",
-    "anishdesai": "The Underdog Physician", "restingstitchface": "The Resting Stitch Face Podcast",
-    "stephenlewellis": "Above & Beyond Dermatology", "danielwesemann": "Peplau's Ghost",
-    "chrishutchins": "The Signal Room",
+ABOUT = {
+    "joesanok": [
+        "Practice of the Practice is a podcast and community for therapists and counselors who own, or want to own, a private practice. Founder Joe Sanok publishes new episodes several times a week, and the catalog now runs past 600 episodes on Apple Podcasts.",
+        "The show covers the practical side of a counseling business: marketing, hiring, systems, group practices and the money behind them. A dedicated track for group practice owners sits alongside the main feed, and the network also runs a membership community and an annual group practice conference."],
+    "restingstitchface": [
+        "The Resting Stitch Face Podcast is hosted by two oral and maxillofacial surgeons, Dr. Erin Sheffield and Dr. Sarah Harding. It is a candid, funny conversation about life as a woman in medicine and dentistry: career pivots, burnout, parenting, friendships, failure, imposter syndrome and boundaries.",
+        "Episodes usually run 45 to 65 minutes and feature dentists and surgeons at every stage, from new graduates to practice owners, including conversations on private practice versus DSO life. The hosts publish a steady stream of short clips on Instagram."],
+    "donpelto": [
+        "Podiatry Practice Mastery is hosted by Don Pelto, DPM, who has run a private podiatry practice in Central Massachusetts since 2009 and has mentored other podiatrists since 2015. The show is written for established practice owners who want to grow revenue toward seven figures without adding hours.",
+        "Most episodes are short, practical talks on how Don runs his own practice, mixed with guest interviews and live lectures. The back catalog is one of the largest in medicine, with more than 900 episodes on Apple Podcasts."],
+    "mommydentist": [
+        "Mommy Dentists in Business is a podcast and community of dentist mothers who run, or want to run, their own practices. The show, hosted by Dr. Grace Yum, covers building a business and a family at the same time, from the first practice purchase to team culture and time management.",
+        "The community around the podcast includes a members-only portal and a newsletter, and the feed holds about 100 episodes on Apple Podcasts."],
+    "elishaslee": [
+        "Elisha's Space is a counseling podcast hosted by Elisha Lee, a credentialed pastoral counselor who runs Restoring You Christian Counseling in Catonsville, Maryland. Weekly episodes mix solo teaching and interviews about healing, trauma, anxiety, depression, burnout and marriage.",
+        "The feed holds more than 200 episodes and speaks to a faith-minded audience looking for practical counseling guidance."],
+    "carolynsolo": [
+        "Future Template Parent is hosted by Carolyn Solo, a business coach for EMDR therapists and therapist parents. The show teaches EMDR therapists how to build intensive-format practices, work fewer hours, earn more and keep a healthy balance between work and family.",
+        "Episodes are mostly solo teaching from Carolyn, with interviews with other EMDR and intensive therapists. The feed holds more than 180 episodes on Apple Podcasts."],
+    "ymyhealth": [
+        "The YMyHealth Podcast is a weekly show by millennials, for millennials, on healthcare that actually makes sense. Hosts Melissa Schenkman and Julie Woon talk with experts and patients about everyday health, insurance, prescriptions, mental health and survivor stories.",
+        "The first episode aired in December 2024 and the feed now holds more than 110 episodes on Apple Podcasts."],
+    "anishdesai": [
+        "The Underdog Physician is a biweekly interview show for pre-med students, medical students, residents and attending physicians who feel like underdogs. Host Dr. Anish Desai, a board-certified internal medicine hospitalist and digital health advisor, talks with physician entrepreneurs, executives and health-tech founders.",
+        "The catalog holds more than 100 episodes on Apple Podcasts and leans toward business, entrepreneurship and health technology."],
+    "stephenlewellis": [
+        "Above & Beyond Dermatology, formerly The Direct Care Derm, is hosted by Dr. Stephen Lewellis, a board-certified dermatologist who runs an independent practice in central Wisconsin. The show helps physicians, especially dermatologists, become independent owners, including direct-pay and insurance-free models.",
+        "Guests cover marketing, law, technology, entrepreneurship and finance. Episodes run 36 to 61 minutes and the feed holds about 75 episodes on Apple Podcasts."],
+    "danielwesemann": [
+        "Peplau's Ghost is a podcast for psychiatric-mental health nurse practitioners (PMHNPs), PMHNP students and faculty who want to use psychotherapy in practice. Host Dan Wesemann, DNP, interviews program directors, researchers and clinicians.",
+        "The show is published on Buzzsprout and the feed holds about 70 episodes on Apple Podcasts. Dan recorded a special episode with Lucid in December 2026."],
+    "chrishutchins": [
+        "The Signal Room with Chris Hutchins is a healthcare AI show on strategy, governance and ethical leadership. Chris Hutchins, founder of Hutchins Data Strategy Consultants, interviews health system executives, clinicians and health-tech leaders about how AI is really being used in care and operations.",
+        "Episodes are published as audio and as full video on YouTube, and the feed holds close to 70 episodes."],
 }
-YT = {"chrishutchins": "eyigVLL9ClE"}
-# Verified Resting Stitch Face reels (productType=clips) whose captions feature Tomer/Erez. IG /p/<id>/embed works for reels.
-REELS = [
-    ("De4FXFpk4Wr", "We invited the Lucid brothers on", "Two sons of CPAs, two dentists, and a debate about tech bros.", "Oct 24"),
-    ("De2UjoLDY2j", "Would you trust AI with your money?", "Erez on why trained AI beats guesswork.", "Oct 23"),
-    ("De9BSPaAcYg", "Bank reconciliation, anyone?", "Tomer and Erez on the headache nobody talks about.", "Oct 26"),
-    ("De_mBVrifon", "Revenue is not profit", "Erez on the real problem for doctors: visibility.", "Oct 27"),
+RELATION = {
+    "joesanok": ("Partner and sponsor", "Lucid is a sponsor and partner of Practice of the Practice. Erez Lankri recorded a podcast interview with Joe Sanok on December 16, 2026 about the money mistakes practice owners make heading into 2027. The episode is scheduled to air on December 29, 2026, and this page will link to it once it is live."),
+    "restingstitchface": ("Guest episode and sponsor", "Tomer and Erez Lankri joined Dr. Erin Sheffield and Dr. Sarah Harding for a full episode on October 22, 2026, and Lucid continues to sponsor the show. The episode, a list of short clips and the full transcript are below."),
+    "donpelto": ("Sponsor", "Lucid sponsors Podiatry Practice Mastery. Don Pelto, DPM, mentions Lucid's accounting and bookkeeping support for podiatry practices on air, including in his November 24, 2026 episode about setting up a routine foot care half-day."),
+    "mommydentist": ("Community partner", "Lucid partners with the Mommy Dentists in Business community and shares an offer with its members through the community's member portal."),
+    "elishaslee": ("Partner", "Lucid partners with Elisha's Space to bring practical bookkeeping and tax support to counselors and therapy practice owners who follow the show."),
+    "carolynsolo": ("Guest episode and partner", "Erez and Tomer Lankri joined Carolyn Solo for Episode 179, published December 16, 2026: back-office finances for therapists. The episode, short clips and the full transcript are below."),
+    "ymyhealth": ("Sponsor", "Lucid sponsors The YMyHealth Podcast, and the hosts read a Lucid message in recent episodes. Lucid is one place for bookkeeping, taxes, tax credits and CFO services, built for healthcare practice owners."),
+    "anishdesai": ("Partner", "Lucid partners with The Underdog Physician to reach physicians who are building businesses. A guest conversation with the Lucid team is planned."),
+    "stephenlewellis": ("Partner", "Lucid partners with Above & Beyond Dermatology and has a dedicated page for the show's listeners, built for physicians who want to own an independent practice."),
+    "danielwesemann": ("Guest episode and partner", "Lucid joined Dan Wesemann for a special episode of Peplau's Ghost, published December 14, 2026, about the part of private practice nobody teaches well: the money. The episode, short clips and the full transcript are below."),
+    "chrishutchins": ("Guest episode and partner", "Tomer and Erez Lankri joined Chris Hutchins for a full episode of The Signal Room on October 21, 2026 about giving medical practice owners a clear, current view of their money. The episode, short clips and the full transcript are below."),
+}
+EP = {
+    "restingstitchface": {"title": "Your Practice is Busy, But Are You Actually Making Money? | Medical & Dental Practice Finances", "iso": "2026-10-22", "pretty": "October 22, 2026",
+        "apple": "https://podcasts.apple.com/us/podcast/your-practice-is-busy-but-are-you-actually-making-money/id1827598652?i=1000797579324", "guests": "Tomer Lankri and Erez Lankri"},
+    "carolynsolo": {"title": "Episode 179: Back-Office Finances for Therapists with the Founders of Lucid", "iso": "2026-12-16", "pretty": "December 16, 2026",
+        "apple": "https://podcasts.apple.com/us/podcast/episode-179-back-office-finances-for-therapists-with/id1690348053?i=1000807834106", "guests": "Erez Lankri and Tomer Lankri"},
+    "danielwesemann": {"title": "SPECIAL EPISODE: Introducing Lucid.Now Sponsor", "iso": "2026-12-14", "pretty": "December 14, 2026",
+        "apple": "https://podcasts.apple.com/us/podcast/special-episode-introducing-lucid-now-sponsor/id1765001553?i=1000807505272",
+        "page": "https://www.buzzsprout.com/2387978/episodes/20257395", "guests": "Tomer and Erez Lankri"},
+    "chrishutchins": {"title": "Medical Practice Accounting Without the Blind Spots | Tomer & Erez Lankri", "iso": "2026-10-21", "pretty": "October 21, 2026",
+        "apple": "https://podcasts.apple.com/us/podcast/medical-practice-accounting-without-the-blind-spots/id1850988366?i=1000797383813",
+        "spotify": "https://open.spotify.com/episode/4qk54sgO7G85qjK4EGGuym", "page": "https://signalroompodcast.com/episodes/medical-practice-financial-visibility",
+        "yt": "eyigVLL9ClE", "guests": "Tomer Lankri and Erez Lankri"},
+}
+SPONSOR_EPS = {
+    "donpelto": [("How I Set Up a Routine Foot Care Half-Day: 6 Steps", "November 24, 2026", "https://podcasts.apple.com/us/podcast/how-i-set-up-a-routine-foot-care-half-day-6-steps/id1547906476?i=1000803873434")],
+    "ymyhealth": [("Faith, Health, and Healing: Exploring the Mind-Body Connection", "December 4, 2026", "https://share.transistor.fm/s/5b2590ac"),
+                  ("Holiday Mental Health and Suicide Prevention: Supporting Loved Ones", "November 19, 2026", "https://share.transistor.fm/s/e90bacc2"),
+                  ("How Outdoor Adventure Builds Mental-Health Skills", "November 12, 2026", "https://share.transistor.fm/s/1b4ea60d"),
+                  ("How to Navigate Emotional Change and Strengthen Mental Health", "November 5, 2026", "https://share.transistor.fm/s/1cac6340")],
+}
+SOCIAL = {"restingstitchface": [
+    ("Facebook: Lucid Financials, Nov 23, 2026", "https://www.facebook.com/reel/2287702135132162"),
+    ("LinkedIn: Lucid Financials, Dec 2, 2026", "https://www.linkedin.com/feed/update/urn:li:ugcPost:7533885599582294016"),
+    ("LinkedIn: Lucid Financials, Dec 8, 2026", "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536059880609038336"),
+    ("LinkedIn: Tomer Lankri, Dec 8, 2026", "https://www.linkedin.com/feed/update/urn:li:share:7536059721385177088")]}
+TOPICS = [
+    ("Visibility before growth", "Revenue is not profit, and a healthy bank balance is not a healthy practice. Owners need current numbers, not year-old reports."),
+    ("AI that shows its work", "AI is fastest at categorizing and reconciling, but only when trained for the job and checked by a qualified professional."),
+    ("The month-end close", "Monthly bank reconciliation and clean books make tax time, lending and selling a practice painless."),
+    ("Hiring and pay", "The first associate changes cash flow for months. Plan the runway before you make the offer."),
+    ("Tax strategy for owners", "Entity choice, owner pay, S corp timing and estimated taxes decide how much of your profit you actually keep."),
+    ("Burnout and money", "Running a practice blind is stressful. Clear financials are one of the quickest ways to take weight off an owner."),
 ]
 
-
-def e(s):
-    return html.escape(s or "", quote=True)
+e = lambda s: html.escape(s or "", quote=True)
+PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+CSS = open(os.path.join(ROOT, "podcasts.css"), encoding="utf8").read()
 
 
 def shell():
     src = open(os.path.join(ROOT, "resources/index.html"), encoding="utf8").read()
-    # drop page-specific style blocks (everything between the styles.css link and </head>)
     src = re.sub(r'(<link rel="stylesheet" href="/styles\.css[^>]*>)\s*<style>.*?</head>', r"\1\n@@STYLE@@\n</head>", src, flags=re.S)
     assert "@@STYLE@@" in src
     head, rest = src.split("<main>", 1)
     _, foot = rest.split("</main>", 1)
     if "/podcasts/" not in foot:
-      foot = foot.replace('<li><a href="/resources/">Resources</a></li></ul></div>',
-                        '<li><a href="/resources/">Resources</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>')
+        foot = foot.replace('<li><a href="/resources/">Resources</a></li></ul></div>',
+                            '<li><a href="/resources/">Resources</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>')
     assert "/podcasts/" in foot
     return head, foot
 
 
-def meta(head, title, desc, path):
-    head = re.sub(r"<title>.*?</title>", f"<title>{e(title)}</title>", head)
-    head = re.sub(r'(<meta name="description" content=")[^"]*"', rf'\g<1>{e(desc)}"', head)
-    head = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\g<1>https://www.lucid.now{path}"', head)
-    head = re.sub(r'(<meta property="og:title" content=")[^"]*"', rf'\g<1>{e(title)}"', head)
-    head = re.sub(r'(<meta property="og:description" content=")[^"]*"', rf'\g<1>{e(desc)}"', head)
-    head = re.sub(r'(<meta property="og:url" content=")[^"]*"', rf'\g<1>https://www.lucid.now{path}"', head)
+def meta(head, title, desc, path, image=None, ld=None):
+    head = re.sub(r"<title>.*?</title>", lambda m: f"<title>{e(title)}</title>", head)
+    head = re.sub(r'(<meta name="description" content=")[^"]*"', lambda m: m.group(1) + e(desc) + '"', head)
+    head = re.sub(r'(<link rel="canonical" href=")[^"]*"', lambda m: m.group(1) + SITE + path + '"', head)
+    head = re.sub(r'(<meta property="og:title" content=")[^"]*"', lambda m: m.group(1) + e(title) + '"', head)
+    head = re.sub(r'(<meta property="og:description" content=")[^"]*"', lambda m: m.group(1) + e(desc) + '"', head)
+    head = re.sub(r'(<meta property="og:url" content=")[^"]*"', lambda m: m.group(1) + SITE + path + '"', head)
+    if image:
+        head = re.sub(r'(<meta property="og:image" content=")[^"]*"', lambda m: m.group(1) + SITE + image + '"', head)
+    if ld:
+        head = head.replace("@@STYLE@@", "@@STYLE@@\n" + "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld))
     return head
 
-
-CSS = """<style>
-.pod-wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-.pod-sec{padding:34px 0 10px}
-.pod-sec h2{font-size:clamp(1.6rem,3vw,2.3rem);margin:0 0 8px}
-.pod-note{color:#55627a;margin:0 0 26px;font-size:1.05rem;max-width:680px}
-.pod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;grid-auto-flow:dense}
-.pc{--c:#7c3aed;position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#1b1340;isolation:isolate;box-shadow:0 26px 46px -22px color-mix(in srgb,var(--c) 70%,transparent),0 2px 8px rgba(11,37,69,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.pc:hover{transform:translateY(-6px);box-shadow:0 36px 60px -22px color-mix(in srgb,var(--c) 85%,transparent),0 2px 8px rgba(11,37,69,.1)}
-.pc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.pc:hover>img{transform:scale(1.06)}
-.pc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,10,40,0) 30%,rgba(15,10,40,.55) 58%,rgba(15,10,40,.94) 100%)}
-.pc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.pc-tag{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#4c1d95;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:6px 12px}
-.pc-live{flex:none;background:linear-gradient(100deg,#f0409c,#7c3aed);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;padding:6px 12px;box-shadow:0 8px 18px -6px rgba(124,58,237,.7);white-space:nowrap}
-.pc-body{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 20px;color:#fff}
-.pc-body h3{color:#fff;font-size:1.28rem;line-height:1.15;margin:0 0 4px;letter-spacing:-.02em}
-.pc-host{color:rgba(255,255,255,.8);font-size:.88rem;margin:0 0 10px;font-weight:500}
-.pc-blurb{display:none;color:rgba(255,255,255,.88);font-size:1rem;margin:0 0 14px;max-width:46ch}
-.pc-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pc-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:.78rem;font-weight:700;border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.pc-go{margin-left:auto;background:#fff;color:#4c1d95;font-weight:800;font-size:.85rem;border-radius:999px;padding:9px 16px;box-shadow:0 10px 20px -8px rgba(0,0,0,.5);transition:transform .2s}
-.pc-go:hover{transform:scale(1.05)}
-.pc-link{position:absolute;inset:0;z-index:1;border-radius:28px}
-.pc-link:focus-visible{outline:4px solid #fff;outline-offset:-6px}
-.pc-body a.pc-go,.pc-top *{position:relative;z-index:2}
-.pc.feat{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-.pc.feat .pc-body{padding:34px 32px 30px}
-.pc.feat h3{font-size:clamp(1.8rem,3vw,2.5rem)}
-.pc.feat .pc-blurb{display:block}
-.pc.feat .pc-host{font-size:1rem}
-.pc.cta{background:linear-gradient(135deg,#7c3aed,#f0409c);display:flex;align-items:center;justify-content:center;text-align:center;grid-column:span 2;aspect-ratio:auto;min-height:260px;box-shadow:0 26px 46px -22px rgba(124,58,237,.75)}
-.pc.cta::after{display:none}
-.pc.cta .in{padding:28px;color:#fff;max-width:420px}
-.pc.cta h3{color:#fff;font-size:1.7rem;margin:0 0 10px}
-.pc.cta p{color:rgba(255,255,255,.92);margin:0 0 18px}
-.pc.cta .btn{background:#fff;color:#6d28d9}
-.pod-ep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.ep{display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid #e4defa;border-radius:26px;padding:20px;box-shadow:0 18px 40px -26px rgba(124,58,237,.45)}
-.ep.vid{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr;grid-template-areas:'v h' 'v p' 'v l';column-gap:28px;align-items:center}.ep.vid .ep-vid{grid-area:v}.ep.vid .ep-head{grid-area:h}.ep.vid .pl{grid-area:p}.ep.vid .ep-links{grid-area:l}
-.ep-head{display:flex;gap:16px;align-items:center}
-.ep-art{width:92px;height:92px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 12px 24px -12px rgba(11,37,69,.5)}
-.ep-show{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c3aed;margin:0 0 4px}
-.ep h3{font-size:1.1rem;line-height:1.25;margin:0 0 4px;color:#0b2545}
-.ep-date{font-size:.85rem;color:#55627a;margin:0}
-.pl{display:flex;align-items:center;gap:14px;background:#f5f3ff;border-radius:999px;padding:8px 16px 8px 8px}
-.pl button{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#f0409c,#7c3aed);display:grid;place-items:center;flex:none;box-shadow:0 10px 18px -8px rgba(124,58,237,.8);transition:transform .15s}
-.pl button:hover{transform:scale(1.07)}
-.pl button:focus-visible{outline:3px solid #0b2545;outline-offset:2px}
-.pl svg{width:18px;height:18px;fill:#fff}
-.pl .ic-pause{display:none}
-.pl.on .ic-play{display:none}.pl.on .ic-pause{display:block}
-.pl input[type=range]{flex:1;min-width:0;accent-color:#7c3aed;height:6px}
-.pl .t{font-size:.8rem;font-weight:700;color:#4c1d95;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ep-vid{position:relative;border:0;padding:0;cursor:pointer;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:#0b2545 center/cover no-repeat;width:100%;display:block}
-.ep-vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(15,10,40,.55))}
-.ep-vid .pbtn{position:absolute;z-index:1;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f0409c,#7c3aed);display:grid;place-items:center;box-shadow:0 14px 28px -8px rgba(124,58,237,.9)}
-.ep-vid .pbtn svg{width:26px;height:26px;fill:#fff;margin-left:3px}
-.ep-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
-.ep-links{display:flex;gap:10px;flex-wrap:wrap}
-.ep-links a{font-size:.85rem;font-weight:700;color:#6d28d9;border:1px solid #e4defa;border-radius:999px;padding:7px 14px;background:#fff}
-.ep-links a:hover{border-color:#7c3aed;background:#f5f3ff}
-.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.reel{position:relative;aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:0;padding:0;cursor:pointer;text-align:left;color:#fff;background:linear-gradient(160deg,#7c3aed 0%,#c026d3 55%,#f0409c 100%);box-shadow:0 26px 46px -24px rgba(192,38,211,.8);transition:transform .3s}
-.reel:hover{transform:translateY(-5px)}
-.reel:focus-visible{outline:4px solid #0b2545;outline-offset:3px}
-.reel .r-in{position:absolute;inset:0;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
-.reel .r-ig{position:absolute;top:16px;left:16px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px}
-.reel .r-av{position:absolute;top:10px;right:14px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;object-fit:cover}
-.reel .r-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 14px 28px -8px rgba(0,0,0,.4)}
-.reel .r-play svg{width:24px;height:24px;fill:#7c3aed;margin-left:3px}
-.reel h3{color:#fff;font-size:1.15rem;line-height:1.2;margin:0}
-.reel p{margin:0;font-size:.85rem;color:rgba(255,255,255,.9)}
-.reel small{font-size:.76rem;color:rgba(255,255,255,.8);font-weight:600}
-.reel.live{background:#fff;cursor:default}
-.reel.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-@media(max-width:1100px){.pod-grid{grid-template-columns:repeat(3,1fr)}.pc.cta{grid-column:span 1;grid-row:span 1;aspect-ratio:4/5}.reels{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:820px){.ep.vid{display:flex}.pod-grid{grid-template-columns:repeat(2,1fr);gap:14px}.pc.cta{grid-column:span 2;aspect-ratio:auto}.pod-ep-grid{grid-template-columns:1fr}.pc{border-radius:22px}.pc-body{padding:16px 14px 14px}.pc-body h3{font-size:1.05rem}.pc-go{padding:8px 13px}.pc-top{top:12px;left:12px;right:12px}
-.reels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -24px;padding:6px 24px 22px;scrollbar-width:none}.reels::-webkit-scrollbar{display:none}.reel{flex:0 0 68%;max-width:280px;scroll-snap-align:center}}
-@media(max-width:520px){.pod-wrap{padding:0 16px}.pod-grid{grid-template-columns:1fr;gap:16px}.pc{aspect-ratio:1/1.12;border-radius:26px}.pc.feat{grid-column:span 1;grid-row:span 1;aspect-ratio:1/1.25}.pc.feat .pc-body{padding:20px 18px}.pc.cta{grid-column:span 1;aspect-ratio:auto}.pc-body h3{font-size:1.25rem}.pc-blurb{display:block;font-size:.92rem;margin-bottom:12px}.ep-art{width:72px;height:72px;border-radius:16px}.reels{margin:0 -16px;padding:6px 16px 22px}}
-@media(prefers-reduced-motion:reduce){.pc,.pc>img,.reel{transition:none}.pc:hover,.pc:hover>img,.reel:hover{transform:none}}
-.aff-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:8px}
-.aff-step{background:#fff;border:1px solid #e4defa;border-radius:26px;padding:28px 26px;box-shadow:0 18px 40px -28px rgba(124,58,237,.5)}
-.aff-step .n{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f0409c,#7c3aed);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:16px;box-shadow:0 12px 22px -10px rgba(124,58,237,.8)}
-.aff-step h3{font-size:1.2rem;margin:0 0 8px}.aff-step p{color:#55627a;margin:0}
-.aff-perks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.aff-perk{background:linear-gradient(160deg,#f5f3ff,#fff);border:1px solid #e4defa;border-radius:22px;padding:22px}
-.aff-perk h3{font-size:1.02rem;margin:0 0 6px}.aff-perk p{margin:0;color:#55627a;font-size:.93rem}
-.aff-who{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-.aff-who li{background:#fff;border:1px solid #e4defa;border-radius:999px;padding:10px 18px;font-weight:700;color:#4c1d95;box-shadow:0 8px 18px -12px rgba(124,58,237,.5)}
-.aff-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.aff-tile{display:block;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:1/1;box-shadow:0 16px 30px -18px rgba(11,37,69,.6);transition:transform .25s}
-.aff-tile:hover{transform:translateY(-4px)}
-.aff-tile img{width:100%;height:100%;object-fit:cover}
-.aff-tile span{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 10px;color:#fff;font-weight:700;font-size:.8rem;line-height:1.2;background:linear-gradient(180deg,transparent,rgba(15,10,40,.9))}
-.aff-faq{max-width:780px}
-.aff-faq details{border-bottom:1px solid #e4defa;padding:18px 0}
-.aff-faq summary{font-weight:700;color:#0b2545;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:1.05rem}
-.aff-faq summary::-webkit-details-marker{display:none}
-.aff-faq summary::after{content:"+";font-size:1.5rem;color:#7c3aed;font-weight:400}
-.aff-faq details[open] summary::after{content:"-"}
-.aff-faq p{margin:12px 0 0;color:#55627a}
-@media(max-width:1100px){.aff-perks{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:820px){.aff-steps{grid-template-columns:1fr}.aff-perks{grid-template-columns:1fr}}
-</style>"""
 
 JS = """<script>
 (function(){
@@ -186,7 +173,8 @@ document.querySelectorAll('.pl').forEach(function(pl){
   var a=new Audio();a.preload='none';a.src=pl.dataset.src;
   var b=pl.querySelector('button'),r=pl.querySelector('input'),t=pl.querySelector('.t');
   b.addEventListener('click',function(){
-    if(pl.dataset.failed){window.open(pl.dataset.fallback||pl.dataset.src,'_blank','noopener');return}if(a.paused){if(cur&&cur!==a)cur.pause();cur=a;a.play().catch(function(){window.open(pl.dataset.fallback||pl.dataset.src,'_blank','noopener')})}else a.pause();
+    if(pl.dataset.failed){window.open(pl.dataset.fallback||pl.dataset.src,'_blank','noopener');return}
+    if(a.paused){if(cur&&cur!==a)cur.pause();cur=a;a.play().catch(function(){window.open(pl.dataset.fallback||pl.dataset.src,'_blank','noopener')})}else a.pause();
   });
   a.addEventListener('error',function(){pl.dataset.failed='1';t.textContent='Open episode';pl.classList.remove('on')});
   a.addEventListener('play',function(){pl.classList.add('on');b.setAttribute('aria-label','Pause')});
@@ -198,85 +186,183 @@ document.querySelectorAll('.pl').forEach(function(pl){
 document.querySelectorAll('.ep-vid').forEach(function(v){
   v.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.yt+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.getAttribute('aria-label');v.appendChild(f);v.querySelector('.pbtn').style.display='none'},{once:true});
 });
-document.querySelectorAll('.reel[data-ig]').forEach(function(rl){
-  rl.addEventListener('click',function(){
-    if(rl.classList.contains('live'))return;
-    var f=document.createElement('iframe');f.src='https://www.instagram.com/p/'+rl.dataset.ig+'/embed/';f.loading='lazy';f.allowFullscreen=true;f.title='Instagram reel';f.setAttribute('scrolling','no');
-    rl.innerHTML='';rl.classList.add('live');rl.appendChild(f);
-  });
+document.querySelectorAll('.clip').forEach(function(c){
+  var b=c.querySelector('.clip-play');if(!b)return;
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.clip video').forEach(function(o){o.pause()});
+    var v=document.createElement('video');v.src=c.dataset.src;v.poster=c.dataset.poster;v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    var box=c.querySelector('.clip-media');box.innerHTML='';box.appendChild(v);v.play().catch(function(){});
+  },{once:true});
 });
 })();
 </script>"""
 
-PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+
+def clean_caption(c):
+    c = c or ""
+    try:
+        c = c.encode("cp1252").decode("utf8")
+    except Exception:
+        try: c = c.encode("latin1").decode("utf8")
+        except Exception: pass
+    c = re.sub(r"[^\x20-\x7e\n\u2019\u2018\u201c\u201d\u2013\u2014]", "", c).replace("**", "")
+    c = re.sub(r"(\s#\w+)+\s*$", "", c.strip())
+    return re.sub(r"[ \t]+", " ", c).strip()
+
+
+def reel_hook(c):
+    c = clean_caption(c).replace("\n", " ")
+    first = re.split(r"(?<=[.!?])\s", c, maxsplit=1)[0]
+    return first[:110].rstrip(" .") if first else "Clip"
+
+
+def clip_html(r):
+    code = r["code"]; hook = reel_hook(r["caption"])
+    body = clean_caption(r["caption"]).replace("\n", " ")
+    body = body[:230].rsplit(" ", 1)[0] + "..." if len(body) > 230 else body
+    owner = "@restingstitchfacepodcast" if r["handle"] == "restingstitchfacepodcast" else "@tomerbuilds"
+    links = [f'<a href="https://www.instagram.com/p/{code}/" target="_blank" rel="noopener">Instagram</a>']
+    seen = set()
+    for l in r.get("linkedin", []):
+        who = "Lucid on LinkedIn" if "lucid" in l["who"] else ("Tomer on LinkedIn" if "tomer" in l["who"] else "Erez on LinkedIn")
+        if who in seen: continue
+        seen.add(who); links.append(f'<a href="{e(l["url"])}" target="_blank" rel="noopener">{who}</a>')
+    return f'''<article class="clip" data-src="/assets/podcasts/reels/{code}.mp4" data-poster="/assets/podcasts/reels/{code}.webp">
+<div class="clip-media"><img src="/assets/podcasts/reels/{code}.webp" alt="{e(hook)}" width="270" height="480" loading="lazy" decoding="async"><button type="button" class="clip-play" aria-label="Play clip: {e(hook)}"><span>{PLAY}</span></button></div>
+<h3>{e(hook)}</h3><p class="clip-cap">{e(body)}</p><p class="clip-meta">{e(owner)} &middot; {e(r["date"])}</p><div class="ep-links">{"".join(links)}</div></article>'''
+
+
+def transcript_html(key):
+    p = os.path.join(ROOT, "podcasts-transcripts", f"{key}.json")
+    if not os.path.exists(p):
+        return ""
+    segs = json.load(open(p))["segs"]
+    fix = lambda t: t.replace("Arez", "Erez").replace("Wiesman", "Wesemann").replace("Weisman", "Wesemann")
+    for x in segs: x["t"] = fix(x["t"])
+    paras, cur, start = [], [], 0
+    for s in segs:
+        if not cur: start = s["s"]
+        cur.append(s["t"])
+        if s["e"] - start >= 55:
+            paras.append((start, " ".join(cur))); cur = []
+    if cur: paras.append((start, " ".join(cur)))
+    ts = lambda x: f"{int(x//60)}:{int(x%60):02d}"
+    body = "\n".join(f'<p><span class="ts">[{ts(t)}]</span> {e(tx)}</p>' for t, tx in paras)
+    return f'''<details class="tx" data-show="{key}"><summary>Read the full transcript</summary><div class="tx-body"><p class="tx-note">Automatic transcript of the episode audio. It may contain small errors, and speakers are not labelled. Listen to the original for the exact words.</p>{body}</div></details>'''
+
+
+def reels_for(key):
+    return [r for r in REELS if r["group"] == key and os.path.exists(os.path.join(ROOT, "assets/podcasts/reels", r["code"] + ".mp4"))]
 
 
 def card(i, k):
-    s = SHOWS[k]
-    tag, host, blurb = COPY[k]
-    feat = " feat" if i == 0 else ""
-    live = ""
-    if s.get("lucid_eps"):
-        live = '<span class="pc-live">Lucid on air</span>'
-    img = f'/assets/podcasts/{k}.webp'
-    loading = "eager" if i < 2 else "lazy"
-    link = s["apple"]
+    s = SHOWS[k]; feat = " feat" if i == 0 else ""
+    live = '<span class="pc-live">Lucid on air</span>' if k in EP or k in SPONSOR_EPS else ""
+    url = f"/podcasts/{SLUG[k]}/"
     return f'''<article class="pc{feat}" style="--c:{s['color']}">
-<img src="{img}" alt="{e(NAME[k])} cover art" width="600" height="600" loading="{loading}" decoding="async">
-<a class="pc-link" href="{e(link)}" target="_blank" rel="noopener" aria-label="Listen to {e(NAME[k])} on Apple Podcasts"></a>
-<div class="pc-top"><span class="pc-tag">{e(tag)}</span>{live}</div>
-<div class="pc-body"><h3>{e(NAME[k])}</h3><p class="pc-host">with {e(host)}</p><p class="pc-blurb">{e(blurb)}</p>
-<div class="pc-meta"><span class="pc-chip">{s['eps']} episodes</span><a class="pc-go" href="{e(link)}" target="_blank" rel="noopener">Listen</a></div></div>
+<img src="/assets/podcasts/{k}.webp" alt="{e(NAME[k])} cover art" width="600" height="600" loading="{"eager" if i < 2 else "lazy"}" decoding="async">
+<a class="pc-link" href="{url}" aria-label="{e(NAME[k])}: Lucid episodes, clips and transcript"></a>
+<div class="pc-top"><span class="pc-tag">{e(TAG[k])}</span>{live}</div>
+<div class="pc-body"><h3>{e(NAME[k])}</h3><p class="pc-host">with {e(HOST[k])}</p><p class="pc-blurb">{e(BLURB[k])}</p>
+<div class="pc-meta"><span class="pc-chip">{s['eps']} episodes</span><a class="pc-go" href="{url}">Open</a></div></div>
 </article>'''
 
 
-def episodes():
-    out = []
-    for k in ORDER:
-        s = SHOWS[k]
-        for ep in s.get("lucid_eps", []):
-            title = re.sub(r"\s*\|.*$", "", ep["title"]) if k != "chrishutchins" else ep["title"]
-            if k == "chrishutchins":
-                title = "Medical Practice Accounting Without the Blind Spots"
-            dd=ep["date"].split(); date=f"{dd[1]} {int(dd[0])}, {dd[2]}"
-            if k in YT:
-                media = f'<button class="ep-vid" data-yt="{YT[k]}" aria-label="Play video: {e(title)}" style="background-image:url(https://i.ytimg.com/vi/{YT[k]}/hqdefault.jpg)"><span class="pbtn">{PLAY}</span></button>'
-            else:
-                media = ""
-            player = f'<div class="pl" data-src="{e(ep["mp3"])}" data-fallback="{e(s["apple"])}"><button type="button" aria-label="Play"><svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="t">Play episode</span></div>'
-            out.append(f'''<article class="ep{" vid" if k in YT else ""}"><div class="ep-head"><img class="ep-art" src="/assets/podcasts/{k}.webp" alt="" width="92" height="92" loading="lazy"><div><p class="ep-show">{e(NAME[k])}</p><h3>{e(title)}</h3><p class="ep-date">{e(date)}</p></div></div>{media}{player}<div class="ep-links"><a href="{e(s['apple'])}" target="_blank" rel="noopener">Apple Podcasts</a></div></article>''')
-    return "\n".join(out)
+def player(ep, k):
+    if not SHOWS[k].get("lucid_eps"): return ""
+    mp3 = SHOWS[k]["lucid_eps"][0]["mp3"]
+    fb = ep.get("apple") or ep.get("page") or SHOWS[k]["apple"]
+    return f'<div class="pl" data-src="{e(mp3)}" data-fallback="{e(fb)}"><button type="button" aria-label="Play"><svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><input type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="t">Play episode</span></div>'
 
 
-def reels():
-    return "\n".join(
-        f'''<button type="button" class="reel" data-ig="{i}" aria-label="Play Instagram reel: {e(t)}"><span class="r-ig">Instagram reel</span><img class="r-av" src="/assets/podcasts/restingstitchface.webp" alt="" width="40" height="40" loading="lazy"><span class="r-play">{PLAY}</span><span class="r-in"><h3>{e(t)}</h3><p>{e(d)}</p><small>@restingstitchfacepodcast &middot; {e(dt)}</small></span></button>'''
-        for i, t, d, dt in REELS)
+def show_page(head, foot, k):
+    s = SHOWS[k]; name = NAME[k]; slug = SLUG[k]; path = f"/podcasts/{slug}/"
+    rel_tag, rel_txt = RELATION[k]; ep = EP.get(k); c = CONTENT.get(k, {}); clips = reels_for(k)
+    ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Lucid", "item": SITE + "/"},
+              {"@type": "ListItem", "position": 2, "name": "Podcasts", "item": SITE + "/podcasts/"},
+              {"@type": "ListItem", "position": 3, "name": name, "item": SITE + path}]},
+          {"@context": "https://schema.org", "@type": "PodcastSeries", "name": name, "url": SITE + path, "sameAs": [s["apple"]],
+           "image": SITE + f"/assets/podcasts/{k}.webp", "description": ABOUT[k][0], "author": {"@type": "Person", "name": HOST[k]}}]
+    if ep:
+        node = {"@context": "https://schema.org", "@type": "PodcastEpisode", "name": ep["title"], "datePublished": ep["iso"],
+                "url": ep.get("apple") or ep.get("page"), "partOfSeries": {"@type": "PodcastSeries", "name": name, "url": SITE + path},
+                "description": (c.get("summary") or [rel_txt])[0]}
+        ld.append(node)
+    for r in clips[:10]:
+        ld.append({"@context": "https://schema.org", "@type": "VideoObject", "name": reel_hook(r["caption"]), "description": clean_caption(r["caption"])[:300] or reel_hook(r["caption"]),
+                   "thumbnailUrl": SITE + f"/assets/podcasts/reels/{r['code']}.webp", "contentUrl": SITE + f"/assets/podcasts/reels/{r['code']}.mp4", "uploadDate": r["date"]})
+    title = f"{name}: Lucid Episode, Clips and Transcript | Lucid" if ep else f"{name} and Lucid | Podcast Partner"
+    h = meta(head, title, (f"{name} with {HOST[k]}. " + rel_txt)[:300], path, f"/assets/podcasts/{k}.webp", ld)
+    about = "".join(f"<p>{e(p)}</p>" for p in ABOUT[k])
+    facts = f'<ul class="facts"><li><span>Host</span>{e(HOST[k])}</li><li><span>Audience</span>{e(TAG[k])}</li><li><span>Episodes</span>{s["eps"]} on Apple Podcasts</li><li><span>Lucid is</span>{e(rel_tag)}</li></ul>'
+    listen = [f'<a class="btn btn-primary" href="{e(s["apple"])}" target="_blank" rel="noopener">Listen on Apple Podcasts</a>']
+    if s.get("site"): listen.append(f'<a class="btn btn-ghost" href="{e(s["site"])}" target="_blank" rel="noopener">Visit the show</a>')
+    sec_ep = ""
+    if ep:
+        links = []
+        for lab, key in (("Apple Podcasts", "apple"), ("Spotify", "spotify"), ("Episode page", "page")):
+            if ep.get(key): links.append(f'<a href="{e(ep[key])}" target="_blank" rel="noopener">{lab}</a>')
+        if ep.get("yt"): links.append(f'<a href="https://www.youtube.com/watch?v={ep["yt"]}" target="_blank" rel="noopener">YouTube</a>')
+        media = ""
+        if ep.get("yt"):
+            media = f'<button class="ep-vid" data-yt="{ep["yt"]}" aria-label="Play video: {e(ep["title"])}" style="background-image:url(https://i.ytimg.com/vi/{ep["yt"]}/hqdefault.jpg)"><span class="pbtn">{PLAY}</span></button>'
+        summ = "".join(f"<p>{e(p)}</p>" for p in c.get("summary", []))
+        take = ('<h3>What we cover</h3><ul class="take">' + "".join(f"<li>{e(t)}</li>" for t in c["takeaways"]) + "</ul>") if c.get("takeaways") else ""
+        sec_ep = f'''<section class="pod-sec" id="episode"><div class="pod-wrap narrow"><h2>The episode with Lucid</h2>
+<div class="ep-card"><p class="ep-show">{e(name)} &middot; {e(ep["pretty"])}</p><h3 class="ep-title">{e(ep["title"])}</h3><p class="ep-date">Guests: {e(ep["guests"])}</p>
+{media}{player(ep, k)}<div class="ep-links">{"".join(links)}</div></div>
+<div class="prose">{summ}{take}</div></div></section>'''
+    elif k in SPONSOR_EPS:
+        li = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a> <span>{e(d)}</span></li>' for t, d, u in SPONSOR_EPS[k])
+        sec_ep = f'<section class="pod-sec" id="episode"><div class="pod-wrap narrow"><h2>Episodes that feature Lucid</h2><p class="pod-note">Recent episodes where the host talks about Lucid.</p><ul class="spons">{li}</ul></div></section>'
+    sec_clips = ""
+    if clips:
+        sec_clips = f'<section class="pod-sec" id="clips"><div class="pod-wrap"><h2>Clips from the conversation</h2><p class="pod-note">Short video clips of the key moments, also shared on Instagram and LinkedIn. Press play to watch here.</p><div class="clips">{"".join(clip_html(r) for r in clips[:8])}</div>{("<details class='more-clips'><summary>Show " + str(len(clips)-8) + " more clips</summary><div class='clips'>" + "".join(clip_html(r) for r in clips[8:]) + "</div></details>") if len(clips) > 8 else ""}</div></section>'
+    soc = ""
+    if SOCIAL.get(k):
+        soc = '<p class="pod-note" style="margin-top:22px">Also shared on social:</p><ul class="spons">' + "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(l)}</a></li>' for l, u in SOCIAL[k]) + "</ul>"
+        sec_clips = sec_clips.replace("</div></section>", soc + "</div></section>") if sec_clips else f'<section class="pod-sec"><div class="pod-wrap narrow">{soc}</div></section>'
+    t = transcript_html(k)
+    sec_tx = f'<section class="pod-sec" id="transcript"><div class="pod-wrap narrow"><h2>Transcript</h2>{t}</div></section>' if t else ""
+    others = "".join(f'<a class="more" href="/podcasts/{SLUG[o]}/"><img src="/assets/podcasts/{o}.webp" alt="" width="64" height="64" loading="lazy"><span>{e(NAME[o])}</span></a>' for o in ORDER if o != k)
+    main = f'''<main>
+<section class="show-hero"><div class="pod-wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Lucid</a> / <a href="/podcasts/">Podcasts</a> / <span>{e(name)}</span></nav>
+<div class="sh-grid"><img class="sh-art" src="/assets/podcasts/{k}.webp" alt="{e(name)} cover art" width="600" height="600" decoding="async">
+<div><span class="spec-eyebrow">{e(TAG[k])}</span><h1>{e(name)}</h1><p class="sh-host">with {e(HOST[k])}</p><p class="sh-rel"><b>{e(rel_tag)}.</b> {e(rel_txt)}</p><div class="sh-cta">{"".join(listen)}</div></div></div></div></section>
+<section class="pod-sec"><div class="pod-wrap narrow"><h2>About {e(name)}</h2><div class="prose">{about}</div>{facts}</div></section>
+{sec_ep}{sec_clips}{sec_tx}
+<section class="pod-sec"><div class="pod-wrap"><h2>More podcasts we work with</h2><div class="mores">{others}</div></div></section>
+<section class="spec-cta"><div class="wrap"><h2>Questions about your <span class="grad">practice finances</span>?</h2><p>Talk with the Lucid team. No pressure, no jargon.</p><div class="spec-hero-cta"><a href="https://lucid.now/book" class="btn btn-primary">Book a free call</a></div></div></section>
+</main>'''
+    return h.replace("@@STYLE@@", CSS) + main + foot.replace('<script src="/script.js', JS + '\n<script src="/script.js', 1)
 
 
-def podcasts_page(head, foot):
-    h = meta(head, "Podcasts Featuring Lucid | Lucid",
-             "The podcasts Lucid has partnered with and appeared on, with full episodes and clips for practice owners.", "/podcasts/")
+def hub_page(head, foot):
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Podcasts featuring Lucid", "url": SITE + "/podcasts/",
+           "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/podcasts/{SLUG[k]}/", "name": NAME[k]} for i, k in enumerate(ORDER)]}}]
+    h = meta(head, "Podcasts Featuring Lucid: Episodes, Clips and Transcripts | Lucid",
+             "Podcasts Lucid has partnered with and appeared on for medical, dental and therapy practice owners. Listen to episodes, watch clips and read transcripts.", "/podcasts/", ld=ld)
     cards = [card(i, k) for i, k in enumerate(ORDER)]
-    cards.append(f'''<article class="pc cta"><div class="in"><h3>Host a show for practice owners?</h3><p>Partner with Lucid, get a tracked link, a live dashboard and promotion for every episode.</p><a class="btn btn-lg" href="/affiliates/">Become a partner</a></div></article>''')
+    cards.append('<article class="pc cta"><div class="in"><h3>Host a show for practice owners?</h3><p>Partner with Lucid, get a tracked link, a live dashboard and promotion for every episode.</p><a class="btn btn-lg" href="/affiliates/">Become a partner</a></div></article>')
+    feat = [r for k in ("restingstitchface", "chrishutchins", "danielwesemann") for r in reels_for(k)[:2]]
+    featured = "".join(clip_html(r) for r in feat)
+    topics = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in TOPICS)
     main = f'''<main>
 <section class="spec-hero"><div class="wrap">
 <span class="spec-eyebrow">Podcasts</span>
 <h1>Where you can <span class="grad">hear Lucid</span></h1>
 <p class="spec-sub">We partner with the shows medical, dental and therapy practice owners already trust. Tune in, or hear Tomer and Erez on air.</p>
 </div></section>
-<section class="pod-sec"><div class="pod-wrap"><h2>Our podcast partners</h2><p class="pod-note">Eleven shows, ordered by reach and catalog size. Tap a card to listen.</p>
+<section class="pod-sec"><div class="pod-wrap narrow"><div class="prose">
+<p>Lucid is a bookkeeping, tax and CFO team built for healthcare practices, powered by AI and backed by real accountants. Podcasts are where practice owners already learn how to run a better business, so we show up on the shows they listen to: as a guest, as a sponsor and as a partner.</p>
+<p>Each show below has its own page with the episode we appeared on, short video clips, links to listen and a full transcript. If you are a therapist, dentist, physician or practice manager, start with the show closest to your specialty.</p></div></div></section>
+<section class="pod-sec"><div class="pod-wrap"><h2>Our podcast partners</h2><p class="pod-note">Eleven shows, ordered by reach and catalog size. Open a card for episodes, clips and the transcript.</p>
 <div class="pod-grid">
 {chr(10).join(cards)}
 </div></div></section>
-<section class="pod-sec" id="on-air"><div class="pod-wrap"><h2>Hear us on air</h2><p class="pod-note">Full episodes featuring the Lucid founders. Press play right here.</p>
-<div class="pod-ep-grid">
-{episodes()}
-</div></div></section>
-<section class="pod-sec" id="reels"><div class="pod-wrap"><h2>Watch the clips</h2><p class="pod-note">Short reels from our Resting Stitch Face episode. Tap to play.</p>
-<div class="reels">
-{reels()}
-</div></div></section>
+<section class="pod-sec"><div class="pod-wrap"><h2>What we talk about on air</h2><p class="pod-note">The same six ideas come up in every conversation.</p><ul class="topics">{topics}</ul></div></section>
+<section class="pod-sec" id="clips"><div class="pod-wrap"><h2>Latest clips</h2><p class="pod-note">Short videos from our podcast conversations. Press play to watch here.</p><div class="clips">{featured}</div></div></section>
 <section class="spec-cta"><div class="wrap"><h2>Questions about your <span class="grad">practice finances</span>?</h2><p>Talk with the Lucid team. No pressure, no jargon.</p><div class="spec-hero-cta"><a href="https://lucid.now/book" class="btn btn-primary">Book a free call</a></div></div></section>
 </main>'''
     return h.replace("@@STYLE@@", CSS) + main + foot.replace('<script src="/script.js', JS + '\n<script src="/script.js', 1)
@@ -285,7 +371,7 @@ def podcasts_page(head, foot):
 def affiliates_page(head, foot):
     h = meta(head, "Lucid Partner and Affiliate Program | Lucid",
              "Earn by introducing practice owners you trust to Lucid. Tracked link, live dashboard and promotion from the Lucid team.", "/affiliates/")
-    wall = "\n".join(f'<a class="aff-tile" href="/podcasts/#on-air" aria-label="{e(NAME[k])}"><img src="/assets/podcasts/{k}.webp" alt="{e(NAME[k])}" width="300" height="300" loading="lazy"></a>' for k in ORDER)
+    wall = "\n".join(f'<a class="aff-tile" href="/podcasts/{SLUG[k]}/" aria-label="{e(NAME[k])}"><img src="/assets/podcasts/{k}.webp" alt="{e(NAME[k])}" width="300" height="300" loading="lazy"></a>' for k in ORDER)
     main = f'''<main>
 <section class="spec-hero"><div class="wrap">
 <span class="spec-eyebrow">Partner program</span>
@@ -326,7 +412,10 @@ def affiliates_page(head, foot):
 
 if __name__ == "__main__":
     head, foot = shell()
-    for path, fn in (("podcasts/index.html", podcasts_page), ("affiliates/index.html", affiliates_page)):
+    jobs = [("podcasts/index.html", hub_page(head, foot)), ("affiliates/index.html", affiliates_page(head, foot))]
+    for k in ORDER:
+        jobs.append((f"podcasts/{SLUG[k]}/index.html", show_page(head, foot, k)))
+    for path, out in jobs:
         os.makedirs(os.path.join(ROOT, os.path.dirname(path)), exist_ok=True)
-        open(os.path.join(ROOT, path), "w", encoding="utf8").write(fn(head, foot))
-        print("wrote", path)
+        open(os.path.join(ROOT, path), "w", encoding="utf8").write(out)
+        print("wrote", path, len(out))
