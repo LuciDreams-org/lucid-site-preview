@@ -598,6 +598,7 @@ header.nav{top:var(--lp-h,0px)!important}
   <div class="gt-tail">
     <div class="gt-inside">Get instant access to</div>
     <ul class="gt-bullets" id="gt-bullets"></ul>
+    <p id="gt-qbo" style="display:none;margin:16px 0 0;font-size:13.5px;line-height:1.5;color:#55627a">Works with QuickBooks Online. <a href="/guides/connect-quickbooks-online-to-ai-with-mcp/" style="color:#7c3aed;font-weight:600">See how to connect QuickBooks to an AI assistant</a>. There is a safe way to do it, and we are happy to walk you through it.</p>
   </div>
   <div class="gt-right">
     <div id="gt-form-state">
@@ -695,6 +696,7 @@ function render(f){
   var ul=$('gt-bullets');ul.innerHTML='';
   (f.bullets||[]).forEach(function(b){var li=document.createElement('li');li.innerHTML=tick;var s=document.createElement('span');s.textContent=b;li.appendChild(s);ul.appendChild(li);});
   if(f.delivery==='tool'){$('gt-submit').textContent=f.cta_label||'Open it';}
+  if(f.requires_qbo)$('gt-qbo').style.display='block';
   $('gt-load').style.display='none';$('gt-card').style.display='grid';
 }
 function setErr(k,msg){$('gt-err-'+k).textContent=msg||'';$('gt-'+k).classList.toggle('invalid',!!msg);}
