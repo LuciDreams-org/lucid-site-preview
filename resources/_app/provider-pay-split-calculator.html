@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Provider Pay Split Calculator: Contractor vs. Employee | Lucid</title>
+<meta name="description" content="See exactly what it costs your practice to pay a provider as an employee vs. a contractor, side by side, with the real benefits and tax math shown."/>
+<script>try{if(window.top!==window.self)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}</script>
+<!-- GA4 (same Lucid property as lucid.now) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW', { page_path: '/resources/provider-pay-split-calculator/', send_page_view: !document.documentElement.classList.contains('embed') });
+(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --ink:#0b2545; --ink-soft:#334155; --muted:#55627a; --line:#e6e2f3;
+    --bg:#ffffff; --bg-soft:#f5f3ff; --brand:#7c3aed; --brand-ink:#6d28d9; --brand-tint:#ede9fe;
+    --good:#15803d; --good-bg:#ecfdf3;
+    --radius:16px; --radius-lg:22px;
+    --shadow:0 1px 2px rgba(11,37,69,.05),0 12px 32px rgba(76,29,149,.08);
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:960px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font);color:var(--ink-soft);background:linear-gradient(180deg,var(--bg-soft) 0,#fff 420px);line-height:1.55;-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
+  h1,h2,h3{color:var(--ink);line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}
+  h1{font-size:clamp(1.65rem,7vw,2.6rem);font-weight:800;letter-spacing:-.03em}
+  h2{font-size:clamp(1.15rem,4.5vw,1.4rem);font-weight:800}
+  h3{font-size:1rem;font-weight:700}
+  p{margin:0 0 1rem}
+  a{color:var(--brand-ink)}
+  :focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px}
+
+  header.top{padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-weight:800;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none}
+  .logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),#a78bfa);display:inline-grid;place-items:center;color:#fff;font-size:1rem;font-weight:800}
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-ink);background:var(--brand-tint);padding:7px 12px;border-radius:99px}
+
+  .hero{padding:14px 0 10px}
+  .hero .pill{margin-bottom:14px}
+  .lead{font-size:1.05rem;color:var(--muted);margin-bottom:0;max-width:62ch}
+  .lead strong{color:var(--ink)}
+  .xlink{font-size:.92rem;color:var(--muted);margin:10px 0 0}
+  .xlink a{color:var(--brand);font-weight:600;text-underline-offset:3px}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 20px;box-shadow:var(--shadow);margin:20px 0}
+  .panel-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .step{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:.85rem;display:inline-grid;place-items:center;flex:none}
+  .panel-head h2{margin:0}
+  .sub{font-size:.92rem;color:var(--muted);margin-bottom:18px}
+
+  .benchmarks{background:var(--bg-soft);border-style:dashed;box-shadow:none}
+  .benchmarks ul{margin:0;padding-left:18px;font-size:.92rem}
+  .benchmarks li{margin-bottom:8px}
+  .benchmarks li:last-child{margin-bottom:0}
+
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-weight:700;font-size:.92rem;color:var(--ink);margin-bottom:8px}
+  .hint{display:block;font-size:.8rem;color:var(--muted);margin-top:7px}
+  .adorn{position:relative}
+  .adorn input[type=number],.adorn input[type=email]{padding-left:34px}
+  .adorn .pre,.adorn .suf{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);pointer-events:none}
+  .adorn .pre{left:15px}
+  .adorn .suf{right:15px}
+  .adorn.has-suf input[type=number]{padding-left:16px;padding-right:36px}
+  .adorn.plain input{padding-left:16px}
+  input[type=number],input[type=email]{
+    width:100%;min-height:50px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);
+    font-size:17px;font-weight:600;font-family:var(--font);color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=number]:hover,input[type=email]:hover{border-color:#c4b5fd}
+  input[type=number]:focus,input[type=email]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
+  .input-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:640px){.input-grid{grid-template-columns:1fr;gap:0}.input-grid .field{margin-bottom:20px}}
+  .group-title{margin:26px 0 4px;padding-top:22px;border-top:1px solid var(--line)}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--brand) var(--fill,50%),var(--brand-tint) var(--fill,50%))}
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--brand-tint)}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--brand)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--brand);margin-top:-10px;box-shadow:0 2px 6px rgba(11,37,69,.2)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 2px 6px rgba(11,37,69,.2)}
+  input[type=range]:focus-visible{outline:none}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(124,58,237,.3)}
+  input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px rgba(124,58,237,.3)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    min-height:44px;min-width:56px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;
+    font-size:.88rem;font-weight:700;color:var(--ink-soft);cursor:pointer;font-family:var(--font);transition:all .15s;
+  }
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip:hover{border-color:var(--brand)}
+
+  .results-head{margin:34px 0 4px}
+
+  .diff-banner{margin:14px 0;padding:18px 20px;border-radius:var(--radius-lg);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .diff-banner .label{font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#c4b5fd}
+  .diff-banner .amount{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:900;line-height:1.1;margin-top:2px;letter-spacing:-.02em}
+  .diff-banner .fine{font-size:.9rem;color:#dbe3f5;max-width:34ch}
+
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  @media (max-width:700px){.compare-grid{grid-template-columns:1fr}}
+  .side{position:relative;border-radius:var(--radius-lg);padding:22px 20px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+  .side.contractor{background:#fff;border:2px solid var(--line)}
+  .side.employee{background:#fff;border:2px solid var(--line)}
+  .side.winner{border-color:var(--brand);box-shadow:0 0 0 4px rgba(124,58,237,.12),var(--shadow)}
+  .badge{display:none;position:absolute;top:-13px;right:18px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:99px}
+  .side.winner .badge{display:inline-block}
+  .side .tag{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:10px;color:var(--brand-ink)}
+  .hero-cost{background:var(--bg-soft);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .hero-cost .hc-label{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .hero-cost .hc-value{font-size:clamp(1.9rem,8vw,2.4rem);font-weight:900;margin-top:2px;color:var(--ink);letter-spacing:-.03em;line-height:1.1}
+  .side .checknum{font-size:1.15rem;font-weight:800;color:var(--ink)}
+  .side .checksub{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+
+  .linegroup{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .linegroup .glabel{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;display:block;color:var(--muted)}
+  .line{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;padding:5px 0;color:var(--ink-soft)}
+  .line span:first-child{min-width:0}
+  .line .v{font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+  .line.total{border-top:1px dashed #cfc7ea;margin-top:6px;padding-top:9px;font-weight:800}
+
+  details.work{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);margin:20px 0;box-shadow:var(--shadow)}
+  details.work summary{list-style:none;cursor:pointer;padding:18px 20px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:1.1rem;color:var(--ink);border-radius:var(--radius-lg)}
+  details.work summary::-webkit-details-marker{display:none}
+  details.work summary::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--brand);border-bottom:2.5px solid var(--brand);transform:rotate(45deg);transition:transform .2s;margin-right:4px;flex:none}
+  details.work[open] summary::after{transform:rotate(-135deg)}
+  .work-body{padding:0 20px 20px}
+  .recap-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .recap-pill{font-size:.74rem;font-weight:700;color:var(--brand-ink);background:var(--brand-tint);padding:5px 11px;border-radius:99px}
+  .work-step{font-size:.9rem;color:var(--ink-soft);padding:10px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+  .work-step:last-child{border-bottom:none}
+  .work-step strong{color:var(--ink)}
+
+  .caveat{font-size:.84rem;color:var(--muted);margin:20px 0;padding:16px 18px;background:var(--bg-soft);border-radius:14px}
+  .caveat ol{margin:6px 0 0;padding-left:20px}
+  .caveat li{margin-bottom:4px}
+
+  .book{margin:26px 0 8px;padding:20px;border-radius:var(--radius-lg);background:var(--brand);color:#fff;text-align:center;font-size:1.05rem;font-weight:700}
+  .book a{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px;display:inline-block;padding:8px 2px}
+  .book a:hover{text-decoration-thickness:3px}
+
+  .save{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .save h3{margin-bottom:2px}
+  .save p{font-size:.85rem;color:var(--muted);margin-bottom:12px}
+  .save-row{display:flex;gap:10px;flex-wrap:wrap}
+  .save-row .adorn{flex:1 1 220px}
+  .save-row input{min-height:46px;font-weight:500}
+  button.secondary{
+    min-height:46px;padding:10px 18px;border:1.5px solid var(--brand);border-radius:12px;background:#fff;
+    color:var(--brand-ink);font-weight:700;font-size:.92rem;cursor:pointer;font-family:var(--font);flex:0 0 auto
+  }
+  button.secondary:hover{background:var(--brand-tint)}
+  button.secondary:disabled{opacity:.6;cursor:default}
+  @media (max-width:520px){button.secondary{width:100%}}
+
+  footer{padding:20px 0 120px;text-align:center;color:var(--muted);font-size:.82rem}
+  .print-row{margin-top:10px}
+  .linkbtn{background:none;border:none;color:var(--brand-ink);font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:underline;min-height:44px;padding:0 10px;font-family:var(--font)}
+
+  .sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(11,37,69,.10);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .sticky-inner{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+  .sticky .k{font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+  .sticky .n{font-size:1.02rem;font-weight:800;color:var(--ink);display:block;letter-spacing:-.02em}
+  .sticky .d .n{color:var(--brand-ink)}
+  @media (min-width:900px){.sticky{display:none}footer{padding-bottom:40px}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  }
+  /* embedded in lucid.now: the site supplies header, H1 and footer */
+  .embed header.top,.embed .hero h1,.embed .hero .lead,.embed .sticky{display:none!important}
+  .embed footer{padding:8px 0 16px}
+  .embed .hero{padding:0}
+  .embed body{background:transparent}
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff;font-size:12px}
+    .sticky,.chips,input[type=range],.save,.book,.print-row,.benchmarks,.hint{display:none!important}
+    .panel,.side,details.work,.diff-banner{box-shadow:none!important;break-inside:avoid}
+    .diff-banner{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+    .diff-banner .label,.diff-banner .fine{color:var(--ink)}
+    .compare-grid{grid-template-columns:1fr 1fr}
+    details.work summary::after{display:none}
+    .logo-mark,.badge,.hero-cost{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="https://lucid.now" aria-label="Lucid"><span class="logo-mark" aria-hidden="true">L</span>Lucid</a>
+    <span class="pill">Practice Calculator</span>
+  </header>
+
+  <section class="hero">
+    <h1>Provider Pay Split Calculator: Contractor vs. Employee</h1>
+    <p class="lead">See what it actually costs your practice to pay a provider as a <strong>1099 contractor</strong> vs. a <strong>W-2 employee</strong>: pay split, benefits, and payroll taxes, side by side. Numbers update as you type.</p>
+    <p class="xlink">Paying someone by the hour or a salary? Use the <a href="https://www.lucid.now/resources/staff-cost-calculator/" target="_top">Staff Cost Calculator</a>.</p>
+  </section>
+
+  <div class="panel">
+    <div class="panel-head"><span class="step" aria-hidden="true">1</span><h2>Your numbers</h2></div>
+    <p class="sub">Defaults below are a real worked example. Replace them with your own practice's numbers.</p>
+
+    <div class="input-grid">
+      <div class="field">
+        <label for="avgReimbursement">Average reimbursement per visit</label>
+        <div class="adorn"><span class="pre" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="avgReimbursement" min="0" step="5" value="100"/></div>
+        <span class="hint">What the practice collects per visit, before paying the provider.</span>
+      </div>
+      <div class="field">
+        <label for="visitCount">Visits per pay period</label>
+        <input type="number" inputmode="numeric" id="visitCount" min="0" step="1" value="25"/>
+        <span class="hint">Visits this provider sees in the pay period you're comparing.</span>
+      </div>
+    </div>
+
+    <div class="input-grid">
+      <div class="field">
+        <label for="contractorPct">Contractor pay percentage</label>
+        <div class="adorn has-suf"><input type="number" inputmode="decimal" id="contractorPct" min="0" max="100" step="1" value="60"/><span class="suf" aria-hidden="true">%</span></div>
+        <input type="range" id="contractorPctRange" min="0" max="100" step="1" value="60" aria-label="Contractor pay percentage slider"/>
+        <div class="chips">
+          <button type="button" class="chip" data-target="contractorPct" data-val="50">50%</button>
+          <button type="button" class="chip" data-target="contractorPct" data-val="60">60%</button>
+          <button type="button" class="chip" data-target="contractorPct" data-val="70">70%</button>
+        </div>
+        <span class="hint">Share of the visit fee paid to a 1099 contractor. Usually higher than the employee split, since it's the provider's only pay, no benefits on top.</span>
+      </div>
+      <div class="field">
+        <label for="employeePct">Employee pay percentage</label>
+        <div class="adorn has-suf"><input type="number" inputmode="decimal" id="employeePct" min="0" max="100" step="1" value="50"/><span class="suf" aria-hidden="true">%</span></div>
+        <input type="range" id="employeePctRange" min="0" max="100" step="1" value="50" aria-label="Employee pay percentage slider"/>
+        <div class="chips">
+          <button type="button" class="chip" data-target="employeePct" data-val="50">50%</button>
+          <button type="button" class="chip" data-target="employeePct" data-val="55">55%</button>
+          <button type="button" class="chip" data-target="employeePct" data-val="60">60%</button>
+        </div>
+        <span class="hint">Share of the visit fee paid as W-2 wages. Usually lower than the contractor split, since benefits make up the difference.</span>
+      </div>
+    </div>
+
+    <div class="group-title"><h3>Employee benefits (paid by the practice)</h3></div>
+    <p class="sub" style="margin-bottom:14px">Customize based on what you offer or plan to offer. A contractor gets none of these: that's the whole tradeoff.</p>
+    <div class="input-grid">
+      <div class="field">
+        <label for="healthBenefit">Health benefit, employer contribution</label>
+        <div class="adorn"><span class="pre" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="healthBenefit" min="0" step="10" value="0"/></div>
+      </div>
+      <div class="field">
+        <label for="ptoValue">Paid time off, value for the period</label>
+        <div class="adorn"><span class="pre" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="ptoValue" min="0" step="10" value="120"/></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="eduReimb">Education / expense reimbursement</label>
+      <div class="adorn"><span class="pre" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="eduReimb" min="0" step="10" value="0"/></div>
+    </div>
+  </div>
+
+  <div class="results-head panel-head"><span class="step" aria-hidden="true">2</span><h2 style="margin:0">What it costs your practice</h2></div>
+
+  <div class="diff-banner" id="diffBanner" aria-live="polite">
+    <div>
+      <div class="label" id="diffLabel">Cost difference</div>
+      <div class="amount" id="diffAmount">$0 / pay period</div>
+    </div>
+    <div class="fine" id="diffFine"></div>
+  </div>
+
+  <div class="compare-grid">
+    <div class="side contractor" id="cardC">
+      <span class="badge">Lower cost</span>
+      <span class="tag">1099 Contractor</span>
+      <div class="hero-cost">
+        <div class="hc-label">Total cost to practice</div>
+        <div class="hc-value" id="cTotalCost">$0</div>
+      </div>
+      <div class="checknum" id="cProviderCheck">$0</div>
+      <div class="checksub">Provider check this pay period</div>
+
+      <div class="linegroup">
+        <span class="glabel">Benefits paid by practice</span>
+        <div class="line"><span>Health, PTO, education</span><span class="v">None for contractors</span></div>
+        <div class="line total"><span>Total benefits</span><span class="v" id="cTotalBenefits">$0</span></div>
+      </div>
+
+      <div class="linegroup">
+        <span class="glabel">Paid by the contractor</span>
+        <div class="line"><span>Health insurance</span><span class="v">$0</span></div>
+        <div class="line"><span>Education &amp; expenses</span><span class="v">$0</span></div>
+        <div class="line"><span>Self-employment tax (15.3% of 92.35%)</span><span class="v" id="cSeTax">$0</span></div>
+        <div class="line total"><span>Total paid by contractor</span><span class="v" id="cTotalPaidByWorker">$0</span></div>
+      </div>
+
+      <div class="linegroup">
+        <div class="line"><span>Income before personal taxes</span><span class="v" id="cIncomeBeforeTax">$0</span></div>
+      </div>
+    </div>
+
+    <div class="side employee" id="cardE">
+      <span class="badge">Lower cost</span>
+      <span class="tag">W-2 Employee</span>
+      <div class="hero-cost">
+        <div class="hc-label">Total cost to practice</div>
+        <div class="hc-value" id="eTotalCost">$0</div>
+      </div>
+      <div class="checknum" id="eProviderCheck">$0</div>
+      <div class="checksub">Provider check this pay period</div>
+
+      <div class="linegroup">
+        <span class="glabel">Benefits paid by practice</span>
+        <div class="line"><span>Health benefit (employer contribution)</span><span class="v" id="eHealthLine">$0</span></div>
+        <div class="line"><span>Paid time off</span><span class="v" id="ePtoLine">$0</span></div>
+        <div class="line"><span>Education / expense reimbursement</span><span class="v" id="eEduLine">$0</span></div>
+        <div class="line"><span>Employer FICA share (7.65%)</span><span class="v" id="eFicaEmployer">$0</span></div>
+        <div class="line total"><span>Total benefits</span><span class="v" id="eTotalBenefits">$0</span></div>
+      </div>
+
+      <div class="linegroup">
+        <span class="glabel">Paid by the employee</span>
+        <div class="line"><span>Health insurance (deduction)</span><span class="v">$0</span></div>
+        <div class="line"><span>Education &amp; expenses</span><span class="v">$0</span></div>
+        <div class="line"><span>Employee FICA share (7.65%)</span><span class="v" id="eFicaEmployee">$0</span></div>
+        <div class="line total"><span>Total paid by employee</span><span class="v" id="eTotalPaidByWorker">$0</span></div>
+      </div>
+
+      <div class="linegroup">
+        <div class="line"><span>Income before personal taxes</span><span class="v" id="eIncomeBeforeTax">$0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="work" id="workDetails">
+    <summary>Show your work</summary>
+    <div class="work-body">
+      <div class="recap-pills" id="recapPills"></div>
+      <div id="workSteps"></div>
+    </div>
+  </details>
+
+  <div class="panel benchmarks">
+    <h3>Real numbers, no inputs needed</h3>
+    <ul>
+      <li>A provider billing <strong>$100 a visit</strong> at <strong>25 visits</strong> a pay period, paid <strong>60% as a contractor</strong> vs. <strong>50% as an employee</strong>, costs the practice about <strong>$1,500</strong> on the contractor track and about <strong>$1,466</strong> on the employee track once standard benefits and employer payroll tax are added in.</li>
+      <li>A 1099 contractor's self-employment tax runs <strong>15.3%</strong> of net earnings after the 92.35% adjustment, which works out to about <strong>14.1%</strong> of pay when that pay is the contractor's only earnings (covers both the employer and employee shares of Social Security + Medicare). The contractor pays it, not the practice. Source: IRS Schedule SE, 2026.</li>
+      <li>A W-2 employee's payroll tax splits in half: the practice pays an employer <strong>7.65% FICA share</strong> (6.2% Social Security plus 1.45% Medicare) on top of wages, and the employee has the same <strong>7.65%</strong> withheld from their own pay.</li>
+    </ul>
+  </div>
+
+  <div class="caveat">
+    <strong>The honest caveat:</strong>
+    <ol>
+      <li>Doesn't factor in other deductions from self-employed income, including the income tax deduction for half of self-employment tax.</li>
+      <li>Applies the tax rates to each pay period's pay. It does not apply the annual Social Security wage base ($184,500 for 2026), so for very high earners it overstates Social Security tax. It also leaves out employer federal and state unemployment tax and workers comp, which apply to employees, so the employee track is slightly understated.</li>
+      <li>Doesn't take personal income taxes into account.</li>
+      <li>This is a basic estimate for decision-making purposes. Your state may have additional payroll tax requirements for both the practice and the provider.</li>
+    </ol>
+  </div>
+
+  <div class="book">Want help modeling this for your practice? <a href="https://lucid.now/book" target="_top">Book a call with Lucid</a></div>
+
+  <footer>
+    Lucid: the AI-native back office for growing businesses.
+    <div class="print-row"><button type="button" class="linkbtn" onclick="window.print()">Print or save as PDF</button></div>
+  </footer>
+</div>
+
+<div class="sticky" id="stickyBar" aria-label="Cost summary">
+  <div class="sticky-inner">
+    <div><span class="k">Contractor</span><span class="n" id="sC">$0</span></div>
+    <div><span class="k">Employee</span><span class="n" id="sE">$0</span></div>
+    <div class="d"><span class="k">Difference</span><span class="n" id="sD">$0</span></div>
+  </div>
+</div>
+
+<script>
+// ---- Constants (match the real worksheet's rate logic) ----
+var SE_TAX_RATE = 0.153;         // self-employment tax: full SS+Medicare, paid by the contractor
+var SE_EARNINGS_FACTOR = 0.9235; // SE tax applies to 92.35% of net earnings (IRS Schedule SE)
+var EMPLOYER_FICA_RATE = 0.0765; // employer share of FICA (6.2% SS + 1.45% Medicare)
+var EMPLOYEE_FICA_RATE = 0.0765;    // employee share of FICA, withheld from their own pay
+
+var ids = ['avgReimbursement','visitCount','contractorPct','employeePct','healthBenefit','ptoValue','eduReimb'];
+
+function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
+function money(n){
+  var neg = n < 0;
+  var v = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  return neg ? ('-' + v) : v;
+}
+
+function setVal(id, val){
+  document.getElementById(id).value = val;
+  calculate();
+}
+
+// UI sync (display only, no math): sliders + chips follow the number inputs
+function syncPct(id){
+  var v = num(id);
+  var r = document.getElementById(id + 'Range');
+  var c = Math.max(0, Math.min(100, v));
+  r.value = c;
+  r.style.setProperty('--fill', c + '%');
+  document.querySelectorAll('.chip[data-target="' + id + '"]').forEach(function(ch){
+    ch.classList.toggle('active', parseFloat(ch.getAttribute('data-val')) === v);
+  });
+}
+
+function calculate(){
+  var avgReimbursement = num('avgReimbursement');
+  var visitCount = num('visitCount');
+  var contractorPct = num('contractorPct');
+  var employeePct = num('employeePct');
+  var healthBenefit = num('healthBenefit');
+  var ptoValue = num('ptoValue');
+  var eduReimb = num('eduReimb');
+
+  // ---- Contractor side ----
+  var cPayPerVisit = (contractorPct / 100) * avgReimbursement;
+  var cProviderCheck = cPayPerVisit * visitCount;
+  var cTotalBenefits = 0; // none for contractors
+  var cSeTax = cProviderCheck * SE_EARNINGS_FACTOR * SE_TAX_RATE;
+  var cTotalPaidByWorker = cSeTax; // + $0 health + $0 education
+  var cIncomeBeforeTax = cProviderCheck - cSeTax;
+  var cTotalCost = cProviderCheck + cTotalBenefits;
+
+  // ---- Employee side ----
+  var ePayPerVisit = (employeePct / 100) * avgReimbursement;
+  var eProviderCheck = ePayPerVisit * visitCount;
+  var eFicaEmployer = eProviderCheck * EMPLOYER_FICA_RATE;
+  var eTotalBenefits = healthBenefit + ptoValue + eduReimb + eFicaEmployer;
+  var eFicaEmployee = eProviderCheck * EMPLOYEE_FICA_RATE;
+  var eTotalPaidByWorker = eFicaEmployee; // + $0 health deduction + $0 education
+  var eIncomeBeforeTax = eProviderCheck + eTotalBenefits - eFicaEmployee;
+  var eTotalCost = eProviderCheck + eTotalBenefits;
+
+  // ---- Render contractor ----
+  document.getElementById('cProviderCheck').textContent = money(cProviderCheck);
+  document.getElementById('cTotalBenefits').textContent = money(cTotalBenefits);
+  document.getElementById('cSeTax').textContent = money(cSeTax);
+  document.getElementById('cTotalPaidByWorker').textContent = money(cTotalPaidByWorker);
+  document.getElementById('cIncomeBeforeTax').textContent = money(cIncomeBeforeTax);
+  document.getElementById('cTotalCost').textContent = money(cTotalCost);
+
+  // ---- Render employee ----
+  document.getElementById('eProviderCheck').textContent = money(eProviderCheck);
+  document.getElementById('eHealthLine').textContent = money(healthBenefit);
+  document.getElementById('ePtoLine').textContent = money(ptoValue);
+  document.getElementById('eEduLine').textContent = money(eduReimb);
+  document.getElementById('eFicaEmployer').textContent = money(eFicaEmployer);
+  document.getElementById('eTotalBenefits').textContent = money(eTotalBenefits);
+  document.getElementById('eFicaEmployee').textContent = money(eFicaEmployee);
+  document.getElementById('eTotalPaidByWorker').textContent = money(eTotalPaidByWorker);
+  document.getElementById('eIncomeBeforeTax').textContent = money(eIncomeBeforeTax);
+  document.getElementById('eTotalCost').textContent = money(eTotalCost);
+
+  // ---- Diff banner ----
+  var diff = cTotalCost - eTotalCost; // positive = contractor costs more
+  var banner = document.getElementById('diffBanner');
+  var cheaper = diff >= 0 ? 'employee' : 'contractor';
+  document.getElementById('diffLabel').textContent = 'Cost difference, this pay period';
+  document.getElementById('diffAmount').textContent = money(Math.abs(diff)) + ' / pay period';
+  document.getElementById('diffFine').textContent =
+    (Math.abs(diff) < 0.5 ? 'Both tracks cost the practice about the same at these numbers.' :
+    ('The ' + cheaper + ' track costs the practice ' + money(Math.abs(diff)) + ' less per pay period at these numbers.'));
+
+  // ---- Recap pills ----
+  var recap = [
+    '$' + avgReimbursement.toLocaleString('en-US') + '/visit',
+    visitCount + ' visits',
+    contractorPct + '% contractor split',
+    employeePct + '% employee split',
+    money(healthBenefit) + ' health',
+    money(ptoValue) + ' PTO',
+    money(eduReimb) + ' education'
+  ];
+  document.getElementById('recapPills').innerHTML = recap.map(function(x){
+    return '<span class="recap-pill">' + x + '</span>';
+  }).join('');
+
+  // ---- Show your work ----
+  var steps = [];
+  steps.push('<strong>Contractor provider check</strong> = ' + contractorPct + '% &times; $' + avgReimbursement.toLocaleString('en-US') + '/visit &times; ' + visitCount + ' visits = ' + money(cProviderCheck));
+  steps.push('<strong>Contractor self-employment tax</strong> = ' + money(cProviderCheck) + ' &times; 92.35% &times; 15.3% = ' + money(cSeTax));
+  steps.push('<strong>Contractor total cost to practice</strong> = ' + money(cProviderCheck) + ' provider check + $0 benefits = ' + money(cTotalCost));
+  steps.push('<strong>Employee provider check</strong> = ' + employeePct + '% &times; $' + avgReimbursement.toLocaleString('en-US') + '/visit &times; ' + visitCount + ' visits = ' + money(eProviderCheck));
+  steps.push('<strong>Employer FICA share</strong> = ' + money(eProviderCheck) + ' &times; 7.65% = ' + money(eFicaEmployer));
+  steps.push('<strong>Employee total benefits</strong> = ' + money(healthBenefit) + ' health + ' + money(ptoValue) + ' PTO + ' + money(eduReimb) + ' education + ' + money(eFicaEmployer) + ' employer FICA = ' + money(eTotalBenefits));
+  steps.push('<strong>Employee total cost to practice</strong> = ' + money(eProviderCheck) + ' provider check + ' + money(eTotalBenefits) + ' benefits = ' + money(eTotalCost));
+  document.getElementById('workSteps').innerHTML = steps.map(function(s){
+    return '<div class="work-step">' + s + '</div>';
+  }).join('');
+
+  // ---- Display-only extras: winner badge, sticky bar, slider/chip sync ----
+  var tie = Math.abs(diff) < 0.5;
+  document.getElementById('cardC').classList.toggle('winner', !tie && cheaper === 'contractor');
+  document.getElementById('cardE').classList.toggle('winner', !tie && cheaper === 'employee');
+  document.getElementById('sC').textContent = money(cTotalCost);
+  document.getElementById('sE').textContent = money(eTotalCost);
+  document.getElementById('sD').textContent = money(Math.abs(diff));
+  syncPct('contractorPct'); syncPct('employeePct');
+
+  try{
+    gtag('event', 'calculator_result', {
+      page_path: '/resources/provider-pay-split-calculator/',
+      contractor_total_cost: Math.round(cTotalCost),
+      employee_total_cost: Math.round(eTotalCost)
+    });
+  }catch(e){}
+}
+
+ids.forEach(function(id){
+  document.getElementById(id).addEventListener('input', calculate);
+});
+['contractorPct','employeePct'].forEach(function(id){
+  document.getElementById(id + 'Range').addEventListener('input', function(e){
+    document.getElementById(id).value = e.target.value;
+    calculate();
+  });
+});
+document.querySelectorAll('.chip').forEach(function(ch){
+  ch.addEventListener('click', function(){ setVal(ch.getAttribute('data-target'), parseFloat(ch.getAttribute('data-val'))); });
+});
+window.addEventListener('beforeprint', function(){ document.getElementById('workDetails').open = true; });
+
+calculate();
+</script>
+</body>
+</html>

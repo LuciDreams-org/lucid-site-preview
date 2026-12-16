@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Staff Cost Calculator for Medical and Dental Practices | Lucid</title>
+<meta name="description" content="Free calculator: see what an employee or contractor really costs your medical or dental practice, fully loaded with payroll taxes, benefits, workers comp, malpractice and equipment."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>try{if(window.top!==window.self)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}</script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW', { page_path: '/resources/staff-cost-calculator/', send_page_view: !document.documentElement.classList.contains('embed') });
+(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);})();
+</script>
+<style>
+  :root{
+    --ink:#0b2545; --ink-soft:#334155; --muted:#55627a; --line:#e3e0f0;
+    --bg:#ffffff; --bg-soft:#f5f3ff; --brand:#7c3aed; --brand-ink:#6d28d9;
+    --good:#1f7a4d; --good-bg:#e9f7ef; --warn:#8a5a00; --warn-bg:#fff6e0; --danger:#b3261e;
+    --radius:16px; --shadow:0 14px 40px rgba(11,37,69,.08);
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:var(--font);color:var(--ink-soft);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;font-size:16px}
+  h1,h2,h3{color:var(--ink);line-height:1.18;margin:0 0 .45em;letter-spacing:-.02em}
+  h1{font-size:clamp(1.55rem,6vw,2.3rem);font-weight:800}
+  h2{font-size:1.1rem;font-weight:800}
+  h3{font-size:.95rem;font-weight:800}
+  p{margin:0 0 .9rem}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+  header.top{padding:16px 0 4px;display:flex;align-items:center;justify-content:space-between}
+  .logo{color:var(--ink);font-weight:800;font-size:1.1rem}
+  .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+  .intro{padding:10px 0 18px;max-width:760px}
+  .intro p{color:var(--muted);font-size:1rem}
+  .layout{display:grid;grid-template-columns:1fr;gap:18px;padding-bottom:28px}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:start}
+    .results-col{position:sticky;top:12px}
+  }
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:.78rem;align-items:center;justify-content:center;flex:none}
+  .card .sub{font-size:.84rem;color:var(--muted);margin:-2px 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+  .field{margin-bottom:12px;position:relative}
+  label,.lbl{display:block;font-weight:700;font-size:.86rem;color:var(--ink);margin-bottom:6px}
+  .hint{display:block;font-size:.76rem;color:var(--muted);margin-top:5px}
+  input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:16px;font-family:var(--font);color:var(--ink);background:#fff;min-height:48px}
+  input[type=text]:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .affix{position:relative}
+  .affix input{padding-left:30px}
+  .affix.suf input{padding-left:14px;padding-right:34px}
+  .affix .a{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}
+  .affix .pre{left:13px}
+  .affix .post{right:13px}
+  input.invalid{border-color:var(--danger)}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:#fff;padding:12px;font-weight:700;font-size:.92rem;color:var(--ink-soft);cursor:pointer;min-height:46px;font-family:var(--font)}
+  .seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+  /* combobox */
+  .combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;background:#fff;border:1.5px solid var(--line);border-radius:12px;max-height:250px;overflow-y:auto;box-shadow:var(--shadow);display:none;margin:0;padding:4px 0;list-style:none}
+  .combo-list.open{display:block}
+  .combo-list li{padding:11px 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.95rem;color:var(--ink-soft)}
+  .combo-list li[aria-selected=true],.combo-list li:hover{background:var(--bg-soft);color:var(--ink)}
+  .combo-list li.empty{cursor:default;color:var(--muted);font-size:.88rem}
+  .combo-list li.grp{min-height:30px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);cursor:default;background:#fff}
+  .combo-wrap input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355627a' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:38px}
+  .check{display:flex;align-items:flex-start;gap:10px;margin:4px 0 12px;font-weight:600;font-size:.9rem;color:var(--ink);cursor:pointer}
+  .check input{width:20px;height:20px;margin-top:2px;accent-color:var(--brand);flex:none}
+  details.adv{margin-top:4px}
+  details.adv summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--brand-ink);padding:8px 0;min-height:40px}
+  .notice{display:none;background:var(--warn-bg);border:1px solid #f0d58a;color:var(--warn);border-radius:12px;padding:10px 14px;font-size:.84rem;margin-bottom:14px}
+  .notice.show{display:block}
+  .notice ul{margin:0;padding-left:18px}
+  /* results */
+  .heads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .head{border-radius:var(--radius);padding:16px 14px;border:1.5px solid var(--line);background:#fff}
+  .head.emp{background:var(--ink);border-color:var(--ink);color:#fff}
+  .head .t{font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brand)}
+  .head.emp .t{color:#d8c8ff}
+  .head .big{font-size:clamp(1.35rem,6.4vw,2rem);font-weight:800;color:var(--ink);line-height:1.1;margin:6px 0 2px;word-break:break-word}
+  .head.emp .big{color:#fff}
+  .head .per{font-size:.86rem;font-weight:700;color:var(--ink)}
+  .head.emp .per{color:#fff}
+  .head .tiny{font-size:.74rem;color:var(--muted);margin-top:4px}
+  .head.emp .tiny{color:#c9d2e8}
+  .verdict{border-radius:14px;padding:12px 14px;font-weight:700;font-size:.92rem;margin-bottom:14px;background:var(--bg-soft);color:var(--ink);border:1px solid var(--line)}
+  .bars{margin-bottom:14px}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .bar-label{flex:0 0 74px;font-size:.78rem;font-weight:700;color:var(--ink)}
+  .bar-track{flex:1;height:22px;border-radius:7px;background:var(--bg-soft);overflow:hidden;display:flex}
+  .bar-seg{height:100%}
+  .bar-val{flex:0 0 78px;text-align:right;font-size:.8rem;font-weight:800;color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.72rem;color:var(--muted);margin:2px 0 0}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+  table.tbl th{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--line)}
+  table.tbl th:first-child{text-align:left}
+  table.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  table.tbl td:first-child{text-align:left;color:var(--ink-soft)}
+  table.tbl tr.sub td{font-weight:700}
+  table.tbl tr.tot td{font-weight:800;border-bottom:0;background:var(--bg-soft)}
+  table.tbl tr.note td{font-size:.76rem;color:var(--muted);font-style:italic}
+  .summary{font-size:.93rem;color:var(--ink-soft)}
+  .summary p{margin-bottom:.7rem}
+  .risk{background:var(--warn-bg);border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;font-size:.85rem;color:#5c3d00;margin-top:6px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .btn2{flex:1 1 30%;padding:12px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;font-size:.88rem;cursor:pointer;min-height:46px;font-family:var(--font)}
+  .btn2:hover{background:var(--bg-soft)}
+  a.cta{display:block;text-align:center;padding:16px 18px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;text-decoration:none;min-height:52px;font-size:1.02rem}
+  a.cta:hover{background:var(--brand-ink)}
+  .cta-note{font-size:.8rem;color:var(--muted);text-align:center;margin:8px 0 0}
+  .disclaimer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+  footer{padding:6px 0 90px;text-align:center;color:var(--muted);font-size:.78rem}
+  .stickybar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:#fff;padding:10px 16px;gap:12px;align-items:center;justify-content:space-between;font-size:.8rem;cursor:pointer;border:0;width:100%;font-family:var(--font);text-align:left}
+  .stickybar b{display:block;font-size:1.05rem}
+  .stickybar span.go{color:#d8c8ff;font-weight:700}
+  @media (min-width:960px){.stickybar{display:none}footer{padding-bottom:30px}}
+  /* embedded in lucid.now: the site supplies header, H1 and footer */
+  .embed header.top,.embed .intro,.embed .stickybar{display:none!important}
+  .embed footer{padding:6px 0 16px}
+  .embed body{background:transparent}
+  @media print{
+    .inputs-col,.stickybar,.actions,#actionMsg,header.top .eyebrow{display:none!important}
+    .layout{display:block}.results-col{position:static}
+    .card{box-shadow:none}.head.emp{background:#fff;color:#000;border-color:#000}.head.emp *{color:#000!important}
+    a.cta{border:1px solid #000;background:#fff;color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="logo">Lucid</span>
+    <span class="eyebrow">Free calculator</span>
+  </header>
+
+  <div class="intro">
+    <h1>What does a staff member really cost your practice?</h1>
+    <p>Compare an employee and a contractor side by side, fully loaded: wages, employer payroll taxes, benefits, workers comp, malpractice, equipment and new hire costs. No email needed. Every number is editable and everything stays in your browser.</p>
+  </div>
+
+  <div class="layout">
+    <div class="inputs-col">
+      <section class="card">
+        <h2><span class="n">1</span>Role and state</h2>
+        <p class="sub">Pick a role to load starting values. Wages for most roles are the U.S. Bureau of Labor Statistics national median pay (May 2025). Workers comp, malpractice and equipment amounts, and the wages for roles without a BLS match, are illustrative placeholders. Every value stays editable.</p>
+        <div class="field combo-wrap">
+          <label for="roleInput">Role</label>
+          <input type="text" id="roleInput" role="combobox" aria-expanded="false" aria-controls="roleList" aria-autocomplete="list" autocomplete="off" placeholder="Search roles, e.g. dental assistant"/>
+          <ul class="combo-list" id="roleList" role="listbox" aria-label="Roles"></ul>
+        </div>
+        <div class="field combo-wrap">
+          <label for="stateInput">State (sets the 2026 unemployment wage base and new-employer rate)</label>
+          <input type="text" id="stateInput" role="combobox" aria-expanded="false" aria-controls="stateList" aria-autocomplete="list" autocomplete="off" placeholder="Search states, e.g. Texas"/>
+          <ul class="combo-list" id="stateList" role="listbox" aria-label="States"></ul>
+          <span class="hint">2026 wage bases and new-employer rates from the U.S. Department of Labor (July 2026). Your own rate comes on your state notice. Rhode Island: $32,300 for employers at the highest rate.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span>Employee pay</h2>
+        <div class="seg" role="group" aria-label="Pay type">
+          <button type="button" id="ptHourly" aria-pressed="true">Hourly</button>
+          <button type="button" id="ptSalary" aria-pressed="false">Salary</button>
+        </div>
+        <div class="field" id="rateField">
+          <label for="rate">Hourly rate</label>
+          <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="rate"/></div>
+        </div>
+        <div class="field" id="salaryField" style="display:none">
+          <label for="salary">Annual salary</label>
+          <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="salary"/></div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="hours">Hours per week</label>
+            <input type="text" inputmode="decimal" id="hours"/>
+          </div>
+          <div class="field">
+            <label for="pto">Paid time off, weeks per year</label>
+            <input type="text" inputmode="decimal" id="pto"/>
+            <span class="hint">PTO plus paid holidays. Paid but not worked.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span>Benefits and insurance</h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="health">Health, your cost per month</label>
+            <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="health"/></div>
+            <span class="hint">Employer share only. Starting value is the 2026 national average employer share for single coverage: $9,804 total premium less $1,672 worker share is about $8,132 a year (KFF Employer Health Benefits Survey, 2026).</span>
+          </div>
+          <div class="field">
+            <label for="retire">Retirement match</label>
+            <div class="affix suf"><input type="text" inputmode="decimal" id="retire"/><span class="a post">%</span></div>
+            <span class="hint">Percent of wages. 3% is the standard SIMPLE IRA employer match.</span>
+          </div>
+          <div class="field">
+            <label for="wc">Workers comp</label>
+            <div class="affix suf"><input type="text" inputmode="decimal" id="wc"/><span class="a post">%</span></div>
+            <span class="hint">Percent of wages. Editable estimate, not a quoted rate. U.S. employers averaged $0.98 per $100 of covered wages in 2023 (National Academy of Social Insurance), but your rate depends on your state and job class code, so check your policy.</span>
+          </div>
+          <div class="field">
+            <label for="mal">Malpractice, per year</label>
+            <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="mal"/></div>
+            <span class="hint">Only if you pay for it. Illustrative placeholder, get a quote.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span>Equipment and new hire costs</h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="equip">Equipment and software, per year</label>
+            <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="equip"/></div>
+            <span class="hint">Computer, EHR seat, scrubs, supplies.</span>
+          </div>
+          <div class="field">
+            <label for="train">Training and licenses, per year</label>
+            <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="train"/></div>
+            <span class="hint">CE, license renewals, certifications.</span>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="isNew"/> <span>This is a new hire (add one-time costs)</span></label>
+        <div id="newBox" style="display:none">
+          <div class="grid2">
+            <div class="field">
+              <label for="recruit">Recruiting cost</label>
+              <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="recruit"/></div>
+            </div>
+            <div class="field">
+              <label for="onboard">Onboarding and ramp-up cost</label>
+              <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="onboard"/></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tenure">Years you expect them to stay</label>
+            <input type="text" inputmode="decimal" id="tenure"/>
+            <span class="hint">One-time costs are spread evenly over this many years.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span>Contractor for comparison</h2>
+        <p class="sub">What would you pay a contractor to cover the same work?</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="cRate">Contractor hourly rate</label>
+            <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="cRate"/></div>
+            <span class="hint">Starting value is the employee wage plus 20 percent. That is an illustrative assumption, not market data.</span>
+          </div>
+          <div class="field">
+            <label for="cHours">Contractor hours per week</label>
+            <input type="text" inputmode="decimal" id="cHours"/>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cCovered">Costs you still cover for them, per year</label>
+          <div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="cCovered"/></div>
+          <span class="hint">Usually $0. Add equipment, supplies or malpractice you provide. The contractor is paid only for hours worked, so time off is not paid.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">6</span>Tax assumptions</h2>
+        <details class="adv">
+          <summary>View and edit payroll tax rates</summary>
+          <div class="grid2" style="margin-top:8px">
+            <div class="field"><label for="ssRate">Social Security, employer</label><div class="affix suf"><input type="text" inputmode="decimal" id="ssRate"/><span class="a post">%</span></div></div>
+            <div class="field"><label for="medRate">Medicare, employer</label><div class="affix suf"><input type="text" inputmode="decimal" id="medRate"/><span class="a post">%</span></div></div>
+            <div class="field"><label for="ssCap">Social Security wage cap</label><div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="ssCap"/></div></div>
+            <div class="field"><label for="futaRate">FUTA rate</label><div class="affix suf"><input type="text" inputmode="decimal" id="futaRate"/><span class="a post">%</span></div></div>
+            <div class="field"><label for="futaBase">FUTA wage base</label><div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="futaBase"/></div></div>
+            <div class="field"><label for="sutaRate">State unemployment (SUTA) rate</label><div class="affix suf"><input type="text" inputmode="decimal" id="sutaRate"/><span class="a post">%</span></div></div>
+            <div class="field"><label for="sutaBase">SUTA wage base</label><div class="affix"><span class="a pre">$</span><input type="text" inputmode="decimal" id="sutaBase"/></div></div>
+          </div>
+          <span class="hint">2026 defaults: employer FICA 7.65% (6.2% Social Security on wages up to $184,500, plus 1.45% Medicare with no cap; IRS Publication 15, 2026). FUTA 6.0% less the 5.4% state credit is 0.6% on the first $7,000 per employee (IRS Form 940 instructions, 2026). California is the only 2026 credit reduction state, which adds 1.5% and takes FUTA to 2.1%. The state wage base is the 2026 figure for the state you pick. The state unemployment rate loads the state's 2026 new-employer rate (U.S. DOL, July 2026). Seven states (LA, MN, MT, NM, UT, WA, WY) assign new employers an industry-average rate, so the 2.7% placeholder stays there. It is an editable estimate: your own rate comes on your state notice. Additional Medicare Tax (0.9% on the employee over $200,000) is not included.</span>
+        </details>
+      </section>
+    </div>
+
+    <div class="results-col" id="results">
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+      <section class="card">
+        <h2>Fully loaded cost</h2>
+        <div class="heads">
+          <div class="head emp">
+            <div class="t">Employee</div>
+            <div class="big" id="eAnnual">$0</div>
+            <div class="per"><span id="eHourly">$0.00</span> per working hour</div>
+            <div class="tiny" id="eBurden"></div>
+          </div>
+          <div class="head">
+            <div class="t">Contractor</div>
+            <div class="big" id="cAnnual">$0</div>
+            <div class="per"><span id="cHourly">$0.00</span> per working hour</div>
+            <div class="tiny" id="cTiny"></div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="bars" id="bars"></div>
+      </section>
+
+      <section class="card">
+        <h2>Line by line, per year</h2>
+        <table class="tbl" id="tbl"></table>
+      </section>
+
+      <section class="card">
+        <h2>In plain English</h2>
+        <div class="summary" id="summary"></div>
+        <div class="risk"><strong>Misclassification note.</strong> Whether someone is a contractor depends on the facts of the relationship (how much control you have over their schedule, methods and tools), not on what is cheaper. Clinical staff who work set hours at your practice, with your equipment and under your direction, are usually employees. Treating an employee as a contractor can mean back payroll taxes, penalties and interest, so confirm with your CPA or employment attorney before you decide. <span id="reclassLine"></span></div>
+        <div class="actions">
+          <button type="button" class="btn2" id="btnCopy">Copy summary</button>
+          <button type="button" class="btn2" id="btnPrint">Print</button>
+          <button type="button" class="btn2" id="btnCsv">Download CSV</button>
+        </div>
+        <span class="hint" id="actionMsg" role="status" aria-live="polite"></span>
+        <a class="cta" id="cta" href="https://lucid.now/book" target="_top">Book a free 30-minute call</a>
+        <p class="cta-note">Want these numbers checked against your real payroll? We will walk through it with you.</p>
+        <p class="disclaimer"><strong>This is an estimate, not tax or legal advice.</strong> It uses the figures you enter plus 2026 federal tax figures and 2026 state unemployment wage bases. Role wages are national medians (BLS, May 2025) and several other starting values are illustrative. It leaves out overtime, bonuses, state and local taxes beyond unemployment, benefit taxes and your own deductions. Confirm real numbers with your CPA, payroll provider and employment attorney.</p>
+      </section>
+    </div>
+  </div>
+  <footer>Paying a provider a percent of collections? Use the <a href="https://www.lucid.now/resources/provider-pay-split-calculator/" target="_top" style="color:var(--brand);font-weight:600">Provider Pay Split Calculator</a>.<br>Lucid. Finance and accounting for medical and dental practices.</footer>
+</div>
+
+<button type="button" class="stickybar" id="stickybar" aria-label="Jump to results">
+  <span>Employee<b id="sbE">$0</b></span>
+  <span>Contractor<b id="sbC">$0</b></span>
+  <span class="go">See results &darr;</span>
+</button>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= ENGINE (pure, no DOM) ================= */
+var LIMITS = {money:1e9, rate:10000, hours:168, weeks:51, pct:100, years:50};
+var WEEKS = 52;
+
+function r(x){ return Math.round(x + 1e-6); }   // whole dollars, half rounds up, float-noise safe
+function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+
+function sanitize(raw, spec, warnings, label){
+  var v = Number(raw);
+  if (raw === '' || raw === null || raw === undefined || !isFinite(v)) {
+    if (raw !== '' && raw !== null && raw !== undefined) warnings.push(label + ' was not a number, treated as 0.');
+    return 0;
+  }
+  if (v < 0) { warnings.push(label + ' cannot be negative, treated as 0.'); return 0; }
+  if (v > spec) { warnings.push(label + ' was too large, capped at ' + spec.toLocaleString('en-US') + '.'); return spec; }
+  return v;
+}
+
+function payrollTaxes(wages, t){
+  var ss = r(Math.min(wages, t.ssCap) * t.ssRate / 100);
+  var med = r(wages * t.medRate / 100);
+  var futa = r(Math.min(wages, t.futaBase) * t.futaRate / 100);
+  var suta = r(Math.min(wages, t.sutaBase) * t.sutaRate / 100);
+  return {ss:ss, med:med, fica:ss+med, futa:futa, suta:suta};
+}
+
+function compute(raw){
+  raw = raw || {};
+  var w = [];
+  var M = LIMITS.money;
+  var i = {
+    payType: raw.payType === 'salary' ? 'salary' : 'hourly',
+    rate: sanitize(raw.rate, LIMITS.rate, w, 'Hourly rate'),
+    salary: sanitize(raw.salary, M, w, 'Salary'),
+    hours: sanitize(raw.hours, LIMITS.hours, w, 'Hours per week'),
+    pto: sanitize(raw.pto, LIMITS.weeks, w, 'Paid time off weeks'),
+    health: sanitize(raw.health, M, w, 'Health cost'),
+    retire: sanitize(raw.retire, LIMITS.pct, w, 'Retirement match'),
+    wc: sanitize(raw.wc, LIMITS.pct, w, 'Workers comp'),
+    mal: sanitize(raw.mal, M, w, 'Malpractice'),
+    equip: sanitize(raw.equip, M, w, 'Equipment and software'),
+    train: sanitize(raw.train, M, w, 'Training and licenses'),
+    isNew: !!raw.isNew,
+    recruit: sanitize(raw.recruit, M, w, 'Recruiting cost'),
+    onboard: sanitize(raw.onboard, M, w, 'Onboarding cost'),
+    tenure: sanitize(raw.tenure, LIMITS.years, w, 'Years expected to stay'),
+    cRate: sanitize(raw.cRate, LIMITS.rate, w, 'Contractor rate'),
+    cHours: sanitize(raw.cHours, LIMITS.hours, w, 'Contractor hours'),
+    cCovered: sanitize(raw.cCovered, M, w, 'Contractor covered costs'),
+    ssRate: sanitize(raw.ssRate, LIMITS.pct, w, 'Social Security rate'),
+    medRate: sanitize(raw.medRate, LIMITS.pct, w, 'Medicare rate'),
+    ssCap: sanitize(raw.ssCap, M, w, 'Social Security cap'),
+    futaRate: sanitize(raw.futaRate, LIMITS.pct, w, 'FUTA rate'),
+    futaBase: sanitize(raw.futaBase, M, w, 'FUTA base'),
+    sutaRate: sanitize(raw.sutaRate, LIMITS.pct, w, 'SUTA rate'),
+    sutaBase: sanitize(raw.sutaBase, M, w, 'SUTA base')
+  };
+  var tenure = Math.max(1, i.tenure || 1);
+  if (i.isNew && i.tenure > 0 && i.tenure < 1) w.push('Years expected to stay is under 1, treated as 1.');
+
+  var workWeeks = WEEKS - i.pto;
+  var wages = i.payType === 'hourly' ? r(i.rate * i.hours * WEEKS) : r(i.salary);
+  var empHours = i.hours * workWeeks;               // hours actually worked
+  var tx = payrollTaxes(wages, i);
+  var ptoCost = r(wages * i.pto / WEEKS);
+
+  var e = {
+    wages: wages,
+    fica: tx.fica, ss: tx.ss, med: tx.med,
+    futa: tx.futa, suta: tx.suta,
+    wc: r(wages * i.wc / 100),
+    health: r(i.health * 12),
+    retire: r(wages * i.retire / 100),
+    mal: r(i.mal),
+    equip: r(i.equip),
+    train: r(i.train),
+    onetime: i.isNew ? r((i.recruit + i.onboard) / tenure) : 0
+  };
+  e.total = e.wages + e.fica + e.futa + e.suta + e.wc + e.health + e.retire + e.mal + e.equip + e.train + e.onetime;
+  e.overhead = e.total - e.wages;
+  e.burdenPct = wages > 0 ? e.overhead / wages * 100 : null;
+  e.hourly = empHours > 0 ? e.total / empHours : null;
+  e.workHours = empHours;
+  e.ptoCost = ptoCost;
+
+  var cHoursYear = i.cHours * workWeeks;
+  var fees = r(i.cRate * cHoursYear);
+  var c = { fees: fees, covered: r(i.cCovered), workHours: cHoursYear };
+  c.total = c.fees + c.covered;
+  c.hourly = cHoursYear > 0 ? c.total / cHoursYear : null;
+  // contractor self-employment tax (paid by the worker): 92.35% of net, 12.4% SS to cap, 2.9% Medicare
+  var seBase = fees * 0.9235;
+  c.seTax = r(Math.min(seBase, i.ssCap) * 0.124) + r(seBase * 0.029);
+  var rt = payrollTaxes(fees, i);
+  c.reclass = rt.fica + rt.futa + rt.suta + r(fees * i.wc / 100);
+
+  var worker = {
+    empTakeHome: wages - r(Math.min(wages, i.ssCap) * i.ssRate / 100) - r(wages * i.medRate / 100),
+    conTakeHome: fees - c.seTax
+  };
+
+  var diff = e.total - c.total;       // positive: employee costs more
+  var breakEven = cHoursYear > 0 ? e.total / cHoursYear : null;
+
+  return {inputs:i, warnings:w, emp:e, con:c, worker:worker, diff:diff, breakEvenRate:breakEven};
+}
+
+window.StaffCalc = {compute: compute, LIMITS: LIMITS};
+
+/* ================= DATA ================= */
+// role: [name, group, payType, rate, salary, wc%, malpractice, equipment]
+// Wages: BLS Occupational Outlook Handbook, May 2025 national median, for roles with a BLS match (see figures-sources.md). wc%, malpractice, equipment: illustrative, unsourced.
+var ROLES = [
+  ['Physician (MD or DO)','Providers','salary',0,275930,0.8,12000,4000],
+  ['Dentist (DDS or DMD)','Providers','salary',0,176110,1.0,5000,5000],
+  ['Nurse Practitioner','Providers','salary',0,134920,0.8,3500,2500],
+  ['Physician Assistant','Providers','salary',0,135880,0.8,3000,2500],
+  ['Psychologist or Therapist','Providers','hourly',47.65,0,0.5,1000,1500],
+  ['Physical Therapist','Providers','hourly',49.4,0,1.8,1200,2000],
+  ['Registered Nurse','Clinical support','hourly',46.9,0,1.5,300,1200],
+  ['Licensed Practical Nurse','Clinical support','hourly',30.96,0,1.5,250,1200],
+  ['Medical Assistant','Clinical support','hourly',21.97,0,1.5,0,1200],
+  ['Dental Hygienist','Clinical support','hourly',47.16,0,1.2,400,1500],
+  ['Dental Assistant','Clinical support','hourly',23.11,0,1.5,0,1200],
+  ['Radiology or X-ray Tech','Clinical support','hourly',39.13,0,1.5,0,1200],
+  ['Phlebotomist','Clinical support','hourly',21.75,0,1.5,0,1000],
+  ['Sterilization Tech','Clinical support','hourly',20,0,2.0,0,800],
+  ['Esthetician (med spa)','Clinical support','hourly',24,0,1.2,300,1500],
+  ['Medical Scribe','Clinical support','hourly',18,0,0.5,0,1200],
+  ['Front Desk or Receptionist','Administrative','hourly',18.27,0,0.5,0,1500],
+  ['Patient Coordinator','Administrative','hourly',22,0,0.5,0,1500],
+  ['Office or Practice Manager','Administrative','hourly',35,0,0.5,0,2000],
+  ['Billing and Coding Specialist','Administrative','hourly',24.59,0,0.5,0,2000],
+  ['Insurance or Credentialing Coordinator','Administrative','hourly',30,0,0.5,0,2000],
+  ['Marketing Coordinator','Administrative','hourly',30,0,0.5,0,2000],
+  ['Other role','Other','hourly',25,0,1.0,0,1500]
+];
+// state: [name, SUTA taxable wage base, new-employer rate %]. Source: U.S. DOL, Significant Provisions of State UI Laws, effective July 2026 (oui.doleta.gov). Rate null = state assigns new employers the industry average (LA, MN, MT, NM, UT, WA, WY), so the 2.7% placeholder stays. Nevada's base changes every July 1 ($43,700 to June 30, $45,400 from July 1, 2026). See figures-sources.md
+var STATES = [['Alabama',8000,2.7],['Alaska',54200,1.0],['Arizona',8000,2.0],['Arkansas',7000,1.8],['California',7000,3.4],['Colorado',30600,1.53],['Connecticut',27000,1.9],['Delaware',14500,1.0],['District of Columbia',9000,2.7],['Florida',7000,2.7],['Georgia',9500,2.64],['Hawaii',64500,2.4],['Idaho',58300,1.0],['Illinois',14250,2.8],['Indiana',9500,2.5],['Iowa',20400,1.0],['Kansas',15100,1.75],['Kentucky',12000,2.7],['Louisiana',7000,null],['Maine',12000,2.23],['Maryland',8500,2.6],['Massachusetts',15000,2.42],['Michigan',9000,2.7],['Minnesota',44000,null],['Mississippi',14000,1.0],['Missouri',9000,2.376],['Montana',47300,null],['Nebraska',9000,1.25],['Nevada',45400,2.95],['New Hampshire',14000,2.7],['New Jersey',44800,2.8],['New Mexico',34800,null],['New York',17600,4.025],['North Carolina',34200,1.0],['North Dakota',46600,1.0],['Ohio',9000,2.7],['Oklahoma',25000,1.5],['Oregon',56700,2.4],['Pennsylvania',10000,3.822],['Rhode Island',30800,1.0],['South Carolina',14000,1.0],['South Dakota',15000,1.2],['Tennessee',7000,2.7],['Texas',9000,2.7],['Utah',50700,null],['Vermont',15400,1.0],['Virginia',8000,2.5],['Washington',78200,null],['West Virginia',9500,2.5],['Wisconsin',14000,2.5],['Wyoming',33800,null]];
+
+var DEFAULTS = {
+  payType:'hourly', rate:'22', salary:'', hours:'40', pto:'4',
+  health:'678', retire:'3', wc:'1.5', mal:'0', equip:'1200', train:'300',
+  recruit:'3000', onboard:'1500', tenure:'3',
+  cRate:'35', cHours:'40', cCovered:'0',
+  ssRate:'6.2', medRate:'1.45', ssCap:'184500', futaRate:'0.6', futaBase:'7000', sutaRate:'2.7', sutaBase:'9000'
+};
+
+var NUM_IDS = ['rate','salary','hours','pto','health','retire','wc','mal','equip','train','recruit','onboard','tenure','cRate','cHours','cCovered','ssRate','medRate','ssCap','futaRate','futaBase','sutaRate','sutaBase'];
+var touched = {};
+var state = {payType:'hourly', role:null, usState:null, isNew:false};
+
+/* ================= HELPERS ================= */
+function $(id){ return document.getElementById(id); }
+function parseNum(s){
+  if (s === null || s === undefined) return '';
+  s = String(s).replace(/[$,%\s]/g,'').replace(/,/g,'');
+  if (s === '') return '';
+  var v = Number(s);
+  return isFinite(v) ? v : NaN;
+}
+function money(n){
+  var neg = n < 0;
+  var s = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  return neg ? '-' + s : s;
+}
+function money2(n){ return n === null ? 'n/a' : '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pct1(n){ return n === null ? 'n/a' : (Math.round(n * 10) / 10) + '%'; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function setField(id, v){ $(id).value = (v === '' || v === null || v === undefined) ? '' : String(v); }
+
+/* ================= COMBOBOX ================= */
+function Combo(inputId, listId, items, groupKey, onPick){
+  var input = $(inputId), list = $(listId), active = -1, selected = null, shown = [];
+  function label(it){ return it[0]; }
+  function render(filter){
+    var f = (filter || '').trim().toLowerCase();
+    shown = items.filter(function(it){ return !f || label(it).toLowerCase().indexOf(f) !== -1; });
+    var html = '', lastGroup = null;
+    shown.forEach(function(it, idx){
+      if (groupKey !== null && it[groupKey] !== lastGroup && !f){ lastGroup = it[groupKey]; html += '<li class="grp" role="presentation">' + esc(lastGroup) + '</li>'; }
+      html += '<li role="option" id="' + listId + '-' + idx + '" data-i="' + idx + '"' + (selected === it ? ' aria-selected="true"' : '') + '>' + esc(label(it)) + '</li>';
+    });
+    if (!shown.length) html = '<li class="empty" role="presentation">No match. Try a shorter search.</li>';
+    list.innerHTML = html;
+    active = -1;
+    input.removeAttribute('aria-activedescendant');
+  }
+  function open(){ render(input.dataset.filtering === '1' ? input.value : ''); list.classList.add('open'); input.setAttribute('aria-expanded','true'); }
+  function close(){ list.classList.remove('open'); input.setAttribute('aria-expanded','false'); input.dataset.filtering = '0'; input.value = selected ? label(selected) : ''; }
+  function pick(it){ selected = it; input.value = label(it); input.dataset.filtering = '0'; close(); onPick(it); }
+  function move(d){
+    var opts = list.querySelectorAll('li[role=option]');
+    if (!opts.length) return;
+    active = (active + d + opts.length) % opts.length;
+    opts.forEach(function(o,k){ o.classList.toggle('hl', k === active); o.style.background = k === active ? 'var(--bg-soft)' : ''; });
+    opts[active].scrollIntoView({block:'nearest'});
+    input.setAttribute('aria-activedescendant', opts[active].id);
+  }
+  input.addEventListener('focus', function(){ input.select(); input.dataset.filtering = '0'; open(); });
+  input.addEventListener('click', function(){ if (!list.classList.contains('open')) { input.dataset.filtering = '0'; open(); } });
+  input.addEventListener('input', function(){ input.dataset.filtering = '1'; render(input.value); list.classList.add('open'); input.setAttribute('aria-expanded','true'); });
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (!list.classList.contains('open')) open(); move(1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter'){
+      var opts = list.querySelectorAll('li[role=option]');
+      if (list.classList.contains('open') && opts.length){ e.preventDefault(); var k = active >= 0 ? active : 0; pick(shown[+opts[k].dataset.i]); }
+    }
+    else if (e.key === 'Escape'){ close(); }
+  });
+  input.addEventListener('blur', function(){ setTimeout(close, 120); });
+  list.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  list.addEventListener('click', function(e){
+    var li = e.target.closest('li[role=option]');
+    if (li) pick(shown[+li.dataset.i]);
+  });
+  return {select:function(it){ selected = it; input.value = it ? label(it) : ''; }};
+}
+
+/* ================= APPLY SELECTIONS ================= */
+function setPayType(t, silent){
+  state.payType = t;
+  $('ptHourly').setAttribute('aria-pressed', t === 'hourly');
+  $('ptSalary').setAttribute('aria-pressed', t === 'salary');
+  $('rateField').style.display = t === 'hourly' ? '' : 'none';
+  $('salaryField').style.display = t === 'salary' ? '' : 'none';
+  if (!silent) update();
+}
+function applyIfUntouched(id, v){ if (!touched[id]) setField(id, v); }
+
+function pickRole(it){
+  state.role = it;
+  setPayType(it[2], true);
+  applyIfUntouched(it[2] === 'hourly' ? 'rate' : 'salary', it[2] === 'hourly' ? it[3] : it[4]);
+  if (it[2] === 'hourly') { /* keep salary field empty */ }
+  applyIfUntouched('wc', it[5]);
+  applyIfUntouched('mal', it[6]);
+  applyIfUntouched('equip', it[7]);
+  // a contractor comparison default: hourly equivalent of the employee wage plus ~20 percent
+  var base = it[2] === 'hourly' ? it[3] : it[4] / (40 * 52);
+  applyIfUntouched('cRate', Math.round(base * 1.2 * 100) / 100);
+  update();
+}
+function pickState(it){
+  state.usState = it;
+  applyIfUntouched('sutaBase', it[1]);
+  applyIfUntouched('sutaRate', it[2] === null ? 2.7 : it[2]);
+  // California is the only 2026 FUTA credit reduction state: 0.6% + 1.5% = 2.1% (Form 940 instructions, 2026)
+  applyIfUntouched('futaRate', it[0] === 'California' ? 2.1 : 0.6);
+  update();
+}
+
+/* ================= READ / RENDER ================= */
+function readInputs(){
+  var o = {payType: state.payType, isNew: state.isNew};
+  NUM_IDS.forEach(function(id){ o[id] = parseNum($(id).value); });
+  return o;
+}
+
+var last = null;
+
+var COLORS = {wages:'#0b2545', tax:'#7c3aed', ben:'#a78bfa', other:'#ddd6fe', con:'#7c3aed'};
+
+function update(){
+  var res = compute(readInputs());
+  last = res;
+  var e = res.emp, c = res.con;
+
+  // invalid field markers
+  NUM_IDS.forEach(function(id){
+    var v = parseNum($(id).value);
+    $(id).classList.toggle('invalid', typeof v === 'number' && (isNaN(v) || v < 0));
+  });
+
+  var nb = $('notice');
+  if (res.warnings.length){
+    nb.innerHTML = '<strong>Check your inputs:</strong><ul>' + res.warnings.slice(0,6).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    nb.classList.add('show');
+  } else { nb.classList.remove('show'); nb.innerHTML = ''; }
+
+  $('eAnnual').textContent = money(e.total);
+  $('cAnnual').textContent = money(c.total);
+  $('eHourly').textContent = money2(e.hourly);
+  $('cHourly').textContent = money2(c.hourly);
+  $('eBurden').textContent = e.burdenPct === null ? 'Enter pay to see the add-on rate' : 'Adds ' + pct1(e.burdenPct) + ' on top of wages';
+  $('cTiny').textContent = 'Paid only for hours worked';
+  $('sbE').textContent = money(e.total);
+  $('sbC').textContent = money(c.total);
+
+  var v = $('verdict');
+  var d = res.diff;
+  if (e.total === 0 && c.total === 0) v.textContent = 'Enter pay above to see the comparison.';
+  else if (Math.abs(d) < 1) v.textContent = 'At these numbers, the employee and the contractor cost your practice about the same.';
+  else if (d > 0) v.textContent = 'On cost alone, the contractor is ' + money(d) + ' a year lower. Cost is not the only test, see the misclassification note below.';
+  else v.textContent = 'On cost alone, the employee is ' + money(-d) + ' a year lower than the contractor.';
+
+  // bars: employee stacked, contractor
+  var mx = Math.max(e.total, c.total, 1);
+  var taxes = e.fica + e.futa + e.suta + e.wc;
+  var bens = e.health + e.retire;
+  var other = e.mal + e.equip + e.train + e.onetime;
+  function seg(val, col){ return '<div class="bar-seg" style="width:' + (val / mx * 100).toFixed(2) + '%;background:' + col + '"></div>'; }
+  $('bars').innerHTML =
+    '<div class="bar-row"><div class="bar-label">Employee</div><div class="bar-track">' + seg(e.wages, COLORS.wages) + seg(taxes, COLORS.tax) + seg(bens, COLORS.ben) + seg(other, COLORS.other) + '</div><div class="bar-val">' + money(e.total) + '</div></div>' +
+    '<div class="bar-row"><div class="bar-label">Contractor</div><div class="bar-track">' + seg(c.fees, COLORS.wages) + seg(c.covered, COLORS.other) + '</div><div class="bar-val">' + money(c.total) + '</div></div>' +
+    '<div class="legend"><span><i style="background:' + COLORS.wages + '"></i>Wages or contractor fees</span><span><i style="background:' + COLORS.tax + '"></i>Payroll taxes and workers comp</span><span><i style="background:' + COLORS.ben + '"></i>Health and retirement</span><span><i style="background:' + COLORS.other + '"></i>Malpractice, equipment, training, hiring</span></div>';
+
+  var rows = [
+    ['Wages (includes paid time off)', e.wages, c.fees, false],
+    ['Employer Social Security and Medicare', e.fica, 0],
+    ['Federal unemployment (FUTA)', e.futa, 0],
+    ['State unemployment (SUTA)', e.suta, 0],
+    ['Workers comp', e.wc, 0],
+    ['Health insurance', e.health, 0],
+    ['Retirement match', e.retire, 0],
+    ['Malpractice', e.mal, 0],
+    ['Equipment and software', e.equip, c.covered],
+    ['Training and licenses', e.train, 0],
+    ['New hire costs, per year', e.onetime, 0]
+  ];
+  var html = '<tr><th></th><th>Employee</th><th>Contractor</th></tr>';
+  rows.forEach(function(x){ html += '<tr><td>' + esc(x[0]) + '</td><td>' + money(x[1]) + '</td><td>' + money(x[2]) + '</td></tr>'; });
+  html += '<tr class="sub"><td>Add-ons beyond wages</td><td>' + money(e.overhead) + '</td><td>' + money(c.covered) + '</td></tr>';
+  html += '<tr class="tot"><td>Fully loaded, per year</td><td>' + money(e.total) + '</td><td>' + money(c.total) + '</td></tr>';
+  html += '<tr class="tot"><td>Per working hour</td><td>' + money2(e.hourly) + '</td><td>' + money2(c.hourly) + '</td></tr>';
+  html += '<tr class="sub"><td>Hours actually worked per year</td><td>' + Math.round(e.workHours).toLocaleString('en-US') + '</td><td>' + Math.round(c.workHours).toLocaleString('en-US') + '</td></tr>';
+  html += '<tr class="note"><td colspan="3">Worker side, before income tax: the employee keeps ' + money(res.worker.empTakeHome) + ' of wages after their share of Social Security and Medicare. A contractor keeps ' + money(res.worker.conTakeHome) + ' of fees after self-employment tax of ' + money(c.seTax) + '.</td></tr>';
+  $('tbl').innerHTML = html;
+
+  $('reclassLine').textContent = c.fees > 0
+    ? 'For scale: if these contractor fees were reclassified as wages, employer taxes and workers comp on them would be about ' + money(c.reclass) + ' a year, before any penalties or interest.'
+    : '';
+
+  $('summary').innerHTML = summaryHtml(res);
+  postHeight();
+}
+
+function summaryParas(res){
+  var e = res.emp, c = res.con, p = [];
+  if (e.total === 0){
+    return ['Enter an hourly rate or salary and the hours per week, and this will explain what the person really costs.'];
+  }
+  p.push('At ' + (res.inputs.payType === 'hourly' ? money2(res.inputs.rate) + ' an hour' : money(e.wages) + ' a year') + ', ' + (res.inputs.hours) + ' hours a week, this employee costs your practice about ' + money(e.total) + ' a year fully loaded' + (e.hourly !== null ? ', or ' + money2(e.hourly) + ' for every hour they actually work' : '') + '. Wages are ' + money(e.wages) + ' of that. The other ' + money(e.overhead) + (e.burdenPct !== null ? ' (' + pct1(e.burdenPct) + ' on top of wages)' : '') + ' is employer payroll taxes, workers comp, benefits, insurance and equipment' + (res.inputs.isNew ? ', plus one-time hiring costs spread over the years you expect them to stay' : '') + '.');
+  if (res.inputs.pto > 0 && e.hourly !== null) p.push('Because ' + res.inputs.pto + ' weeks a year are paid time off, you pay for ' + Math.round(res.inputs.hours * 52).toLocaleString('en-US') + ' hours but get ' + Math.round(e.workHours).toLocaleString('en-US') + ' hours of work. That gap is about ' + money(e.ptoCost) + ' of wages.');
+  if (c.total > 0 && c.hourly !== null){
+    var d = res.diff;
+    var cmp = Math.abs(d) < 1 ? 'about the same as' : (d > 0 ? money(d) + ' a year less than' : money(-d) + ' a year more than');
+    p.push('A contractor at ' + money2(res.inputs.cRate) + ' an hour for ' + res.inputs.cHours + ' hours a week costs ' + money(c.total) + ' a year, which is ' + cmp + ' the employee. ' + (res.breakEvenRate !== null ? 'The break-even contractor rate is ' + money2(res.breakEvenRate) + ' an hour. Above that, the employee is the lower cost option.' : ''));
+  } else {
+    p.push('Enter a contractor rate and hours to see the comparison.');
+  }
+  p.push('Cost is only part of the decision. Roles where you set the schedule, methods and tools are normally employee roles, whatever the cost.');
+  return p;
+}
+function summaryHtml(res){ return summaryParas(res).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join(''); }
+
+/* ================= EXPORTS ================= */
+function summaryText(){
+  var res = last, e = res.emp, c = res.con;
+  var role = state.role ? state.role[0] : 'Staff member';
+  var lines = ['Staff Cost Calculator (Lucid): ' + role + (state.usState ? ', ' + state.usState[0] : ''), ''];
+  lines = lines.concat(summaryParas(res));
+  lines.push('');
+  lines.push('Employee fully loaded: ' + money(e.total) + ' per year, ' + money2(e.hourly) + ' per working hour.');
+  lines.push('Contractor fully loaded: ' + money(c.total) + ' per year, ' + money2(c.hourly) + ' per working hour.');
+  lines.push('');
+  lines.push('This is an estimate, not tax or legal advice. Contractor or employee status depends on the facts of the relationship, confirm with your CPA or employment attorney.');
+  return lines.join('\n');
+}
+function csvText(){
+  var res = last, e = res.emp, c = res.con;
+  function q(s){ s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+  function row(a){ return a.map(q).join(','); }
+  var out = [];
+  out.push(row(['Staff Cost Calculator (Lucid)']));
+  out.push(row(['Role', state.role ? state.role[0] : 'Not selected']));
+  out.push(row(['State', state.usState ? state.usState[0] : 'Not selected']));
+  out.push(row(['Pay type', res.inputs.payType]));
+  out.push(row(['Hours per week', res.inputs.hours]));
+  out.push(row(['PTO weeks per year', res.inputs.pto]));
+  out.push('');
+  out.push(row(['Line item (per year, USD)','Employee','Contractor']));
+  [['Wages or fees',e.wages,c.fees],['Employer Social Security and Medicare',e.fica,0],['FUTA',e.futa,0],['SUTA',e.suta,0],['Workers comp',e.wc,0],['Health insurance',e.health,0],['Retirement match',e.retire,0],['Malpractice',e.mal,0],['Equipment and software',e.equip,c.covered],['Training and licenses',e.train,0],['New hire costs per year',e.onetime,0],['Fully loaded total',e.total,c.total]].forEach(function(x){ out.push(row([x[0],x[1],x[2]])); });
+  out.push(row(['Hours worked per year',Math.round(e.workHours),Math.round(c.workHours)]));
+  out.push(row(['Fully loaded per working hour', e.hourly === null ? 'n/a' : e.hourly.toFixed(2), c.hourly === null ? 'n/a' : c.hourly.toFixed(2)]));
+  out.push(row(['Break-even contractor rate per hour', res.breakEvenRate === null ? 'n/a' : res.breakEvenRate.toFixed(2)]));
+  out.push('');
+  out.push(row(['Estimate only. Not tax or legal advice.']));
+  return out.join('\r\n');
+}
+function flash(msg){ var m = $('actionMsg'); m.textContent = msg; setTimeout(function(){ if (m.textContent === msg) m.textContent = ''; }, 3500); }
+function copyText(t){
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); flash(ok ? 'Summary copied.' : 'Copy was blocked. Select the text in "In plain English" and copy it.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ flash('Summary copied.'); }, fallback);
+  } else fallback();
+}
+function track(name){ try{ gtag('event', name, {page_path:'/resources/staff-cost-calculator/'}); }catch(e){} }
+
+/* ================= IFRAME HEIGHT ================= */
+var lastH = 0;
+function postHeight(){
+  if (window.parent === window) return;
+  var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+  if (h === lastH) return;
+  lastH = h;
+  try{ window.parent.postMessage({type:'lucid-calc-height', calc:'staff-compensation-calculator', height:h}, '*'); }catch(e){}
+}
+
+/* ================= INIT ================= */
+function init(){
+  Object.keys(DEFAULTS).forEach(function(k){ if (NUM_IDS.indexOf(k) !== -1) setField(k, DEFAULTS[k]); });
+  var roleCombo = Combo('roleInput','roleList',ROLES,1,pickRole);
+  Combo('stateInput','stateList',STATES,null,pickState);
+  // default role: medical assistant (loads starting values)
+  var def = ROLES.filter(function(x){ return x[0] === 'Medical Assistant'; })[0];
+  roleCombo.select(def); pickRole(def);
+
+  NUM_IDS.forEach(function(id){
+    $(id).addEventListener('input', function(){ touched[id] = true; update(); });
+    $(id).addEventListener('blur', function(){
+      var v = parseNum($(id).value);
+      if (typeof v === 'number' && isFinite(v) && v >= 0 && $(id).value.trim() !== '') $(id).value = String(v);
+    });
+  });
+  $('ptHourly').addEventListener('click', function(){ setPayType('hourly'); });
+  $('ptSalary').addEventListener('click', function(){ setPayType('salary'); });
+  $('isNew').addEventListener('change', function(){ state.isNew = this.checked; $('newBox').style.display = this.checked ? '' : 'none'; update(); });
+  $('btnCopy').addEventListener('click', function(){ copyText(summaryText()); track('calc_copy'); });
+  $('btnPrint').addEventListener('click', function(){ track('calc_print'); window.print(); });
+  $('btnCsv').addEventListener('click', function(){
+    var blob = new Blob(['﻿' + csvText()], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'staff-compensation-estimate.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    flash('CSV downloaded.'); track('calc_csv');
+  });
+  $('stickybar').addEventListener('click', function(){ $('results').scrollIntoView({behavior:'smooth', block:'start'}); });
+  $('cta').addEventListener('click', function(){ track('calc_cta_book'); });
+  var tm = null, done = false;
+  var recompute = function(){ if (tm) return; tm = setTimeout(function(){ tm = null; postHeight(); }, 60); };
+  if (window.ResizeObserver) new ResizeObserver(recompute).observe(document.documentElement);
+  window.addEventListener('load', postHeight);
+  window.addEventListener('resize', recompute);
+  update();
+  track('calc_view');
+}
+init();
+})();
+</script>
+</body>
+</html>
