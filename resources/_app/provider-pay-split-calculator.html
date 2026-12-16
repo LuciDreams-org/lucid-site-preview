@@ -539,5 +539,28 @@ window.addEventListener('beforeprint', function(){ document.getElementById('work
 
 calculate();
 </script>
+<script>
+/* UTM stamping: every link to lucid.now (including /book) gets utm params when clicked, opened in a new tab or copied. Scheme: utm_source=lucid-resources, utm_medium=html, utm_campaign=<resource id>, utm_content=book-cta|guide-link|resource-link|site-link. */
+(function(){
+  var campaign=(typeof CONFIG!=='undefined'&&CONFIG.id)||location.pathname.replace(/\/$/,'').split('/').pop().replace(/\.html$/,'')||'resource';
+  function content(p){return p.indexOf('/book')===0?'book-cta':p.indexOf('/guides')===0?'guide-link':p.indexOf('/resources')===0?'resource-link':'site-link';}
+  function stamp(a){
+    try{
+      if(!a||!a.href)return;
+      var u=new URL(a.href,location.href);
+      if(u.hostname!=='lucid.now'&&u.hostname!=='www.lucid.now')return;
+      if(u.searchParams.has('utm_source'))return;
+      u.searchParams.set('utm_source','lucid-resources');u.searchParams.set('utm_medium','html');
+      u.searchParams.set('utm_campaign',campaign);u.searchParams.set('utm_content',content(u.pathname));
+      a.href=u.toString();
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)stamp(l[i]);}
+  ['click','auxclick','contextmenu','mouseover','touchstart','focusin'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;stamp(a);},true);});
+  all();
+  if(window.MutationObserver)new MutationObserver(all).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
