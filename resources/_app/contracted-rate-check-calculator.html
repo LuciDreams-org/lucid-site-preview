@@ -318,7 +318,7 @@ return {
   title: 'Where does your contracted rate sit against Medicare?',
   eyebrow: 'Free practice calculator', pill: 'Contracted rate check',
   intro: 'Pick a billing code and your Medicare locality, type the rate a payer pays you, and see your rate as a percent of Medicare plus what a negotiated increase is worth per year at your volume. The Medicare numbers come from the public CMS fee schedule. The contracted rate is yours. Nothing here estimates what any payer pays.',
-  ctaUrl:'https://lucid.now/book', ctaLabel:'Book a free 30-minute call',
+  ctaUrl:'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=contracted-rate-check-calculator&utm_content=book-cta', ctaLabel:'Book a free 30-minute call',
   ctaHeading:'Want a second pair of eyes before you go back to the payer?', ctaText:'We will walk through your contract numbers with you.',
   sections: [
     { title:'The service and where you bill it', sub:'Medicare pays different amounts by area. Pick the locality your practice is in. 2027 is the schedule that starts January 1, 2027.', cols:1, inputs:[
@@ -440,7 +440,7 @@ $('chartTitle').textContent = (C.chart && C.chart.title) || 'Chart';
 if (!C.chart) $('chartCard').hidden = true;
 $('ctaH').textContent = C.ctaHeading || 'Want a second pair of eyes on your numbers?';
 $('ctaP').textContent = C.ctaText || 'We will walk through your real figures with you. No pitch, no pressure.';
-var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book';
+var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=contracted-rate-check-calculator&utm_content=book-cta';
 $('disclaimer').innerHTML = (C.disclaimers||[]).map(function(t){return '<p>'+esc(t)+'</p>';}).join('');
 if (C.table){ $('tableCard').hidden = false; $('tableTitle').textContent = C.table.title || 'Line by line'; }
 
@@ -667,7 +667,7 @@ function resultsText(){
   var r=last.r, v=last.v, h=C.hero, L=[C.title+' (Lucid)',''];
   L.push(h.label+': '+fmt(h.format,h.value(r,v))); (C.tiles||[]).forEach(function(t){ L.push(t.label+': '+fmt(t.format,t.value(r,v))+(t.sub&&t.sub(r,v)?' ('+t.sub(r,v)+')':'')); });
   L.push('','Numbers used:'); defs.forEach(function(d){ if(d.showIf&&!d.showIf(v)) return; L.push('- '+d.label.replace(/\s*\(.*$/,'')+': '+displayVal(d,v[d.id])); });
-  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book'));
+  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=contracted-rate-check-calculator&utm_content=book-cta'));
   return L.join('\n');
 }
 $('btnCopy').addEventListener('click', function(){

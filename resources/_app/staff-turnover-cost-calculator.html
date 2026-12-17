@@ -364,7 +364,7 @@ return {
   title: 'What does one departure cost your practice?',
   eyebrow: 'Free practice calculator', pill: 'Turnover cost calculator',
   intro: 'Pick a clinical or front desk role and see what one person leaving costs in hiring time, training, overtime coverage and lost production, then what you save by keeping more of your team. No email needed. Every number is editable and stays in your browser.',
-  ctaUrl:'https://lucid.now/book', ctaLabel:'Book a free 30-minute call',
+  ctaUrl:'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=staff-turnover-cost-calculator&utm_content=book-cta', ctaLabel:'Book a free 30-minute call',
   ctaHeading:'Want these numbers checked against your real payroll and schedule?', ctaText:'We will walk through it with you.',
   sections: [
     { title:'Role', sub:'Pick a role to load starting values. Pay is the U.S. Bureau of Labor Statistics national median hourly wage (May 2025) where one exists. Everything else on this page that is not marked as sourced is an example you should replace.', inputs:[
@@ -478,7 +478,7 @@ $('chartTitle').textContent = (C.chart && C.chart.title) || 'Chart';
 if (!C.chart) $('chartCard').hidden = true;
 $('ctaH').textContent = C.ctaHeading || 'Want a second pair of eyes on your numbers?';
 $('ctaP').textContent = C.ctaText || 'We will walk through your real figures with you. No pitch, no pressure.';
-var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book';
+var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=staff-turnover-cost-calculator&utm_content=book-cta';
 $('disclaimer').innerHTML = (C.disclaimers||[]).map(function(t){return '<p>'+esc(t)+'</p>';}).join('');
 if (C.table){ $('tableCard').hidden = false; $('tableTitle').textContent = C.table.title || 'Line by line'; }
 
@@ -704,7 +704,7 @@ function resultsText(){
   var r=last.r, v=last.v, h=C.hero, L=[C.title+' (Lucid)',''];
   L.push(h.label+': '+fmt(h.format,h.value(r,v))); (C.tiles||[]).forEach(function(t){ L.push(t.label+': '+fmt(t.format,t.value(r,v))+(t.sub&&t.sub(r,v)?' ('+t.sub(r,v)+')':'')); });
   L.push('','Numbers used:'); defs.forEach(function(d){ if(d.showIf&&!d.showIf(v)) return; L.push('- '+d.label.replace(/\s*\(.*$/,'')+': '+displayVal(d,v[d.id])); });
-  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book'));
+  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=staff-turnover-cost-calculator&utm_content=book-cta'));
   return L.join('\n');
 }
 $('btnCopy').addEventListener('click', function(){

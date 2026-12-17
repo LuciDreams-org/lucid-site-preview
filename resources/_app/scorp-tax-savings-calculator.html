@@ -338,7 +338,7 @@ return {
   title: 'How much payroll tax could an S corporation save you?',
   eyebrow: 'Free practice calculator', pill: 'S corp tax calculator',
   intro: 'Compare the self-employment tax you pay as a sole proprietor with the payroll taxes on a reasonable S corporation salary, using verified 2026 rates. Enter your profit and the salary you would pay yourself. No email needed. Nothing leaves your browser.',
-  ctaUrl:'https://lucid.now/book', ctaLabel:'Book a free 30-minute call',
+  ctaUrl:'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=scorp-tax-savings-calculator&utm_content=book-cta', ctaLabel:'Book a free 30-minute call',
   ctaHeading:'Want a CPA to check what is reasonable pay for you?', ctaText:'We will walk through your real numbers with you.',
   sections: [
     { title:'Your practice and your salary', sub:'Profit means what the practice keeps after all expenses and before you pay yourself. It is the amount that lands on your personal return today if you are a sole proprietor or single-member LLC.', inputs:[
@@ -441,7 +441,7 @@ $('chartTitle').textContent = (C.chart && C.chart.title) || 'Chart';
 if (!C.chart) $('chartCard').hidden = true;
 $('ctaH').textContent = C.ctaHeading || 'Want a second pair of eyes on your numbers?';
 $('ctaP').textContent = C.ctaText || 'We will walk through your real figures with you. No pitch, no pressure.';
-var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book';
+var cta = $('cta'); cta.textContent = C.ctaLabel || 'Book a free 30-minute call'; cta.href = C.ctaUrl || 'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=scorp-tax-savings-calculator&utm_content=book-cta';
 $('disclaimer').innerHTML = (C.disclaimers||[]).map(function(t){return '<p>'+esc(t)+'</p>';}).join('');
 if (C.table){ $('tableCard').hidden = false; $('tableTitle').textContent = C.table.title || 'Line by line'; }
 
@@ -667,7 +667,7 @@ function resultsText(){
   var r=last.r, v=last.v, h=C.hero, L=[C.title+' (Lucid)',''];
   L.push(h.label+': '+fmt(h.format,h.value(r,v))); (C.tiles||[]).forEach(function(t){ L.push(t.label+': '+fmt(t.format,t.value(r,v))+(t.sub&&t.sub(r,v)?' ('+t.sub(r,v)+')':'')); });
   L.push('','Numbers used:'); defs.forEach(function(d){ if(d.showIf&&!d.showIf(v)) return; L.push('- '+d.label.replace(/\s*\(.*$/,'')+': '+displayVal(d,v[d.id])); });
-  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book'));
+  L.push('',''); C.explain(r,v,fmt).forEach(function(p){L.push(p,'');}); (C.disclaimers||[]).forEach(function(p){L.push(p);}); L.push('','Free tool from Lucid: '+(C.ctaUrl||'https://lucid.now/book?utm_source=lucid-resources&utm_medium=html&utm_campaign=scorp-tax-savings-calculator&utm_content=book-cta'));
   return L.join('\n');
 }
 $('btnCopy').addEventListener('click', function(){
