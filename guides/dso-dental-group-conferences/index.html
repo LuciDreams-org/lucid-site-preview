@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>9 Best DSO and Dental Group Conferences for 2027</title>
+<meta name="description" content="The 9 best DSO and dental group conferences for 2027, with dates and cities, ranked for group owners and leaders on business content, checked Dec 2026." />
+<link rel="canonical" href="https://www.lucid.now/guides/dso-dental-group-conferences/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="9 Best DSO and Dental Group Conferences for 2027" />
+<meta property="og:description" content="The 9 best DSO and dental group conferences for 2027, with dates and cities, ranked for group owners and leaders on business content, checked Dec 2026." />
+<meta property="og:url" content="https://www.lucid.now/guides/dso-dental-group-conferences/" />
+<meta name="twitter:title" content="9 Best DSO and Dental Group Conferences for 2027" />
+<meta name="twitter:description" content="The 9 best DSO and dental group conferences for 2027, with dates and cities, ranked for group owners and leaders on business content, checked Dec 2026." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"9 Best DSO and Dental Group Conferences for 2027","description":"The 9 best DSO and dental group conferences for 2027, with dates and cities, ranked for group owners and leaders on business content, checked Dec 2026.","datePublished":"2026-12-17","dateModified":"2026-12-17","mainEntityOfPage":"https://www.lucid.now/guides/dso-dental-group-conferences/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"9 Best DSO and Dental Group Conferences for 2027","item":"https://www.lucid.now/guides/dso-dental-group-conferences/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}/* EXTRA_CSS:START */
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+.guide-chart{margin:26px 0;}
+.guide-chart img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);}
+.guide-chart figcaption{margin-top:8px;font-size:.85rem;color:var(--muted,#667);}
+.byline{margin:6px 0 0;font-size:.95rem;color:var(--muted,#667);}
+.byline a{color:inherit;text-decoration:underline;}
+.correction-cta{margin:14px 0 0;}
+.btn-correction{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;}
+.btn-correction:hover{background:var(--bg-soft);}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+/* EXTRA_CSS:END */
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ItemList","name":"9 Best DSO and Dental Group Conferences for 2027","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":9,"itemListElement":[{"@type":"ListItem","position":1,"name":"ADSO Summit 2027","url":"https://www.theadso.org/events"},{"@type":"ListItem","position":2,"name":"Enterprise Dental Connect 2027","url":"https://www.groupdentistrynow.com/events/enterprise-dental-connect-2027/"},{"@type":"ListItem","position":3,"name":"Yankee Multi-Site Summit 2027","url":"https://www.groupdentistrynow.com/events/yankee-multi-site-summit-2027-dso-dental-group/"},{"@type":"ListItem","position":4,"name":"Women in DSO Empower and Grow Conference 2027","url":"https://www.groupdentistrynow.com/events/women-in-dso-empower-grow-conference-2027/"},{"@type":"ListItem","position":5,"name":"THRIVE LIVE 2027","url":"https://thrivelive2027.com/"},{"@type":"ListItem","position":6,"name":"AADGP 2027 Annual Conference","url":"https://www.aadgp.org"},{"@type":"ListItem","position":7,"name":"DSO Technology Summit 2027","url":"https://www.groupdentistrynow.com/events/dso-technology-summit-2027/"},{"@type":"ListItem","position":8,"name":"DentalForum USA Fall 2027","url":"https://dental.openroomevents.com/dental-usa-fall"},{"@type":"ListItem","position":9,"name":"Smile Together Live 2027","url":"https://www.groupdentistrynow.com/events/smile-together-2027/"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which DSO conference is best for a first-time attendee?","acceptedAnswer":{"@type":"Answer","text":"The ADSO Summit is the broadest view of the industry. The Yankee Multi-Site Summit is easier for an owner who already attends Yankee."}},{"@type":"Question","name":"When is the ADSO Summit 2027?","acceptedAnswer":{"@type":"Answer","text":"May 10 to 12, 2027, at Fontainebleau Las Vegas, per ADSO's events page."}},{"@type":"Question","name":"Are there conferences for dental groups that are not DSOs?","acceptedAnswer":{"@type":"Answer","text":"Yes. The AADGP conference is aimed at dental group practice, and the Yankee Multi-Site Summit includes group practice owners."}},{"@type":"Question","name":"Which event is best for technology decisions?","acceptedAnswer":{"@type":"Answer","text":"The DSO Technology Summit in Nashville, September 29 to 30, 2027."}},{"@type":"Question","name":"Are conference costs deductible?","acceptedAnswer":{"@type":"Answer","text":"Generally, when there is a clear business purpose and records are kept. Confirm with your CPA."}},{"@type":"Question","name":"How do I find more events?","acceptedAnswer":{"@type":"Answer","text":"Group Dentistry Now keeps a DSO events calendar, and our guide to dental conferences for 2027 covers the wider dental circuit."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<!-- LUCID-PROMO-BANNER:START -->
+<style>
+#lucid-promo{position:-webkit-sticky;position:sticky;top:0;z-index:1001;background:linear-gradient(135deg,#9a72f8,#8456f1);color:#fff;font-size:16px;line-height:1.3;text-align:center;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(40,30,120,.22)}
+header.nav{top:var(--lp-h,0px)!important}
+#lucid-promo,#lucid-promo *{font-family:var(--font)!important}
+#lucid-promo .lp-text{font-weight:500}
+#lucid-promo .lp-text b{font-weight:700;color:#fff}
+#lucid-promo .lp-timer{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+#lucid-promo .lp-unit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:3px 7px;min-width:46px}
+#lucid-promo .lp-unit span{display:block;font-weight:700;font-size:17px;color:#fff}
+#lucid-promo .lp-unit small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+#lucid-promo a.lp-cta{background:#fff;color:#6D28D9;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s}
+#lucid-promo a.lp-cta:hover{transform:translateY(-1px)}
+#lucid-promo .lp-short{display:none}
+@media (max-width:600px){
+#lucid-promo{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;font-size:14.5px;line-height:1.3;padding:10px 12px}
+#lucid-promo .lp-text{grid-column:1;grid-row:1}
+#lucid-promo .lp-text b{display:block;font-size:17px;margin-bottom:1px}
+#lucid-promo .lp-timer{grid-column:1;grid-row:2;gap:9px}
+#lucid-promo .lp-unit{background:none;border:0;padding:0;min-width:0;display:block}
+#lucid-promo .lp-unit span{display:inline;font-size:16px}
+#lucid-promo .lp-unit small{display:none}
+#lucid-promo .lp-unit span::after{font-size:12px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+#lucid-promo .lp-unit:nth-child(1) span::after{content:'d'}
+#lucid-promo .lp-unit:nth-child(2) span::after{content:'h'}
+#lucid-promo .lp-unit:nth-child(3) span::after{content:'m'}
+#lucid-promo .lp-unit:nth-child(4) span::after{content:'s'}
+#lucid-promo a.lp-cta{grid-column:2;grid-row:1 / span 2;padding:11px 16px;font-size:15px;text-align:center;white-space:nowrap}
+#lucid-promo.lp-inline .lp-text b{display:inline;font-size:inherit;margin:0}
+#lucid-promo .lp-long{display:none}#lucid-promo .lp-short{display:inline}
+#lucid-promo .lp-dsk{display:none}
+}
+@media (max-width:380px){#lucid-promo{font-size:13.5px;column-gap:8px}#lucid-promo a.lp-cta{padding:10px 12px;font-size:14px}}
+</style>
+<div id="lucid-promo" role="region" aria-label="Limited time offer">
+  <div class="lp-text"><b>Start 2027 with clean books.</b><span class="lp-dsk"> Sign up by <span style="white-space:nowrap">December 31.</span></span></div>
+  <div class="lp-timer" aria-live="off">
+    <div class="lp-unit"><span data-lp="d">--</span><small>days</small></div>
+    <div class="lp-unit"><span data-lp="h">--</span><small>hrs</small></div>
+    <div class="lp-unit"><span data-lp="m">--</span><small>min</small></div>
+    <div class="lp-unit"><span data-lp="s">--</span><small>sec</small></div>
+  </div>
+  <a class="lp-cta btn" href="/book?cta=PromoBannerGetStarted">Get Started</a>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('lucid-promo');if(!el)return;
+  var END=Date.UTC(2027,0,1,4,59,59); /* Dec 31 2026 23:59:59 ET (EST, UTC-5) */
+  var H=function(){document.documentElement.style.setProperty('--lp-h',(el.style.display==='none'?0:el.offsetHeight)+'px')};
+  H();window.addEventListener('resize',H);window.addEventListener('load',H);if(window.ResizeObserver)new ResizeObserver(H).observe(el);
+  var n={};['d','h','m','s'].forEach(function(k){n[k]=el.querySelector('[data-lp="'+k+'"]')});
+  function p(x){return x<10?'0'+x:''+x}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){el.style.display='none';H();return false}
+    var s=Math.floor(t/1000);
+    n.d.textContent=Math.floor(s/86400);n.h.textContent=p(Math.floor(s%86400/3600));
+    n.m.textContent=p(Math.floor(s%3600/60));n.s.textContent=p(s%60);return true;
+  }
+  if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+})();
+</script>
+<!-- LUCID-PROMO-BANNER:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <a href="/resources/">Resources</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a><a class="dd-block" role="menuitem" href="/specialty/telehealth"><span class="dd-ico" aria-hidden="true">📱</span><span class="dd-txt"><b>Telehealth</b><small>Virtual care</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>9 Best DSO and Dental Group Conferences for 2027</h1>
+    <p class="updated">Updated December 17, 2026</p>
+<!-- LUCID-BYLINE:START -->
+<p class="byline">By <a href="/authors/erez-lankri/">Erez Lankri</a>, Co-Founder and CEO, Lucid</p>
+<!-- LUCID-BYLINE:END -->
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / 9 Best DSO and Dental Group Conferences for 2027</nav>
+<p>For a dental group owner or DSO leader, the ADSO Summit in Las Vegas on May 10 to 12, 2027, is the strongest single event built around the dental support organization model. Enterprise Dental Connect in Fort Lauderdale and the Yankee Multi-Site Summit in Boston are the two most business-focused alternatives for multi-site owners, THRIVE LIVE is the largest growth event on the list, and the AADGP annual conference in Denver suits group practices that are not DSO-scale. This guide ranks nine events using each organizer&#x27;s published 2027 listing.</p>
+<h2 id="the-conferences-at-a-glance">The conferences at a glance</h2>
+<div class="table-scroll" role="region" tabindex="0" aria-label="The conferences at a glance"><table style="min-width:480px"><thead><tr><th scope="col">Conference</th><th scope="col">Best for</th><th scope="col">Notable focus</th></tr></thead><tbody><tr><td>ADSO Summit 2027</td><td>DSO executives who want the industry&#x27;s flagship gathering</td><td>DSO leadership, networking and industry direction</td></tr><tr><td>Enterprise Dental Connect 2027</td><td>DSO decision makers weighing scale, margins and technology</td><td>Group dentistry growth, tighter margins and faster technology</td></tr><tr><td>Yankee Multi-Site Summit 2027</td><td>Multi-site owners and group executives already attending Yankee Dental Congress</td><td>Practice innovation, operational excellence and business growth</td></tr><tr><td>Women in DSO Empower and Grow Conference 2027</td><td>DSO executives and emerging leaders building leadership depth</td><td>Professional development and leadership in DSOs</td></tr><tr><td>THRIVE LIVE 2027</td><td>Owners and group leaders looking for a large growth and education event</td><td>Dental practice growth, hosted by Henry Schein</td></tr><tr><td>AADGP 2027 Annual Conference</td><td>Dental group practices that are not DSO-scale</td><td>Workshops, networking and innovation for group practice</td></tr><tr><td>DSO Technology Summit 2027</td><td>DSO technology and operations leaders</td><td>Technology challenges and opportunities in group dentistry</td></tr><tr><td>DentalForum USA Fall 2027</td><td>DSOs meeting vendors in a small-format setting</td><td>Vendor and DSO meetings with separate DSO registration</td></tr><tr><td>Smile Together Live 2027</td><td>Group leaders who prefer relationship meetings over booth traffic</td><td>Meeting-driven format with benefits for DSOs</td></tr></tbody></table></div>
+<h2 id="how-we-ranked">How we ranked</h2>
+<p>Events made this list if an organizer or an events directory published a 2027 date and city that a group owner, administrator or CPA could confirm before booking. Criteria:</p>
+<ul><li><strong>Relevance to multi-site and DSO-model dentistry,</strong> not single-office clinical education.</li><li><strong>Business content,</strong> meaning operations, finance, technology and growth rather than clinical continuing education only.</li><li><strong>Attendee fit,</strong> whether the audience includes owners and executives who run several offices.</li><li><strong>Published details,</strong> with 2027 dates and a location listed.</li></ul>
+<p>Dates and venues come from the organizers&#x27; pages and the Group Dentistry Now events calendar, and can change, so confirm before booking. Firms and events named here are trademarks of their owners, and this guide is not affiliated with or endorsed by any of them.</p>
+<p class="correction-cta"><a class="btn-correction" href="https://contact.lucid.now/zc/382?cta=GuideCorrectionRequest" rel="noopener">Report a correction</a></p>
+<p>Lucid publishes this guide and is not a ranked entry in it.</p>
+<h2 id="why-group-owners-attend-these-events">Why group owners attend these events</h2>
+<ul><li><strong>Benchmarking against peers.</strong> Hallway conversations are where a three-office owner learns what a ten-office group pays for supplies, software and staff.</li><li><strong>Hearing how groups are bought and sold.</strong> See our guides to <a href="/guides/what-is-a-dso/">what a DSO is</a> and <a href="/guides/medical-group-valuation-ebitda-multiples/">medical group valuation</a>.</li><li><strong>Comparing technology and vendors</strong> in one place.</li><li><strong>Recruiting and leadership development</strong> for regional managers.</li><li><strong>Understanding financial reporting expectations</strong> from lenders and investors. See <a href="/guides/dental-group-accounting/">dental group accounting</a>.</li></ul>
+<h2 id="1-adso-summit-2027">1. ADSO Summit 2027</h2>
+<p>The Association of Dental Support Organizations holds its Summit on May 10 to 12, 2027, at Fontainebleau Las Vegas in Las Vegas, Nevada. ADSO&#x27;s events page describes the association as the place where DSO leaders come together to learn, connect and shape the future of dentistry, and lists more than 1,500 attendees across its events.</p>
+<p><strong>Best for:</strong> DSO executives and group leaders who want the industry&#x27;s main gathering.</p>
+<p><strong>Website:</strong> <a href="https://www.theadso.org/events" rel="noopener">https://www.theadso.org/events</a></p>
+<p><strong>Typical timing:</strong> late spring. The 2026 Summit ran June 15 to 17, 2026, in Chicago, so timing varies by year.</p>
+<p><strong>Why it is worth it:</strong> it is run by the trade association for DSOs, so the audience is the executives and partners who run group dentistry, and it sits alongside ADSO&#x27;s investor and technology meetings.</p>
+<h2 id="2-enterprise-dental-connect-2027">2. Enterprise Dental Connect 2027</h2>
+<p>Enterprise Dental Connect runs April 20 to 21, 2027, at Pier Sixty-Six in Fort Lauderdale, Florida. Its listing says the DSO industry has proven it can scale and now asks what great scale looks like, with tighter margins and faster technology.</p>
+<p><strong>Best for:</strong> DSO decision makers weighing scale, margins and technology.</p>
+<p><strong>Website:</strong> <a href="https://www.groupdentistrynow.com/events/enterprise-dental-connect-2027/" rel="noopener">https://www.groupdentistrynow.com/events/enterprise-dental-connect-2027/</a></p>
+<p><strong>Typical timing:</strong> April, listed through Group Dentistry Now.</p>
+<p><strong>Why it is worth it:</strong> the stated theme, deeper conversations on growth and margin, matches the financial questions a group owner faces: which offices earn their cost of capital and how to staff the center.</p>
+<h2 id="3-yankee-multi-site-summit-2027">3. Yankee Multi-Site Summit 2027</h2>
+<p>The Yankee Multi-Site Summit runs January 28 to 29, 2027, in Boston, Massachusetts, as part of the Yankee Dental Congress. The listing says it brings together dental practice owners, group practice executives, DSO leaders and industry professionals for two days on practice innovation, operational excellence and business growth.</p>
+<p><strong>Best for:</strong> multi-site owners and executives who also want the broader Yankee Dental Congress.</p>
+<p><strong>Website:</strong> <a href="https://www.groupdentistrynow.com/events/yankee-multi-site-summit-2027-dso-dental-group/" rel="noopener">https://www.groupdentistrynow.com/events/yankee-multi-site-summit-2027-dso-dental-group/</a></p>
+<p><strong>Typical timing:</strong> late January.</p>
+<p><strong>Why it is worth it:</strong> it is the earliest event of the year and combines a group-focused summit with a large regional dental meeting. Our broader list of <a href="/guides/best-dental-conferences-2027/">dental conferences for 2027</a> covers the Yankee Congress itself.</p>
+<h2 id="4-women-in-dso-empower-and-grow-conference-2027">4. Women in DSO Empower and Grow Conference 2027</h2>
+<p>Women in DSO hosts its annual Empower and Grow Conference March 3 to 5, 2027, at ARIA Resort and Casino in Las Vegas. The three-day event brings together DSO executives, emerging leaders, clinicians, entrepreneurs and industry partners for education and professional development.</p>
+<p><strong>Best for:</strong> DSO executives and emerging leaders investing in leadership depth.</p>
+<p><strong>Website:</strong> <a href="https://www.groupdentistrynow.com/events/women-in-dso-empower-grow-conference-2027/" rel="noopener">https://www.groupdentistrynow.com/events/women-in-dso-empower-grow-conference-2027/</a></p>
+<p><strong>Typical timing:</strong> early March.</p>
+<p><strong>Why it is worth it:</strong> a group with several offices depends on regional leaders, and this event is built around developing them.</p>
+<h2 id="5-thrive-live-2027">5. THRIVE LIVE 2027</h2>
+<p>Henry Schein&#x27;s THRIVE LIVE returns to Resorts World Las Vegas April 28 to May 1, 2027, for its sixth annual event. The listing says it brings together dental professionals, practice owners, group practice leaders and industry partners.</p>
+<p><strong>Best for:</strong> owners and group leaders who want a large practice growth event.</p>
+<p><strong>Website:</strong> <a href="https://thrivelive2027.com/" rel="noopener">https://thrivelive2027.com/</a></p>
+<p><strong>Typical timing:</strong> late April to early May.</p>
+<p><strong>Why it is worth it:</strong> it is organized by a dental supplier, so expect a mix of education and vendor content; for a group evaluating suppliers and technology, that is useful in one trip.</p>
+<h2 id="6-aadgp-2027-annual-conference">6. AADGP 2027 Annual Conference</h2>
+<p>The American Academy of Dental Group Practice holds its 2027 Annual Conference September 15 to 17, 2027, in Denver, Colorado. The listing describes workshops, networking and the latest innovations shaping dental group practice.</p>
+<p><strong>Best for:</strong> dental group practices that are multi-dentist but not necessarily DSO-scale.</p>
+<p><strong>Website:</strong> <a href="https://www.aadgp.org" rel="noopener">https://www.aadgp.org</a></p>
+<p><strong>Typical timing:</strong> September.</p>
+<p><strong>Why it is worth it:</strong> it is the one event here aimed at group practice as a model, which fits groups of two to ten offices that run the business side themselves.</p>
+<h2 id="7-dso-technology-summit-2027">7. DSO Technology Summit 2027</h2>
+<p>The DSO Technology Summit returns to Nashville, Tennessee, September 29 to 30, 2027. Its listing says it brings together DSO executives, technology leaders and select industry partners for two days of candid discussion about the technologies, challenges and opportunities shaping group dentistry.</p>
+<p><strong>Best for:</strong> DSO technology and operations leaders.</p>
+<p><strong>Website:</strong> <a href="https://www.groupdentistrynow.com/events/dso-technology-summit-2027/" rel="noopener">https://www.groupdentistrynow.com/events/dso-technology-summit-2027/</a></p>
+<p><strong>Typical timing:</strong> late September.</p>
+<p><strong>Why it is worth it:</strong> technology decisions drive both cost and reporting quality in a group, and the summit is built for those conversations.</p>
+<h2 id="8-dentalforum-usa-fall-2027">8. DentalForum USA Fall 2027</h2>
+<p>DentalForum USA Fall runs September 20 to 21, 2027, at the OMNI Las Colinas in Dallas, Texas. The organizer&#x27;s page offers separate registration for DSOs and for vendors.</p>
+<p><strong>Best for:</strong> DSOs that want pre-arranged vendor conversations.</p>
+<p><strong>Website:</strong> <a href="https://dental.openroomevents.com/dental-usa-fall" rel="noopener">https://dental.openroomevents.com/dental-usa-fall</a></p>
+<p><strong>Typical timing:</strong> September.</p>
+<p><strong>Why it is worth it:</strong> a small-format event can be an efficient way to evaluate several vendors in two days. Confirm the format and the agenda on the organizer&#x27;s page.</p>
+<h2 id="9-smile-together-live-2027">9. Smile Together Live 2027</h2>
+<p>Smile Together Live will be held October 14 to 16, 2027, at the Phoenix Convention Center in Phoenix, Arizona. The listing describes a relationship-driven format and notes Group Dentistry Now benefits for DSOs and dental groups.</p>
+<p><strong>Best for:</strong> group leaders who prefer scheduled conversations over booth traffic.</p>
+<p><strong>Website:</strong> <a href="https://www.groupdentistrynow.com/events/smile-together-2027/" rel="noopener">https://www.groupdentistrynow.com/events/smile-together-2027/</a></p>
+<p><strong>Typical timing:</strong> October.</p>
+<p><strong>Why it is worth it:</strong> the latest event on the list, useful as a second trip of the year for groups that missed spring events.</p>
+<h2 id="how-to-choose">How to choose</h2>
+<ol><li><strong>Decide the goal.</strong> Strategy and peers point to ADSO Summit or Enterprise Dental Connect. Technology points to the DSO Technology Summit. Leadership development points to Women in DSO.</li><li><strong>Match the scale.</strong> A two to five office group may get more from the AADGP conference or the Yankee Multi-Site Summit than from a large DSO event.</li><li><strong>Set a budget</strong> covering registration, travel and the production lost while leaders are away.</li><li><strong>Send different people.</strong> An administrator may attend a technology event while the owner attends a strategy event.</li><li><strong>Plan the follow-up.</strong> Write three actions per event and assign owners, so the trip turns into change.</li><li><strong>Track the cost by event</strong> in your books so you can see the return. Conference costs are generally deductible business expenses when well documented; confirm with your CPA.</li></ol>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Which DSO conference is best for a first-time attendee?</summary><p>The ADSO Summit is the broadest view of the industry. The Yankee Multi-Site Summit is easier for an owner who already attends Yankee.</p></details><details><summary>When is the ADSO Summit 2027?</summary><p>May 10 to 12, 2027, at Fontainebleau Las Vegas, per ADSO&#x27;s events page.</p></details><details><summary>Are there conferences for dental groups that are not DSOs?</summary><p>Yes. The AADGP conference is aimed at dental group practice, and the Yankee Multi-Site Summit includes group practice owners.</p></details><details><summary>Which event is best for technology decisions?</summary><p>The DSO Technology Summit in Nashville, September 29 to 30, 2027.</p></details><details><summary>Are conference costs deductible?</summary><p>Generally, when there is a clear business purpose and records are kept. Confirm with your CPA.</p></details><details><summary>How do I find more events?</summary><p>Group Dentistry Now keeps a DSO events calendar, and our guide to <a href="/guides/best-dental-conferences-2027/">dental conferences for 2027</a> covers the wider dental circuit.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="related-guides">Related guides</h2>
+<ul><li><a href="/guides/what-is-a-dso/">What Is a DSO? How Dental Service Organizations Work</a></li><li><a href="/guides/dental-group-accounting/">Dental Group Accounting Across 2 to 10 Offices</a></li><li><a href="/guides/best-dental-conferences-2027/">Best Dental Conferences 2027</a></li><li><a href="/guides/healthcare-m-and-a-conferences-practice-owners/">7 Best Healthcare M&amp;A Conferences for Practice Owners</a></li></ul>
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid is an accounting, tax and fractional CFO team for medical and dental practices, not a conference company. Conference spending is a real line item for a group, and Lucid can track it by event and location and keep group profitability current so a trip is planned against real numbers. Our <a href="/specialty/dental">dental page</a> and <a href="/specialty/medical-group">medical group page</a> describe consolidated reporting across offices. To get a clear monthly view of your dental group, <a href="https://lucid.now/book" rel="noopener">book a call with our team</a>.</p>
+<p>This guide is general education, not tax, legal or financial advice. Confirm your own approach with your advisor.</p>
+<h2 id="sources">Sources</h2>
+<ul><li>ADSO, Events: <a href="https://www.theadso.org/events" rel="noopener">https://www.theadso.org/events</a></li><li>Group Dentistry Now, DSO events calendar: <a href="https://www.groupdentistrynow.com/events/category/dso-events" rel="noopener">https://www.groupdentistrynow.com/events/category/dso-events</a></li><li>Henry Schein THRIVE LIVE 2027: <a href="https://thrivelive2027.com/" rel="noopener">https://thrivelive2027.com/</a></li><li>DentalForum USA Fall 2027: <a href="https://dental.openroomevents.com/dental-usa-fall" rel="noopener">https://dental.openroomevents.com/dental-usa-fall</a></li><li>American Academy of Dental Group Practice: <a href="https://www.aadgp.org" rel="noopener">https://www.aadgp.org</a></li></ul>
+</div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="free-resources">Free resources to go with this guide</h2>
+<p>Running a group means more entities, more locations and more numbers to keep straight. These free resources help you measure them the same way every month.</p>
+<ul><li><a href="/resources/get/?freebie=prepare-practice-for-sale-guide">Preparing Your Medical or Dental Practice for a Sale</a>. See what drives your practice value, how deals are structured and taxed, and what to fix before a buyer looks.</li><li><a href="/resources/get/?freebie=practice-financial-health-scorecard">Practice Financial Health Scorecard</a>. Score eleven measures across cash, collections, costs, tax and books in fifteen minutes, and see what to fix first.</li><li><a href="/resources/get/?freebie=monthly-financial-planning-checklist">Monthly Financial Planning Checklist</a>. A ten-step monthly routine with a done-when test for each step, so you always know where your practice stands.</li></ul>
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/what-is-a-dso/">What Is a DSO? How Dental Service Organizations Work</a></li><li><a href="/guides/dental-group-accounting/">Dental Group Accounting Across 2 to 10 Offices</a></li><li><a href="/guides/best-dental-conferences-2027/">Which dental conferences should owners attend in 2027</a></li><li><a href="/guides/medical-group-valuation-ebitda-multiples/">Medical Group Valuation: EBITDA Multiples for 2027</a></li><li><a href="/guides/healthcare-m-and-a-conferences-practice-owners/">7 Best Healthcare M&amp;A Conferences for Practice Owners</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/specialty/telehealth/">Telehealth</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li><li><a href="/resources/">Resources</a></li><li><a href="/resources/practice-growth-roadmap/?cta=footer_roadmap">$100M Practice Roadmap</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
