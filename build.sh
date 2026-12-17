@@ -13,6 +13,10 @@ python3 inject_tracking.py
 # Edit the partial, not the per-page LUCID-PROMO-BANNER markers directly.
 python3 inject_promo_banner.py
 
+# Re-inject the free $100M Practice Roadmap add-on card (guides, medical blog, specialty + service pages) from
+# partials/roadmap-addon.html; idempotent, `python3 inject_roadmap_addon.py --remove` strips it everywhere.
+python3 inject_roadmap_addon.py
+
 # Guard: fail loudly if any page hardcodes a *different* lucid.now domain
 # than the one this site actually deploys to (CNAME is the single source
 # of truth). Catches the exact bug found 2026-10-29: 80 hardcoded
