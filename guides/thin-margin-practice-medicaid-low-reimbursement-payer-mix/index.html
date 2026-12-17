@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Thin margins and low-rate payers: staying profitable</title>
+<meta name="description" content="How a medical or dental practice with Medicaid or low-rate payers can stay profitable: cost per visit, margin by payer and mix control." />
+<link rel="canonical" href="https://www.lucid.now/guides/thin-margin-practice-medicaid-low-reimbursement-payer-mix/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Thin margins and low-rate payers: staying profitable" />
+<meta property="og:description" content="How a medical or dental practice with Medicaid or low-rate payers can stay profitable: cost per visit, margin by payer and mix control." />
+<meta property="og:url" content="https://www.lucid.now/guides/thin-margin-practice-medicaid-low-reimbursement-payer-mix/" />
+<meta name="twitter:title" content="Thin margins and low-rate payers: staying profitable" />
+<meta name="twitter:description" content="How a medical or dental practice with Medicaid or low-rate payers can stay profitable: cost per visit, margin by payer and mix control." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Thin margins and low-rate payers: staying profitable","description":"How a medical or dental practice with Medicaid or low-rate payers can stay profitable: cost per visit, margin by payer and mix control.","datePublished":"2026-12-17","dateModified":"2026-12-17","mainEntityOfPage":"https://www.lucid.now/guides/thin-margin-practice-medicaid-low-reimbursement-payer-mix/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"Thin margins and low-rate payers: staying profitable","item":"https://www.lucid.now/guides/thin-margin-practice-medicaid-low-reimbursement-payer-mix/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}/* EXTRA_CSS:START */
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+.guide-chart{margin:26px 0;}
+.guide-chart img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);}
+.guide-chart figcaption{margin-top:8px;font-size:.85rem;color:var(--muted,#667);}
+.byline{margin:6px 0 0;font-size:.95rem;color:var(--muted,#667);}
+.byline a{color:inherit;text-decoration:underline;}
+.correction-cta{margin:14px 0 0;}
+.btn-correction{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;}
+.btn-correction:hover{background:var(--bg-soft);}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+/* EXTRA_CSS:END */
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I stop accepting Medicaid?","acceptedAnswer":{"@type":"Answer","text":"Only after you know your cost per visit, your margin by payer, and what your state and contracts allow. Many practices limit the share of low-rate slots instead of ending a plan. Talk with a health care attorney first."}},{"@type":"Question","name":"What is a normal margin for a practice with a lot of Medicaid patients?","acceptedAnswer":{"@type":"Answer","text":"There is no single published standard that fits every specialty and state. Measure your own margin by payer and compare it with your own history."}},{"@type":"Question","name":"Can a practice be profitable on Medicaid alone?","acceptedAnswer":{"@type":"Answer","text":"Sometimes, with a low cost per visit, high volume and a tight schedule. It leaves little room for no-shows or slow payment, so keep a larger reserve."}},{"@type":"Question","name":"How do work requirements affect my budget?","acceptedAnswer":{"@type":"Answer","text":"They may reduce covered patients in some states from 2027. Model a range and watch your patient count monthly."}},{"@type":"Question","name":"How often should I update rates in the model?","acceptedAnswer":{"@type":"Answer","text":"Whenever a payer notifies you of a change, and in any case once a year. This guide is general information, not tax, legal or financial advice. Check your own situation with a qualified advisor."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<!-- LUCID-PROMO-BANNER:START -->
+<style>
+#lucid-promo{position:-webkit-sticky;position:sticky;top:0;z-index:1001;background:linear-gradient(135deg,#9a72f8,#8456f1);color:#fff;font-size:16px;line-height:1.3;text-align:center;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(40,30,120,.22)}
+header.nav{top:var(--lp-h,0px)!important}
+#lucid-promo,#lucid-promo *{font-family:var(--font)!important}
+#lucid-promo .lp-text{font-weight:500}
+#lucid-promo .lp-text b{font-weight:700;color:#fff}
+#lucid-promo .lp-timer{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+#lucid-promo .lp-unit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:3px 7px;min-width:46px}
+#lucid-promo .lp-unit span{display:block;font-weight:700;font-size:17px;color:#fff}
+#lucid-promo .lp-unit small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+#lucid-promo a.lp-cta{background:#fff;color:#6D28D9;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s}
+#lucid-promo a.lp-cta:hover{transform:translateY(-1px)}
+#lucid-promo .lp-short{display:none}
+@media (max-width:600px){
+#lucid-promo{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;font-size:14.5px;line-height:1.3;padding:10px 12px}
+#lucid-promo .lp-text{grid-column:1;grid-row:1}
+#lucid-promo .lp-text b{display:block;font-size:17px;margin-bottom:1px}
+#lucid-promo .lp-timer{grid-column:1;grid-row:2;gap:9px}
+#lucid-promo .lp-unit{background:none;border:0;padding:0;min-width:0;display:block}
+#lucid-promo .lp-unit span{display:inline;font-size:16px}
+#lucid-promo .lp-unit small{display:none}
+#lucid-promo .lp-unit span::after{font-size:12px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+#lucid-promo .lp-unit:nth-child(1) span::after{content:'d'}
+#lucid-promo .lp-unit:nth-child(2) span::after{content:'h'}
+#lucid-promo .lp-unit:nth-child(3) span::after{content:'m'}
+#lucid-promo .lp-unit:nth-child(4) span::after{content:'s'}
+#lucid-promo a.lp-cta{grid-column:2;grid-row:1 / span 2;padding:11px 16px;font-size:15px;text-align:center;white-space:nowrap}
+#lucid-promo.lp-inline .lp-text b{display:inline;font-size:inherit;margin:0}
+#lucid-promo .lp-long{display:none}#lucid-promo .lp-short{display:inline}
+#lucid-promo .lp-dsk{display:none}
+}
+@media (max-width:380px){#lucid-promo{font-size:13.5px;column-gap:8px}#lucid-promo a.lp-cta{padding:10px 12px;font-size:14px}}
+</style>
+<div id="lucid-promo" role="region" aria-label="Limited time offer">
+  <div class="lp-text"><b>Start 2027 with clean books.</b><span class="lp-dsk"> Sign up by <span style="white-space:nowrap">December 31.</span></span></div>
+  <div class="lp-timer" aria-live="off">
+    <div class="lp-unit"><span data-lp="d">--</span><small>days</small></div>
+    <div class="lp-unit"><span data-lp="h">--</span><small>hrs</small></div>
+    <div class="lp-unit"><span data-lp="m">--</span><small>min</small></div>
+    <div class="lp-unit"><span data-lp="s">--</span><small>sec</small></div>
+  </div>
+  <a class="lp-cta btn" href="/book?cta=PromoBannerGetStarted">Get Started</a>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('lucid-promo');if(!el)return;
+  var END=Date.UTC(2027,0,1,4,59,59); /* Dec 31 2026 23:59:59 ET (EST, UTC-5) */
+  var H=function(){document.documentElement.style.setProperty('--lp-h',(el.style.display==='none'?0:el.offsetHeight)+'px')};
+  H();window.addEventListener('resize',H);window.addEventListener('load',H);if(window.ResizeObserver)new ResizeObserver(H).observe(el);
+  var n={};['d','h','m','s'].forEach(function(k){n[k]=el.querySelector('[data-lp="'+k+'"]')});
+  function p(x){return x<10?'0'+x:''+x}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){el.style.display='none';H();return false}
+    var s=Math.floor(t/1000);
+    n.d.textContent=Math.floor(s/86400);n.h.textContent=p(Math.floor(s%86400/3600));
+    n.m.textContent=p(Math.floor(s%3600/60));n.s.textContent=p(s%60);return true;
+  }
+  if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+})();
+</script>
+<!-- LUCID-PROMO-BANNER:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <a href="/resources/">Resources</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a><a class="dd-block" role="menuitem" href="/specialty/telehealth"><span class="dd-ico" aria-hidden="true">📱</span><span class="dd-txt"><b>Telehealth</b><small>Virtual care</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>Thin margins and low-rate payers: staying profitable</h1>
+    <p class="updated">Updated December 17, 2026</p>
+<!-- LUCID-BYLINE:START -->
+<p class="byline">By <a href="/authors/erez-lankri/">Erez Lankri</a>, Co-Founder and CEO, Lucid</p>
+<!-- LUCID-BYLINE:END -->
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Thin margins and low-rate payers: staying profitable</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>A practice with a lot of Medicaid or other low-paying patients can be profitable, but only if the owner knows the cost of one visit, knows what each payer pays for it, and manages the mix on purpose. The core method is simple: calculate your fully loaded cost per visit, set it against each payer&#x27;s rate, and see which payers cover cost, which only cover the variable cost of the visit, and which lose money on every visit. Then act on three levers: lower the cost per visit, fix the rate where you can, and control how many low-rate slots you fill. This guide walks through each step with a worked example and gives published figures on how far Medicaid pays below other payers.</p>
+<h2 id="why-do-medicaid-and-low-rate-payers-squeeze-margins">Why do Medicaid and low-rate payers squeeze margins?</h2>
+<p>Published data shows the size of the gap, though not for your state or your codes.</p>
+<p><strong>Medical services.</strong> A <a href="https://www.kff.org/medicaid/state-indicator/medicaid-to-medicare-fee-index/" rel="noopener">KFF analysis of state Medicaid fee schedules</a> reports a national Medicaid-to-Medicare fee index of 0.75 for all services and 0.66 for primary care in its 2024 table. That means Medicaid paid about three quarters of Medicare on average, and about two thirds for primary care visits, before any difference between Medicare and commercial payers. Rates vary a lot by state.</p>
+<p><strong>Dental services.</strong> The ADA Health Policy Institute&#x27;s <a href="https://www.ada.org/-/media/project/ada-organization/ada/ada-org/files/resources/research/hpi/medicaid_reimbursement_dental_care_2024.pdf" rel="noopener">2024 data update</a>, which covers Medicaid fee-for-service schedules only and has no managed care data, shows reimbursement averaging 29.9 percent of average dentist charges for adult dental services and 39.2 percent for child dental services. In its <a href="https://www.ada.org/-/media/project/ada-organization/ada/ada-org/files/resources/research/hpi/hpigraphic_1021_1.pdf" rel="noopener">2020 analysis</a>, child Medicaid dental reimbursement averaged 61.4 percent of what private dental insurance paid, ranging from 27.8 percent in Minnesota to 104.8 percent in Kentucky.</p>
+<p>A practice built on high-volume, low-rate visits runs on thin margins where small mistakes matter: a slow claim, a no-show or a change in payer mix.</p>
+<h2 id="step-1-how-do-you-find-your-cost-per-visit">Step 1: How do you find your cost per visit?</h2>
+<p>You cannot judge a payer rate without knowing what a visit costs. Calculate two numbers.</p>
+<ul><li><strong>Fully loaded cost per visit.</strong> Total operating cost for a period, divided by total visits or procedures for the same period. Include staff, rent, supplies, software and insurance. Use the same period for both numbers, and use at least three months.</li><li><strong>Variable cost per visit.</strong> Only the costs that rise with each added visit: clinical supplies, lab fees, card fees, and any per-visit staff pay. Rent and salaried staff are not variable.</li></ul>
+<p>The fully loaded number tells you what you must earn on average to break even. The variable number tells you whether an extra visit adds anything at all.</p>
+<p>Break the numbers down by service line if you can. A new patient visit and a follow-up cost different amounts to deliver.</p>
+<h2 id="step-2-how-do-you-set-each-payer-against-your-cost">Step 2: How do you set each payer against your cost?</h2>
+<p>Take your top payers by volume, and for each one list the average payment for your five most common services. Use actual remittances from the last six months, not the posted fee schedule, because adjustments and denials change the real number.</p>
+<h3 id="a-worked-example-hypothetical">A worked example (hypothetical)</h3>
+<p>A practice has a fully loaded cost of $95 per visit and a variable cost of $40. The average payments below are invented to show the method.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="A worked example (hypothetical)"><table><thead><tr><th scope="col">Payer</th><th scope="col">Average payment</th><th scope="col">Margin vs fully loaded cost</th><th scope="col">Margin vs variable cost</th></tr></thead><tbody><tr><td>Commercial</td><td>$140</td><td>+$45</td><td>+$100</td></tr><tr><td>Medicare</td><td>$110</td><td>+$15</td><td>+$70</td></tr><tr><td>Medicaid</td><td>$82</td><td>-$13</td><td>+$42</td></tr></tbody></table></div>
+<p>Medicaid loses $13 on every visit once rent and salaries are counted, but it still adds $42 over the variable cost. That distinction drives the decision.</p>
+<p>Now see what the mix does. With 40 percent commercial, 30 percent Medicare and 30 percent Medicaid, the average margin is $18.60 per visit (0.40 x 45 + 0.30 x 15 + 0.30 x -13). Shift five points of volume from commercial to Medicaid, so the mix is 30, 30 and 40, and the average margin falls to $12.80 per visit, a drop of about 31 percent from a five point change in mix. On 10,000 visits a year, that is $58,000 less margin.</p>
+<p>The same view shows when low rates make sense. If a slot would otherwise sit empty, the variable margin of $42 is better than nothing. If the slot could be filled by a higher-paying patient, it is not.</p>
+<h2 id="step-3-which-three-levers-improve-a-thin-margin-practice">Step 3: Which three levers improve a thin-margin practice?</h2>
+<h3 id="lever-1-lower-the-cost-per-visit">Lever 1: Lower the cost per visit</h3>
+<p>For thin-margin practices, this is the most controllable lever.</p>
+<ul><li><strong>Cut no-shows and late cancellations.</strong> Every empty slot still carries rent and salary. The <a href="https://www.ada.org/resources/practice/practice-management/measuring-success20160428t155202" rel="noopener">American Dental Association suggests testing</a> whether cancellations and no-shows are at 5 percent or less of the schedule. Reminders, double-booking rules and a standing waitlist help.</li><li><strong>Match staff to the task.</strong> Move work that does not need a licensed clinician to a trained assistant or front desk team member, within your state&#x27;s rules.</li><li><strong>Reduce rework.</strong> Each denied claim costs staff time. Track the top denial reasons by payer and fix the cause.</li><li><strong>Right-size space and subscriptions.</strong> Review the lease, software tiers and supplies contracts each year.</li></ul>
+<h3 id="lever-2-fix-the-rate-where-you-can">Lever 2: Fix the rate where you can</h3>
+<p>Not every rate is fixed.</p>
+<ul><li><strong>Commercial plans negotiate.</strong> Bring your volume, your quality data and your cost per visit to the table, and ask for a specific rate on your top five codes.</li><li><strong>Some Medicaid managed care plans negotiate,</strong> even when the state fee-for-service schedule does not. Ask each plan.</li><li><strong>Medicare is a published schedule.</strong> The <a href="https://www.cms.gov/newsroom/fact-sheets/calendar-year-cy-2027-medicare-physician-fee-schedule-final-rule" rel="noopener">CMS final rule for calendar year 2027</a> sets a conversion factor of $32.63 for clinicians who are not in a qualifying alternative payment model, down from $33.40 in 2026, so check the effect in your budget.</li><li><strong>Patient responsibility is part of the rate.</strong> Collect copays and deductibles at the visit, and make payment arrangements simple.</li></ul>
+<h3 id="lever-3-manage-the-mix-on-purpose">Lever 3: Manage the mix on purpose</h3>
+<ul><li>Set a target mix by provider or by day, such as a cap on low-rate new patient slots, and review it monthly.</li><li>Reserve prime slots for visits that pay well enough to cover the full cost.</li><li>Use low-rate visits to fill the hours that would otherwise be empty.</li><li>Track the margin by payer every quarter, not only the volume.</li></ul>
+<p>State law, payer contracts and your own mission shape how far you can adjust the mix. Talk with a health care attorney before making changes that affect existing patients, such as ending a payer contract or pausing new patients from one plan. For the broader choice between insurance and private pay, read <a href="/guides/insurance-vs-private-pay-group-practice/">insurance vs private pay for a group practice</a>.</p>
+<h2 id="step-4-how-do-you-plan-for-slow-and-uncertain-cash">Step 4: How do you plan for slow and uncertain cash?</h2>
+<p>Medicaid pays slowly in some states and its enrollment moves.</p>
+<p><strong>Payment timing.</strong> Federal rules (<a href="https://www.ecfr.gov/current/title-42/section-447.45" rel="noopener">42 CFR 447.45</a>) require state Medicaid agencies to pay 90 percent of clean claims from practitioners within 30 days of receipt and 99 percent within 90 days, and to require providers to file claims within 12 months of the date of service. Managed care plans have their own contract terms. Track your actual days to payment by plan, because the rule describes a standard, not your experience.</p>
+<p><strong>Enrollment changes.</strong> Federal law requires states to apply a work or community engagement requirement to many adult Medicaid enrollees by January 1, 2027. <a href="https://www.cms.gov/newsroom/fact-sheets/medicaid-community-engagement-requirement-certain-individuals-interim-final-rule-comment-period-cms" rel="noopener">CMS reports</a> it applies to non-pregnant adults aged 19 to 64 in the expansion group, with 80 hours a month of qualifying activity and several exemptions, and says 43 states and the District of Columbia cover those adults and must implement it. Some of your patients may lose coverage or have gaps. No one can say how many in your state yet, so model a range: your current volume, then 5 percent and 10 percent lower for the affected patients, and see what each does to cash. Those two percentages are an illustration for testing your budget, not a forecast.</p>
+<p>Practical steps:</p>
+<ul><li>Build a 13-week cash forecast with payer-specific payment lags. See <a href="/guides/cash-flow-forecasting-for-medical-group-practices/">cash flow forecasting for medical group practices</a>.</li><li>Hold a cash reserve sized to the longest lag you see, plus payroll.</li><li>Track receivables by payer and chase the oldest balances every week. A good <a href="/guides/best-medical-clearinghouse/">medical clearinghouse</a> helps you see rejections early.</li><li>Avoid debt payments that rely on a payer mix you do not control.</li></ul>
+<h2 id="step-5-how-can-you-add-revenue-that-does-not-depend-on-the-same-payers">Step 5: How can you add revenue that does not depend on the same payers?</h2>
+<p>Thin-margin practices often look for a second income stream.</p>
+<ul><li><strong>Services with higher margin:</strong> procedures, cosmetic or elective services, ancillary services you are licensed to provide.</li><li><strong>Cash-pay or membership options</strong> for the right patients, where your state and payer contracts allow.</li><li><strong>Better use of existing capacity,</strong> such as extended hours that serve a different mix of patients.</li></ul>
+<p>Test the margin of each addition with the same cost-per-visit method before you commit equipment or staff. The <a href="/guides/overhead-percentage-medical-practice/">overhead percentage guide</a> shows how to check total costs against typical ranges, and <a href="/guides/best-credentialing-services-for-practices/">credentialing services</a> can help if you are adding payers on purpose.</p>
+<h2 id="what-should-a-quarterly-thin-margin-review-cover">What should a quarterly thin-margin review cover?</h2>
+<ol><li>Fully loaded and variable cost per visit by service line.</li><li>Average payment and margin by payer, for the top five codes.</li><li>Mix by payer and by provider.</li><li>No-show rate, denial rate and days to payment by payer.</li><li>Cash months on hand.</li><li>Contract renewal dates and rate changes in the next 12 months.</li></ol>
+<p>If the practice is profitable on paper but cash still runs short, read <a href="/guides/practice-profitable-but-short-on-cash/">why a profitable practice can still be short on cash</a>. For the annual plan behind these numbers, see <a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">budgeting and forecasting for medical and dental practices</a>.</p>
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid provides bookkeeping, tax, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account. For a thin-margin practice, the useful pieces are a monthly package that separates revenue by payer group, a cost-per-visit view built from clean books, and a cash forecast that carries payer-specific lags. Lucid does not run billing, so claims and payment data come from your billing system and are reconciled against the bank. To build your own payer margin table, <a href="https://lucid.now/book" rel="noopener">book a conversation</a>.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Should I stop accepting Medicaid?</summary><p>Only after you know your cost per visit, your margin by payer, and what your state and contracts allow. Many practices limit the share of low-rate slots instead of ending a plan. Talk with a health care attorney first.</p></details><details><summary>What is a normal margin for a practice with a lot of Medicaid patients?</summary><p>There is no single published standard that fits every specialty and state. Measure your own margin by payer and compare it with your own history.</p></details><details><summary>Can a practice be profitable on Medicaid alone?</summary><p>Sometimes, with a low cost per visit, high volume and a tight schedule. It leaves little room for no-shows or slow payment, so keep a larger reserve.</p></details><details><summary>How do work requirements affect my budget?</summary><p>They may reduce covered patients in some states from 2027. Model a range and watch your patient count monthly.</p></details><details><summary>How often should I update rates in the model?</summary><p>Whenever a payer notifies you of a change, and in any case once a year.</p><p>This guide is general information, not tax, legal or financial advice. Check your own situation with a qualified advisor.</p></details></div></div></section>
+
+<section class="guide"><div class="gwrap">
+<h2 id="free-resources">Free resources to go with this guide</h2>
+<p>These free resources help you keep a clear view of your numbers and grow your practice.</p>
+<ul><li><a href="/resources/get/?freebie=monthly-financial-planning-checklist">Monthly Financial Planning Checklist</a>. A ten-step monthly routine with a done-when test for each step, so you always know where your practice stands.</li><li><a href="/resources/get/?freebie=grow-practice-guide">How to Grow a Private Medical or Dental Practice</a>. The practical guide to growing patient volume and profit, with a 90-day worksheet you can start this week.</li><li><a href="/resources/get/?freebie=monthly-pl-review-skill">Monthly Profit and Loss Review AI Skill</a>. Turn last month's QuickBooks into a clear one-page review in minutes. It shows what changed, what looks off and what to ask your CPA.</li></ul>
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/insurance-vs-private-pay-group-practice/">Should My Group Take Insurance or Go Private Pay</a></li><li><a href="/guides/overhead-percentage-medical-practice/">What overhead percentage is normal for a medical practice</a></li><li><a href="/guides/cash-flow-forecasting-for-medical-group-practices/">Cash Flow Forecasting for a Medical Group Practice in 2026</a></li><li><a href="/guides/best-medical-clearinghouse/">Which clearinghouse is best for medical billing</a></li><li><a href="/guides/best-credentialing-services-for-practices/">Which Credentialing Services Are Worth Paying For</a></li><li><a href="/guides/practice-profitable-but-short-on-cash/">Why is my practice profitable but short on cash</a></li><li><a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">How to Budget and Forecast for a Medical or Dental Practice</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/specialty/telehealth/">Telehealth</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li><li><a href="/resources/">Resources</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
