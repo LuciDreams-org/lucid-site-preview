@@ -291,7 +291,7 @@ def show_page(head, foot, k):
         ld.append(node)
     for r in clips[:10]:
         ld.append({"@context": "https://schema.org", "@type": "VideoObject", "name": reel_hook(r["caption"]), "description": clean_caption(r["caption"])[:300] or reel_hook(r["caption"]),
-                   "thumbnailUrl": SITE + f"/assets/podcasts/reels/{r['code']}.webp", "contentUrl": SITE + f"/assets/podcasts/reels/{r['code']}.mp4", "uploadDate": r["date"]})
+                   "thumbnailUrl": SITE + f"/assets/podcasts/reels/{r['code']}.webp", "contentUrl": SITE + f"/assets/podcasts/reels/{r['code']}.mp4", "uploadDate": r["date"] + "T00:00:00+00:00"})
     title = f"{name}: Lucid Episode, Clips and Transcript | Lucid" if ep else f"{name} and Lucid | Podcast Partner"
     h = meta(head, title, (f"{name} with {HOST[k]}. " + rel_txt)[:300], path, f"/assets/podcasts/{k}.webp", ld)
     about = "".join(f"<p>{e(p)}</p>" for p in ABOUT[k])
