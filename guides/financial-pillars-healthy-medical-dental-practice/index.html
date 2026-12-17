@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>The Four Pillars of a Financially Healthy Practice</title>
+<meta name="description" content="The four money pillars every medical and dental owner should check: cash, collections, costs and owner pay, with one number to watch for each." />
+<link rel="canonical" href="https://www.lucid.now/guides/financial-pillars-healthy-medical-dental-practice/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="The Four Pillars of a Financially Healthy Practice" />
+<meta property="og:description" content="The four money pillars every medical and dental owner should check: cash, collections, costs and owner pay, with one number to watch for each." />
+<meta property="og:url" content="https://www.lucid.now/guides/financial-pillars-healthy-medical-dental-practice/" />
+<meta name="twitter:title" content="The Four Pillars of a Financially Healthy Practice" />
+<meta name="twitter:description" content="The four money pillars every medical and dental owner should check: cash, collections, costs and owner pay, with one number to watch for each." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"The Four Pillars of a Financially Healthy Practice","description":"The four money pillars every medical and dental owner should check: cash, collections, costs and owner pay, with one number to watch for each.","datePublished":"2026-12-17","dateModified":"2026-12-17","mainEntityOfPage":"https://www.lucid.now/guides/financial-pillars-healthy-medical-dental-practice/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"The Four Pillars of a Financially Healthy Practice","item":"https://www.lucid.now/guides/financial-pillars-healthy-medical-dental-practice/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}/* EXTRA_CSS:START */
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+.guide-chart{margin:26px 0;}
+.guide-chart img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);}
+.guide-chart figcaption{margin-top:8px;font-size:.85rem;color:var(--muted,#667);}
+.byline{margin:6px 0 0;font-size:.95rem;color:var(--muted,#667);}
+.byline a{color:inherit;text-decoration:underline;}
+.correction-cta{margin:14px 0 0;}
+.btn-correction{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;}
+.btn-correction:hover{background:var(--bg-soft);}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+/* EXTRA_CSS:END */
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which pillar should I fix first?","acceptedAnswer":{"@type":"Answer","text":"Start with cash visibility, because it tells you how much time you have. Then fix collections, then costs, then your owner plan."}},{"@type":"Question","name":"How often should I review the four pillars?","acceptedAnswer":{"@type":"Answer","text":"Review cash and receivables weekly, the profit and loss monthly, and the owner plan and tax projection at least twice a year."}},{"@type":"Question","name":"Are these pillars different for dental and medical practices?","acceptedAnswer":{"@type":"Answer","text":"The structure is the same. The numbers differ. Dental practices lean on patient payments and plan fee schedules, while many medical practices lean on payer contracts and referral flow."}},{"@type":"Question","name":"What if I do not know any of my numbers?","acceptedAnswer":{"@type":"Answer","text":"That is common. Pull three months of data and answer the eight questions above. An honest \"I do not know\" is a useful result."}},{"@type":"Question","name":"Do I need an outside CFO to do this?","acceptedAnswer":{"@type":"Answer","text":"Not always. A small practice can run the health check with a bank login and a good accounting team. A part time CFO helps when decisions are bigger, such as a new location or a purchase."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<!-- LUCID-PROMO-BANNER:START -->
+<style>
+#lucid-promo{position:-webkit-sticky;position:sticky;top:0;z-index:1001;background:linear-gradient(135deg,#9a72f8,#8456f1);color:#fff;font-size:16px;line-height:1.3;text-align:center;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(40,30,120,.22)}
+header.nav{top:var(--lp-h,0px)!important}
+#lucid-promo,#lucid-promo *{font-family:var(--font)!important}
+#lucid-promo .lp-text{font-weight:500}
+#lucid-promo .lp-text b{font-weight:700;color:#fff}
+#lucid-promo .lp-timer{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+#lucid-promo .lp-unit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:3px 7px;min-width:46px}
+#lucid-promo .lp-unit span{display:block;font-weight:700;font-size:17px;color:#fff}
+#lucid-promo .lp-unit small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+#lucid-promo a.lp-cta{background:#fff;color:#6D28D9;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s}
+#lucid-promo a.lp-cta:hover{transform:translateY(-1px)}
+#lucid-promo .lp-short{display:none}
+@media (max-width:600px){
+#lucid-promo{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;font-size:14.5px;line-height:1.3;padding:10px 12px}
+#lucid-promo .lp-text{grid-column:1;grid-row:1}
+#lucid-promo .lp-text b{display:block;font-size:17px;margin-bottom:1px}
+#lucid-promo .lp-timer{grid-column:1;grid-row:2;gap:9px}
+#lucid-promo .lp-unit{background:none;border:0;padding:0;min-width:0;display:block}
+#lucid-promo .lp-unit span{display:inline;font-size:16px}
+#lucid-promo .lp-unit small{display:none}
+#lucid-promo .lp-unit span::after{font-size:12px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+#lucid-promo .lp-unit:nth-child(1) span::after{content:'d'}
+#lucid-promo .lp-unit:nth-child(2) span::after{content:'h'}
+#lucid-promo .lp-unit:nth-child(3) span::after{content:'m'}
+#lucid-promo .lp-unit:nth-child(4) span::after{content:'s'}
+#lucid-promo a.lp-cta{grid-column:2;grid-row:1 / span 2;padding:11px 16px;font-size:15px;text-align:center;white-space:nowrap}
+#lucid-promo.lp-inline .lp-text b{display:inline;font-size:inherit;margin:0}
+#lucid-promo .lp-long{display:none}#lucid-promo .lp-short{display:inline}
+#lucid-promo .lp-dsk{display:none}
+}
+@media (max-width:380px){#lucid-promo{font-size:13.5px;column-gap:8px}#lucid-promo a.lp-cta{padding:10px 12px;font-size:14px}}
+</style>
+<div id="lucid-promo" role="region" aria-label="Limited time offer">
+  <div class="lp-text"><b>Start 2027 with clean books.</b><span class="lp-dsk"> Sign up by <span style="white-space:nowrap">December 31.</span></span></div>
+  <div class="lp-timer" aria-live="off">
+    <div class="lp-unit"><span data-lp="d">--</span><small>days</small></div>
+    <div class="lp-unit"><span data-lp="h">--</span><small>hrs</small></div>
+    <div class="lp-unit"><span data-lp="m">--</span><small>min</small></div>
+    <div class="lp-unit"><span data-lp="s">--</span><small>sec</small></div>
+  </div>
+  <a class="lp-cta btn" href="/book?cta=PromoBannerGetStarted">Get Started</a>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('lucid-promo');if(!el)return;
+  var END=Date.UTC(2027,0,1,4,59,59); /* Dec 31 2026 23:59:59 ET (EST, UTC-5) */
+  var H=function(){document.documentElement.style.setProperty('--lp-h',(el.style.display==='none'?0:el.offsetHeight)+'px')};
+  H();window.addEventListener('resize',H);window.addEventListener('load',H);if(window.ResizeObserver)new ResizeObserver(H).observe(el);
+  var n={};['d','h','m','s'].forEach(function(k){n[k]=el.querySelector('[data-lp="'+k+'"]')});
+  function p(x){return x<10?'0'+x:''+x}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){el.style.display='none';H();return false}
+    var s=Math.floor(t/1000);
+    n.d.textContent=Math.floor(s/86400);n.h.textContent=p(Math.floor(s%86400/3600));
+    n.m.textContent=p(Math.floor(s%3600/60));n.s.textContent=p(s%60);return true;
+  }
+  if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+})();
+</script>
+<!-- LUCID-PROMO-BANNER:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <a href="/resources/">Resources</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a><a class="dd-block" role="menuitem" href="/specialty/telehealth"><span class="dd-ico" aria-hidden="true">📱</span><span class="dd-txt"><b>Telehealth</b><small>Virtual care</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>The Four Pillars of a Financially Healthy Practice</h1>
+    <p class="updated">Updated December 17, 2026</p>
+<!-- LUCID-BYLINE:START -->
+<p class="byline">By <a href="/authors/erez-lankri/">Erez Lankri</a>, Co-Founder and CEO, Lucid</p>
+<!-- LUCID-BYLINE:END -->
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / The Four Pillars of a Financially Healthy Practice</nav>
+<h2 id="what-makes-a-practice-financially-healthy">What makes a practice financially healthy?</h2>
+<p>A financially healthy medical or dental practice stands on four pillars: cash you can see, revenue you actually collect, costs that move with the work, and an owner plan that pays you on purpose. Weakness in any one of them can sink the others. A busy schedule with slow collections drains cash. Strong collections with a bloated payroll leave no profit. Good profit with no tax or pay plan still produces a surprise bill. This guide explains each pillar in plain language, gives one number to watch for each, and shows how to check yourself in about an hour.</p>
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul><li>Cash is the pillar that tells you how much time you have. Know how many months of fixed costs your usable cash covers.</li><li>Collections, not charges or production, are what pay your bills. The American Dental Association suggests testing whether a practice collects 98 percent of billable (adjusted) production.</li><li>Overhead is a ratio of costs to collections. The ADA asks dental owners whether overhead is 63 percent or less of total income. Definitions differ, so compare yourself with your own history first.</li><li>Owner pay and tax planning are the pillar most owners skip. A written pay figure and a tax projection at least twice a year keep the profit number honest.</li><li>Score yourself with the eight questions in the one-hour health check below. Unknown answers matter most.</li></ul>
+<h2 id="why-does-a-framework-beat-a-list-of-ratios">Why does a framework beat a list of ratios?</h2>
+<p>Most owners get a long list of metrics from a consultant, a software dashboard or a conference talk. Production per hour, days in receivables, hygiene ratio, cost per visit. The list is accurate and also hard to act on, because nobody knows which number to fix first.</p>
+<p>Four pillars give you a sorting system. When something looks wrong, you ask which pillar it belongs to. That tells you who owns the fix and which report to open. If you want the specific monthly list, our guide on <a href="/guides/monthly-numbers-practice-owner-should-review/">the numbers a practice owner should check every month</a> covers it. This guide is the layer above it: what you are protecting, and why.</p>
+<h2 id="pillar-1-do-you-have-cash-you-can-see">Pillar 1: Do you have cash you can see?</h2>
+<p>Profit is an opinion in a spreadsheet. Cash is what pays payroll on Friday.</p>
+<p>A practice can be profitable on paper and still run short, because the money arrives later than the work happens. Insurance payments trail visits by weeks. A new provider costs salary on day one and produces collections months later. Equipment loans and tax payments are lumpy. The first pillar is simply knowing, ahead of time, whether the bank balance covers the next three months.</p>
+<p>What a strong first pillar looks like:</p>
+<ul><li>You can state your cash balance today without logging in to five places.</li><li>You keep a forecast that looks at least 13 weeks ahead and gets updated every month.</li><li>You hold a cash reserve sized to your payroll and fixed costs, not to a feeling. Pick a target number of months of fixed costs, and make it larger if your revenue is uneven.</li><li>Taxes are set aside as the money comes in. The IRS lists estimated tax due dates for individuals as April 15, June 15, September 15 and January 15, moving to the next business day when one falls on a weekend or holiday.</li></ul>
+<p><strong>One number to watch:</strong> months of fixed costs covered by cash. Add up rent, payroll, loan payments and insurance for a normal month, then divide your usable cash by that total.</p>
+<p>If cash is your weak pillar, start with a forecast. Our guide on <a href="/guides/cash-flow-forecasting-for-medical-group-practices/">cash flow forecasting for a medical group practice</a> walks through a 13-week build.</p>
+<h2 id="pillar-2-are-you-collecting-the-revenue-you-earn">Pillar 2: Are you collecting the revenue you earn?</h2>
+<p>Charges, production and collections are three different numbers. The only one that pays your bills is collections: cash received after payer adjustments, write-offs and refunds.</p>
+<p>The second pillar is about the gap between the work you did and the money that arrived. That gap has a few usual causes:</p>
+<ul><li>Claims that go out with errors and come back as denials.</li><li>Claims that sit unsent because a front desk or billing task slipped.</li><li>Patient balances that nobody asks about.</li><li>Payer contracts that nobody has looked at in years.</li><li>Missed deadlines. Under 42 CFR 424.44, Medicare requires a claim to be filed no later than one calendar year after the date of service, and under 42 CFR 447.45(d) states must set a Medicaid filing limit of no more than 12 months. A claim past the window is usually lost for good.</li></ul>
+<p>What a strong second pillar looks like:</p>
+<ul><li>You know your collection rate and it is stable. The ADA suggests testing whether a practice collects 98 percent of billable (adjusted) production. If you are well below that, the cause is often in front desk scripts, claim follow-up or patient payment policy.</li><li>Open receivables are sorted by age, and the oldest bucket is worked every week by a named person.</li><li>Denials are tracked by reason, so the same error does not repeat.</li><li>Someone reviews payer fee schedules at least once a year.</li></ul>
+<p><strong>One number to watch:</strong> collections as a percent of adjusted production, plus the dollar amount of receivables older than 90 days.</p>
+<p>You do not have to do this work alone, but you do have to see it. Whether you bill in house or outsource, ask for the same monthly receivables report.</p>
+<h2 id="pillar-3-do-your-costs-move-with-the-work">Pillar 3: Do your costs move with the work?</h2>
+<p>Overhead is what it costs to run the practice around the providers: staff, rent, supplies, software, insurance, marketing. The third pillar asks whether those costs are in proportion to what the practice collects, and whether they rise only when the work rises.</p>
+<p>Published reference points exist, with limits. The ADA asks dental owners whether overhead is 63 percent or less of total income. A published medical group benchmark reported a median operating cost of 57.5 percent of revenue for allergy and immunology practices, using 2016 data. Definitions matter, because some benchmarks include provider pay and some do not. Our guide on <a href="/guides/overhead-percentage-medical-practice/">what overhead percentage is normal for a medical practice</a> explains how to calculate yours so the comparison is fair, and our list of <a href="/guides/medical-practice-benchmarking-sources/">practice benchmarking sources</a> shows where the data comes from.</p>
+<p>The trap in this pillar is fixed cost that arrives in steps. A second front desk hire, a larger suite or a new software tier each add a block of cost. They only pay off if collections rise to match. Before any step-up, write down what collection level justifies it and by when.</p>
+<p>What a strong third pillar looks like:</p>
+<ul><li>Payroll as a percent of collections is tracked monthly and compared with your own history.</li><li>Each cost line is coded to the same account every month, so a jump is visible.</li><li>Recurring subscriptions and vendor contracts are reviewed once a year.</li><li>Every new fixed cost has a written payback test.</li></ul>
+<p><strong>One number to watch:</strong> total overhead as a percent of collections, with staff cost shown separately.</p>
+<h2 id="pillar-4-does-your-owner-plan-pay-you-on-purpose">Pillar 4: Does your owner plan pay you on purpose?</h2>
+<p>The fourth pillar is the one most owners skip. It covers three things.</p>
+<p>First, how you get paid. An owner who takes whatever is left in the account makes the books look healthier or sicker than the truth. A defined salary plus planned distributions makes the profit figure real and keeps your tax position predictable. If you are an S corporation owner, the IRS says the corporation must pay reasonable compensation to a shareholder-employee for the services provided before non-wage distributions are made. Review the details with your tax advisor.</p>
+<p>Second, tax planning. The time to choose retirement contributions, equipment timing or entity changes is before the year ends, not in March.</p>
+<p>Third, the plan for the practice itself. Where do you want it in three to five years: more providers, a second site, a sale to a partner, a break from clinical work? Each answer changes how much cash you keep, how you document the books and who you hire.</p>
+<p>What a strong fourth pillar looks like:</p>
+<ul><li>A written owner pay figure that does not move with the month.</li><li>A tax projection updated at least twice a year.</li><li>A one page statement of the next three years that your accounting team can read.</li></ul>
+<p><strong>One number to watch:</strong> your own take-home as a percent of practice profit, compared with the plan.</p>
+<h2 id="how-do-the-four-pillars-affect-each-other">How do the four pillars affect each other?</h2>
+<p>The pillars are not independent. Four common patterns show up again and again.</p>
+<ul><li><strong>Growth that starves cash.</strong> More visits mean more supplies and payroll now and more collections later. Pillar 1 breaks first. See <a href="/guides/adding-a-provider-growth-cash-dip-medical-dental-practice/">what breaks first when you add providers</a>.</li><li><strong>Busy but not paid.</strong> A full schedule with a weak collection process. Pillar 2 breaks, then pillar 1.</li><li><strong>Quiet cost creep.</strong> Three small hires and two software upgrades with no visible change in collections. Pillar 3 breaks, and profit shrinks slowly enough that nobody notices.</li><li><strong>Profit with a surprise.</strong> Good year, no tax plan, large bill. Pillar 4 breaks and drags pillar 1 with it.</li></ul>
+<p>When two numbers look wrong at the same time, fix the earlier pillar in the list first. Cash problems are usually symptoms.</p>
+<h2 id="what-does-a-one-hour-health-check-look-like">What does a one-hour health check look like?</h2>
+<p>You can score your practice without any special tool. Pull the last three months of bank statements, the profit and loss statement and a receivables aging report, then answer these:</p>
+<ol><li>What is our cash balance, and how many months of fixed costs does it cover?</li><li>Do we have a forecast that extends 13 weeks, updated this month?</li><li>What percent of adjusted production did we collect last quarter?</li><li>How much do we have in receivables older than 90 days?</li><li>What is overhead as a percent of collections, and what was it a year ago?</li><li>Which fixed costs did we add in the past 12 months, and did collections rise enough to justify them?</li><li>What is my planned owner pay, and when was my last tax projection?</li><li>Where do I want the practice to be in three years?</li></ol>
+<p>Mark each answer green (known and healthy), yellow (known but weak) or red (unknown). Red answers matter most. An unknown number is a risk you cannot manage.</p>
+<h2 id="what-should-i-fix-first">What should I fix first?</h2>
+<ul><li>If most of your reds are in pillar 1 or 2, set up a weekly cash and receivables review. It takes 30 minutes.</li><li>If they are in pillar 3, start with payroll and the three largest vendors.</li><li>If they are in pillar 4, schedule a tax projection meeting before year end.</li></ul>
+<p>Fix one pillar at a time and check the same numbers each month. Progress shows up as red turning yellow, then green. For the yearly plan that ties the pillars together, see <a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">how to budget and forecast for a practice</a>.</p>
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid is bookkeeping, tax, tax credits and CFO services for medical and private practices, with a dedicated CPA on every account. For the four pillars, that means a monthly financial reporting package, a cash forecast, live profit and loss views by location or provider, and a CPA who knows your numbers. Lucid does not run billing or payroll, so receivables and payroll data come from your existing systems and are reconciled against the bank. If you want a second set of eyes on your own health check, you can book a conversation with the team at <a href="https://lucid.now/book" rel="noopener">https://lucid.now/book</a>.</p>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Which pillar should I fix first?</summary><p>Start with cash visibility, because it tells you how much time you have. Then fix collections, then costs, then your owner plan.</p></details><details><summary>How often should I review the four pillars?</summary><p>Review cash and receivables weekly, the profit and loss monthly, and the owner plan and tax projection at least twice a year.</p></details><details><summary>Are these pillars different for dental and medical practices?</summary><p>The structure is the same. The numbers differ. Dental practices lean on patient payments and plan fee schedules, while many medical practices lean on payer contracts and referral flow.</p></details><details><summary>What if I do not know any of my numbers?</summary><p>That is common. Pull three months of data and answer the eight questions above. An honest &quot;I do not know&quot; is a useful result.</p></details><details><summary>Do I need an outside CFO to do this?</summary><p>Not always. A small practice can run the health check with a bank login and a good accounting team. A part time CFO helps when decisions are bigger, such as a new location or a purchase.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="related-guides">Related guides</h2>
+<ul><li><a href="/guides/monthly-numbers-practice-owner-should-review/">What Numbers Should a Practice Owner Review Every Month?</a></li><li><a href="/guides/overhead-percentage-medical-practice/">What Overhead Percentage Is Normal for a Medical Practice?</a></li><li><a href="/guides/cash-flow-forecasting-for-medical-group-practices/">Cash Flow Forecasting for Medical Group Practices</a></li><li><a href="/guides/cash-vs-accrual-accounting-for-medical-practices/">Cash vs Accrual Accounting for Medical Practices</a></li></ul>
+<p>General information, not tax, legal or financial advice. Check your own situation with a qualified advisor.</p>
+<h2 id="sources-accessed-december-17-2026">Sources (accessed December 17, 2026)</h2>
+<ul><li>American Dental Association, Key Performance Indicators (overhead 63 percent or less of total income; collections 98 percent of billable production): <a href="https://www.ada.org/resources/practice/practice-management/measuring-success20160428t155202" rel="noopener">https://www.ada.org/resources/practice/practice-management/measuring-success20160428t155202</a></li><li>42 CFR 424.44, time limits for filing Medicare claims: <a href="https://www.ecfr.gov/current/title-42/section-424.44" rel="noopener">https://www.ecfr.gov/current/title-42/section-424.44</a></li><li>42 CFR 447.45(d), timely claims payment, Medicaid: <a href="https://www.ecfr.gov/current/title-42/section-447.45" rel="noopener">https://www.ecfr.gov/current/title-42/section-447.45</a></li><li>Internal Revenue Service, Pay as you go, so you won&#x27;t owe (estimated tax due dates): <a href="https://www.irs.gov/payments/pay-as-you-go-so-you-wont-owe-a-guide-to-withholding-estimated-taxes-and-ways-to-avoid-the-estimated-tax-penalty" rel="noopener">https://www.irs.gov/payments/pay-as-you-go-so-you-wont-owe-a-guide-to-withholding-estimated-taxes-and-ways-to-avoid-the-estimated-tax-penalty</a></li><li>Internal Revenue Service, S corporation compensation and medical insurance issues (reasonable compensation): <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues" rel="noopener">https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues</a></li><li>ACAAI, How do you track practice financial performance, Part 2 (2018, citing MGMA DataDive 2016 data; 57.5 percent median operating cost, allergy and immunology): <a href="https://college.acaai.org/how-do-you-track-practice-financial-performance-part-2" rel="noopener">https://college.acaai.org/how-do-you-track-practice-financial-performance-part-2</a></li></ul>
+</div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="free-resources">Free resources to go with this guide</h2>
+<p>These free resources help you keep a clear view of your numbers and grow your practice.</p>
+<ul><li><a href="/resources/get/?freebie=monthly-financial-planning-checklist">Monthly Financial Planning Checklist</a>. A ten-step monthly routine with a done-when test for each step, so you always know where your practice stands.</li><li><a href="/resources/get/?freebie=grow-practice-guide">How to Grow a Private Medical or Dental Practice</a>. The practical guide to growing patient volume and profit, with a 90-day worksheet you can start this week.</li><li><a href="/resources/get/?freebie=monthly-pl-review-skill">Monthly Profit and Loss Review AI Skill</a>. Turn last month's QuickBooks into a clear one-page review in minutes. It shows what changed, what looks off and what to ask your CPA.</li></ul>
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/monthly-numbers-practice-owner-should-review/">Which numbers should a practice owner check every month</a></li><li><a href="/guides/overhead-percentage-medical-practice/">What overhead percentage is normal for a medical practice</a></li><li><a href="/guides/cash-flow-forecasting-for-medical-group-practices/">Cash Flow Forecasting for a Medical Group Practice in 2026</a></li><li><a href="/guides/cash-vs-accrual-accounting-for-medical-practices/">Cash or accrual: which should a medical practice use</a></li><li><a href="/guides/medical-practice-benchmarking-sources/">Where can I find practice benchmarks besides MGMA</a></li><li><a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">How to Budget and Forecast for a Medical or Dental Practice</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/specialty/telehealth/">Telehealth</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li><li><a href="/resources/">Resources</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
