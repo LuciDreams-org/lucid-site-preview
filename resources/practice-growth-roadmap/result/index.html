@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
+     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
+     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
+     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
+     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
+     Meta Pixel previously fired immediately, un-deferred at all - the single
+     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
+     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
+     so a visitor who bounces before then isn't tracked on ANY platform, not
+     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
+     early dataLayer.push() calls from elsewhere on the page still queue. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- Nov 10 2026: PostHog and Meta Pixel are NO LONGER deferred (3s delay removed) to close
+     the tracking blindspot for visitors who bounce early. Isolation-tested via 10-run mobile
+     Lighthouse: PostHog undelayed = no measurable cost; Meta undelayed = ~+165ms TBT (~4 score
+     points). GTM stays deferred (undeferred GTM = ~+940ms TBT, ~-18 points). -->
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Your $100M Practice Roadmap Result | Lucid</title>
+<meta name="description" content="Your personalized $100M Practice Roadmap result." />
+<meta name="robots" content="noindex,follow" />
+<link rel="canonical" href="https://www.lucid.now/resources/practice-growth-roadmap/result/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Your $100M Practice Roadmap Result | Lucid" />
+<meta property="og:description" content="Your personalized $100M Practice Roadmap result." />
+<meta property="og:url" content="https://www.lucid.now/resources/practice-growth-roadmap/result/" />
+<meta property="og:image" content="https://www.lucid.now/resources/visuals/png/roadmap-hero.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+</style>
+<style>
+.res-sec{padding:44px 0 8px}.res-sec .wrap{max-width:1120px}
+.res-sec h2{font-family:Inter,sans-serif;font-size:clamp(24px,3vw,32px);color:#0b2545;margin:0 0 6px;letter-spacing:-.02em}
+.res-sec .res-note{color:#475569;margin:0 0 22px;font-size:16px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.res-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e4defa;border-radius:16px;padding:22px;box-shadow:0 1px 2px rgba(11,37,69,.05);transition:box-shadow .15s,transform .15s}
+.res-card .res-ico{width:48px;height:48px;border-radius:12px;display:block;margin:0 0 14px}
+.res-card .res-tag{margin-left:0}
+.res-card:hover{box-shadow:0 8px 24px rgba(124,58,237,.14);transform:translateY(-2px)}
+.res-tag{align-self:flex-start;background:#f5f3ff;color:#7c3aed;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:12px}
+.res-card h3{font-family:Inter,sans-serif;font-size:18px;line-height:1.3;color:#0b2545;margin:0 0 8px}
+.res-card p{color:#475569;font-size:15px;line-height:1.5;margin:0 0 18px;flex:1}
+.res-card a.res-go{align-self:flex-start;display:inline-block;background:#7c3aed;color:#fff;font-weight:600;font-size:15px;padding:11px 18px;border-radius:10px;text-decoration:none}
+.res-card a.res-go:hover{background:#6d28d9}
+.res-card a.res-go:focus-visible{outline:3px solid #0b2545;outline-offset:2px}
+@media(max-width:480px){.res-grid{grid-template-columns:1fr}.res-sec{padding-top:32px}}
+</style>
+<style>/* shared by landing + result: The $100M Practice Roadmap */
+.rf-top{background:linear-gradient(180deg,#f5f3ff 0,#fff 78%);padding:34px 0 40px}
+.rf-wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.rf-wide{max-width:980px}
+.rf-eyebrow{display:inline-block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#7c3aed;margin:0 0 10px}
+.rf-top h1{font-family:Inter,sans-serif;font-size:clamp(1.9rem,6.2vw,2.9rem);line-height:1.08;letter-spacing:-.025em;color:#0b2545;margin:0 0 10px;text-align:center}
+.rf-top h1 .grad,.rf-top h1 em{font-style:normal;background:linear-gradient(135deg,#ec4899,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rf-h2{font-family:Inter,sans-serif;font-size:clamp(1.1rem,3.6vw,1.45rem);line-height:1.25;color:#7c3aed;font-weight:700;margin:0 0 12px;text-align:center}
+.rf-sub{font-size:1.04rem;line-height:1.55;color:#475569;margin:0 auto 22px;max-width:56ch;text-align:center}
+.rf-head{text-align:center}
+.rf-icon{display:block;width:84px;height:auto;margin:0 auto 6px}
+/* progress strip */
+.rf-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:0 0 20px;padding:0}
+.rf-progress li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:0 2px}
+.rf-progress li::before{content:"";position:absolute;top:15px;left:calc(-50% + 20px);right:calc(50% + 20px);height:3px;background:#ddd6fe;border-radius:2px}
+.rf-progress li:first-child::before{display:none}
+.rf-progress li.is-done::before,.rf-progress li.is-on::before{background:#7c3aed}
+.rf-n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;background:#fff;border:2px solid #ddd6fe;color:#7c3aed;position:relative;z-index:1}
+.rf-progress li.is-on .rf-n{background:linear-gradient(135deg,#ec4899,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.35)}
+.rf-progress li.is-done .rf-n{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.rf-pt{font-weight:700;font-size:.86rem;line-height:1.2;color:#0b2545}
+.rf-ps{font-size:.76rem;line-height:1.2;color:#64748b}
+.rf-progress li:not(.is-on):not(.is-done) .rf-pt{color:#64748b}
+@media(min-width:640px){.rf-pt{font-size:.95rem}.rf-ps{font-size:.84rem}}
+/* card + form */
+.rf-card{background:#fff;border:1px solid #e4defa;border-radius:20px;padding:26px 22px;box-shadow:0 1px 2px rgba(11,37,69,.05),0 16px 40px rgba(124,58,237,.10)}
+@media(min-width:640px){.rf-card{padding:34px}}
+.rf-pane[hidden]{display:none}
+.rf-q{font-family:Inter,sans-serif;font-size:clamp(1.35rem,4.6vw,1.8rem);line-height:1.2;color:#0b2545;margin:0 0 6px;font-weight:800;letter-spacing:-.015em}
+.rf-q:focus{outline:none}
+.rf-qh{color:#64748b;margin:0 0 18px;font-size:.96rem}
+.rf-row{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.rf-row.two{grid-template-columns:1fr 1fr}}
+.rf-field{margin:0 0 14px;min-width:0}
+.rf-field label,.rf-lab{display:block;font-weight:700;font-size:.9rem;color:#0b2545;margin:0 0 6px}
+.rf-field input[type=text],.rf-field input[type=email],.rf-field input[type=tel],.rf-field select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#0b2545;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:13px 14px;min-height:50px;appearance:none;-webkit-appearance:none}
+.rf-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.rf-field input:focus,.rf-field select:focus{outline:3px solid rgba(124,58,237,.35);border-color:#7c3aed}
+.rf-field.bad input,.rf-field.bad select{border-color:#dc2626}
+.rf-err{color:#b91c1c;font-size:.86rem;margin:6px 0 0;min-height:0}
+.rf-err:empty{display:none}
+.rf-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;cursor:pointer;font-family:Inter,sans-serif;font-weight:800;font-size:1.02rem;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#ec4899,#7c3aed);box-shadow:0 10px 24px rgba(124,58,237,.32);text-decoration:none;text-align:center;padding:14px 18px;box-sizing:border-box;transition:transform .12s,box-shadow .12s}
+.rf-btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(124,58,237,.42)}
+.rf-btn:focus-visible,.rf-prev:focus-visible,.rf-lnk:focus-visible{outline:3px solid #0b2545;outline-offset:3px}
+.rf-btn[disabled]{opacity:.6;cursor:default;transform:none}
+.rf-btns{display:flex;flex-direction:column-reverse;gap:10px;margin-top:6px}
+.rf-btns.dual{flex-direction:row;align-items:stretch}
+.rf-btns.dual .rf-prev{flex:0 0 34%}
+.rf-prev{min-height:54px;border:1.5px solid #ddd6fe;background:#fff;color:#6d28d9;border-radius:14px;font-family:Inter,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;padding:0 14px}
+.rf-prev:hover{background:#f5f3ff}
+.rf-lnk{color:#6d28d9;font-weight:600;text-decoration:underline}
+.rf-chk{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:.92rem;line-height:1.5;color:#334155}
+.rf-chk input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#7c3aed}
+.rf-chk label{font-weight:500;margin:0;color:#334155;font-size:.92rem}
+.rf-fine{font-size:.8rem;line-height:1.5;color:#64748b;margin:0 0 14px}
+.rf-fine a{color:#6d28d9}
+.rf-formerr{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.93rem;line-height:1.45}
+.rf-formerr:empty{display:none}
+.rf-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+/* combobox */
+.rf-combo{position:relative}
+.rf-combo input{padding-right:44px!important}
+.rf-combo-btn{position:absolute;right:2px;top:2px;bottom:2px;width:42px;border:0;background:none;cursor:pointer;color:#7c3aed;font-size:14px;border-radius:10px}
+.rf-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1.5px solid #ddd6fe;border-radius:12px;box-shadow:0 14px 34px rgba(11,37,69,.16)}
+.rf-list[hidden]{display:none}
+.rf-list li{padding:11px 12px;border-radius:8px;cursor:pointer;font-size:16px;color:#0b2545}
+.rf-list li[aria-selected=true]{background:#7c3aed;color:#fff}
+.rf-list li.rf-none{color:#64748b;cursor:default}
+.rf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* processing */
+.rf-proc{text-align:center;padding:10px 0 6px}
+.rf-proc .rf-q{margin-bottom:16px}
+.rf-steps{list-style:none;margin:0 auto;padding:0;max-width:380px;text-align:left}
+.rf-steps li{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:1.02rem;color:#0b2545;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.rf-steps li.show{opacity:1;transform:none}
+.rf-ind{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid #ddd6fe;border-top-color:#7c3aed;animation:rfspin .8s linear infinite;box-sizing:border-box}
+.rf-steps li.done .rf-ind{animation:none;border:0;background:#7c3aed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.rf-steps li.final{font-size:1.15rem;color:#6d28d9}
+@keyframes rfspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rf-ind{animation:none}.rf-steps li{transition:none}.rf-btn{transition:none}}
+/* trust */
+.rf-trust{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:1fr}
+.rf-trust li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:#475569;line-height:1.4}
+.rf-trust li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:#ede9fe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%237c3aed' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+@media(min-width:900px){.rf-trust{grid-template-columns:repeat(3,1fr);gap:16px}.rf-wrap.rf-trustwrap{max-width:900px}}
+/* sections under the funnel + faq */
+.rf-sec{padding:44px 0 8px}
+.rf-sec h2{font-family:Inter,sans-serif;font-size:clamp(1.4rem,3.4vw,1.9rem);color:#0b2545;margin:0 0 8px;letter-spacing:-.02em}
+.rf-lead{color:#475569;margin:0 0 20px;font-size:1.02rem;max-width:62ch}
+.rf-ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;margin:0;padding:0}
+.rf-ladder li{background:#fff;border:1.5px solid #ddd6fe;border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.rf-ladder .n{font-weight:800;font-size:1.15rem;color:#7c3aed;line-height:1}
+.rf-ladder .nm{font-weight:700;font-size:.9rem;color:#0b2545}
+.rf-ladder .sz{font-size:.74rem;color:#64748b}
+@media(max-width:640px){.rf-ladder{grid-template-columns:repeat(2,1fr)}}
+.rf-faq details{border-bottom:1px solid #e5e7eb;padding:16px 0}
+.rf-faq summary{font-weight:700;color:#0b2545;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.02rem}
+.rf-faq summary::-webkit-details-marker{display:none}
+.rf-faq summary::after{content:"+";font-size:1.5rem;color:#7c3aed;font-weight:400;flex:none}
+.rf-faq details[open] summary::after{content:"\2212"}
+.rf-faq summary:focus-visible{outline:3px solid #0b2545;outline-offset:3px}
+.rf-faq details p{margin:10px 0 0;color:#475569;line-height:1.55}
+.rf-disc{font-size:.84rem;color:#64748b;margin:22px 0 0;line-height:1.5}
+.rf-bottom{padding-bottom:48px}
+
+.rr-banner{background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#065f46;text-align:center;padding:12px 16px;font-weight:700;font-size:.98rem;display:flex;gap:10px;align-items:center;justify-content:center}
+.rr-banner svg{flex:none}
+.rr-top{padding:26px 0 8px;background:linear-gradient(180deg,#f5f3ff 0,#fff 90%)}
+.rr-top h1{font-family:Inter,sans-serif;font-size:clamp(1.7rem,5.6vw,2.6rem);line-height:1.12;letter-spacing:-.025em;color:#0b2545;margin:0 0 10px;text-align:center}
+.rr-top h1 em{font-style:normal;background:linear-gradient(135deg,#ec4899,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rr-top h1:focus{outline:none}
+.rr-eyebrow{text-align:center;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#7c3aed;margin:0 0 8px}
+.rr-lead{text-align:center;color:#475569;font-size:1.05rem;line-height:1.5;margin:0 auto 22px;max-width:52ch}
+.rr-ladder{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;gap:8px}
+.rr-ladder li{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1.5px solid #e4defa;border-radius:14px;color:#64748b}
+.rr-ladder .no{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #ddd6fe;display:flex;align-items:center;justify-content:center;font-weight:800;color:#7c3aed;font-size:.92rem}
+.rr-ladder .nm{font-weight:700;color:#0b2545;font-size:1rem}
+.rr-ladder .sz{margin-left:auto;font-size:.82rem;color:#64748b;text-align:right}
+.rr-ladder li.is-done{background:#faf5ff}
+.rr-ladder li.is-done .no{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.rr-ladder li.is-here{background:linear-gradient(135deg,#ec4899,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 10px 24px rgba(124,58,237,.3)}
+.rr-ladder li.is-here .no{background:#fff;border-color:#fff;color:#7c3aed}
+.rr-ladder li.is-here .nm,.rr-ladder li.is-here .sz{color:#fff}
+.rr-here{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.08em;background:#fff;color:#7c3aed;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.rr-sec{padding:34px 0 0}
+.rr-sec h2{font-family:Inter,sans-serif;font-size:clamp(1.25rem,3.4vw,1.6rem);color:#0b2545;margin:0 0 10px;letter-spacing:-.015em}
+.rr-panel{background:#fff;border:1px solid #e4defa;border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(11,37,69,.05),0 12px 32px rgba(124,58,237,.07)}
+.rr-panel p{margin:0 0 10px;color:#334155;line-height:1.6;font-size:1.02rem}
+.rr-panel p:last-child{margin-bottom:0}
+.rr-big{font-weight:700;color:#0b2545!important;font-size:1.12rem!important}
+.rr-note{margin-top:14px;padding:14px 16px;border-left:4px solid #7c3aed;background:#faf5ff;border-radius:0 12px 12px 0}
+.rr-note p{font-size:.98rem}
+.rr-sign{font-weight:700;color:#6d28d9!important;font-size:.9rem!important}
+.rr-sigs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rr-sigs li{display:flex;gap:12px;align-items:flex-start;line-height:1.55;color:#334155}
+.rr-sigs li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed)}
+.rr-ctas{display:grid;gap:12px;margin-top:16px;justify-items:center}
+.rr-ctas .rf-btn{max-width:420px}
+.rr-soft{font-size:.95rem;color:#475569;text-align:center;margin:0}
+.rr-step3{background:linear-gradient(135deg,#f5f3ff,#fdf2f8);border:1px solid #e4defa;border-radius:18px;padding:24px 22px;text-align:center}
+.rr-step3 h2{margin-bottom:8px}
+.rr-step3 p{color:#475569;margin:0 auto 16px;max-width:50ch;line-height:1.55}
+.rr-step3 .rf-btn{max-width:420px;margin:0 auto}
+.rr-step3 .rr-tiny{font-size:.86rem;color:#64748b;margin:12px auto 0}
+.rr-ladderpad{padding-bottom:6px}
+</style>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<!-- LUCID-PROMO-BANNER:START -->
+<style>
+#lucid-promo{position:-webkit-sticky;position:sticky;top:0;z-index:1001;background:linear-gradient(135deg,#9a72f8,#8456f1);color:#fff;font-size:16px;line-height:1.3;text-align:center;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(40,30,120,.22)}
+header.nav{top:var(--lp-h,0px)!important}
+#lucid-promo,#lucid-promo *{font-family:var(--font)!important}
+#lucid-promo .lp-text{font-weight:500}
+#lucid-promo .lp-text b{font-weight:700;color:#fff}
+#lucid-promo .lp-timer{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+#lucid-promo .lp-unit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:3px 7px;min-width:46px}
+#lucid-promo .lp-unit span{display:block;font-weight:700;font-size:17px;color:#fff}
+#lucid-promo .lp-unit small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+#lucid-promo a.lp-cta{background:#fff;color:#6D28D9;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s}
+#lucid-promo a.lp-cta:hover{transform:translateY(-1px)}
+#lucid-promo .lp-short{display:none}
+@media (max-width:600px){
+#lucid-promo{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;font-size:14.5px;line-height:1.3;padding:10px 12px}
+#lucid-promo .lp-text{grid-column:1;grid-row:1}
+#lucid-promo .lp-text b{display:block;font-size:17px;margin-bottom:1px}
+#lucid-promo .lp-timer{grid-column:1;grid-row:2;gap:9px}
+#lucid-promo .lp-unit{background:none;border:0;padding:0;min-width:0;display:block}
+#lucid-promo .lp-unit span{display:inline;font-size:16px}
+#lucid-promo .lp-unit small{display:none}
+#lucid-promo .lp-unit span::after{font-size:12px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+#lucid-promo .lp-unit:nth-child(1) span::after{content:'d'}
+#lucid-promo .lp-unit:nth-child(2) span::after{content:'h'}
+#lucid-promo .lp-unit:nth-child(3) span::after{content:'m'}
+#lucid-promo .lp-unit:nth-child(4) span::after{content:'s'}
+#lucid-promo a.lp-cta{grid-column:2;grid-row:1 / span 2;padding:11px 16px;font-size:15px;text-align:center;white-space:nowrap}
+#lucid-promo.lp-inline .lp-text b{display:inline;font-size:inherit;margin:0}
+#lucid-promo .lp-long{display:none}#lucid-promo .lp-short{display:inline}
+#lucid-promo .lp-dsk{display:none}
+}
+@media (max-width:380px){#lucid-promo{font-size:13.5px;column-gap:8px}#lucid-promo a.lp-cta{padding:10px 12px;font-size:14px}}
+</style>
+<div id="lucid-promo" role="region" aria-label="Limited time offer">
+  <div class="lp-text"><b>Start 2027 with clean books.</b><span class="lp-dsk"> Sign up by <span style="white-space:nowrap">December 31.</span></span></div>
+  <div class="lp-timer" aria-live="off">
+    <div class="lp-unit"><span data-lp="d">--</span><small>days</small></div>
+    <div class="lp-unit"><span data-lp="h">--</span><small>hrs</small></div>
+    <div class="lp-unit"><span data-lp="m">--</span><small>min</small></div>
+    <div class="lp-unit"><span data-lp="s">--</span><small>sec</small></div>
+  </div>
+  <a class="lp-cta btn" href="/book?cta=PromoBannerGetStarted">Get Started</a>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('lucid-promo');if(!el)return;
+  var END=Date.UTC(2027,0,1,4,59,59); /* Dec 31 2026 23:59:59 ET (EST, UTC-5) */
+  var H=function(){document.documentElement.style.setProperty('--lp-h',(el.style.display==='none'?0:el.offsetHeight)+'px')};
+  H();window.addEventListener('resize',H);window.addEventListener('load',H);if(window.ResizeObserver)new ResizeObserver(H).observe(el);
+  var n={};['d','h','m','s'].forEach(function(k){n[k]=el.querySelector('[data-lp="'+k+'"]')});
+  function p(x){return x<10?'0'+x:''+x}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){el.style.display='none';H();return false}
+    var s=Math.floor(t/1000);
+    n.d.textContent=Math.floor(s/86400);n.h.textContent=p(Math.floor(s%86400/3600));
+    n.m.textContent=p(Math.floor(s%3600/60));n.s.textContent=p(s%60);return true;
+  }
+  if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+})();
+</script>
+<!-- LUCID-PROMO-BANNER:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <a href="/resources/">Resources</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a><a class="dd-block" role="menuitem" href="/specialty/telehealth"><span class="dd-ico" aria-hidden="true">📱</span><span class="dd-txt"><b>Telehealth</b><small>Virtual care</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="rr"><noscript><div class="rf-wrap" style="padding:40px 20px"><h1>Your Roadmap is on its way</h1><p>Check your inbox. You can also browse our <a href="/resources/">free resources</a>.</p></div></noscript></main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/specialty/telehealth/">Telehealth</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li><li><a href="/resources/">Resources</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+<script>/* The $100M Practice Roadmap: stage + qualification logic. ONE source of truth.
+   Inlined by site_roadmap.py into the landing page and the result page, and unit-tested in node
+   (rebuild/roadmap/test_stage_logic.js). Pure functions, no DOM, no storage, no network. */
+(function (root) {
+  'use strict';
+  var TEAM = ['Not open yet', '1 to 4', '5 to 9', '10 to 19', '20 to 49', '50 to 99', '100 to 249', '250 to 499', '500 or more'];
+  var REVENUE = ['Not open yet', 'Under $250K', '$250K to $500K', '$500K to $1M', '$1M to $3M', '$3M to $10M', '$10M to $25M', '$25M to $100M', '$100M or more'];
+  var MARGIN = ['Losing money', '0 to 10%', '11 to 20%', '21 to 30%', '31% or more', 'Not sure'];
+  var OWNER = ['Solo owner', '50/50 partner', 'Majority partner', 'Minority partner', 'Several partners', 'Group with outside investors'];
+  var HEARD = ['Just now', 'Under 1 month', '1 to 6 months', '6 to 12 months', '1 to 2 years', '2 years or more'];
+  var SPECIALTY = ['Primary care', 'Family medicine', 'Internal medicine', 'Pediatrics', 'Dermatology', 'Plastic surgery', 'Med spa', 'Orthopedics', 'Cardiology', 'OB-GYN', 'Urgent care', 'Behavioral health', 'Therapy and counseling', 'Psychiatry', 'Physical therapy', 'Chiropractic', 'Dentistry', 'Orthodontics', 'Oral surgery', 'Ophthalmology', 'Optometry', 'Podiatry', 'Urology', 'Gastroenterology', 'Pain management', 'Veterinary', 'Other medical', 'Other'];
+  var BAND_STAGE = [0, 1, 3, 4, 5, 6, 7, 8, 9]; // team index -> stage (index 1 is resolved separately)
+  var SLUG = ['plan', 'launch', 'fill', 'delegate', 'focus', 'multiply', 'measure', 'structure', 'lead', 'expand'];
+
+  function idx(list, v) { return list.indexOf(v); }
+
+  /* Stage 0 to 9 from team, revenue and margin (exact option labels). Returns -1 on unknown input. */
+  function stage(a) {
+    var t = idx(TEAM, a.team), r = idx(REVENUE, a.revenue), m = idx(MARGIN, a.margin);
+    if (t < 0 || r < 0 || m < 0) return -1;
+    if (t === 0 || r === 0) return 0;
+    if (t === 1) {
+      // small team: stage 1 when cash is the problem (checked first), stage 2 when it pays but is not big yet, else stage 3
+      if (r === 1 || m === 0 || (m === 5 && r <= 2)) return 1;
+      if (r >= 4) return 3;
+      return 2; // revenue $250K to $1M with a non-negative or unknown margin
+    }
+    return BAND_STAGE[t];
+  }
+
+  /* Open practice with annual revenue of $250K or more, and the person asked for the call. */
+  function qualifies(a) {
+    var t = idx(TEAM, a.team), r = idx(REVENUE, a.revenue);
+    if (t < 1 || r < 2) return false;
+    return a.wants_call === 'yes' || a.wants_call === true;
+  }
+
+  /* Readiness signals, in priority order. Only observations about the person's own answers. */
+  function signals(a) {
+    var s = stage(a), t = idx(TEAM, a.team), r = idx(REVENUE, a.revenue), m = idx(MARGIN, a.margin);
+    var o = idx(OWNER, a.owner), h = idx(HEARD, a.heard), out = [];
+    if (s > 0) {
+      if (m === 0 || m === 1) out.push('margin_first');
+      if (m === 5) out.push('margin_unknown');
+      if (t >= 4 && r >= 1 && r <= 4) out.push('check_data');
+    }
+    if (o === 1 || o === 4 || o === 5) out.push('decision_rights');
+    if (o === 0 && t >= 3) out.push('solo_large');
+    if (h === 5) out.push('waited');
+    out.push('specialty', 'basis'); // always available, so there are at least two to show
+    return out;
+  }
+
+  function evaluate(a) {
+    var s = stage(a);
+    return { stage: s, slug: s >= 0 ? 'roadmap-stage-' + s + '-' + SLUG[s] : null, qualifies: qualifies(a), signals: signals(a) };
+  }
+
+  var api = { TEAM: TEAM, REVENUE: REVENUE, MARGIN: MARGIN, OWNER: OWNER, HEARD: HEARD, SPECIALTY: SPECIALTY, SLUG: SLUG,
+              stage: stage, qualifies: qualifies, signals: signals, evaluate: evaluate };
+  root.RM = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>var STAGES=[{"n": 0, "slug": "roadmap-stage-0-plan", "name": "Plan", "team": "Just you, not open yet", "teamShort": "Not open yet", "constraint": "You cannot legally see or bill a patient yet", "graduate": "Being ready to bill on day one: entity, licenses, NPIs, payer enrollment (or a cash model), bank account, insurance and systems in place", "looks": "You are planning the practice, and nothing can be billed until your entity, licenses, NPI and payer enrollment are in place.", "note": "Plan for the gap between seeing your first patients and getting paid for them. Write down which payers you will enroll with, how long that takes, and how you will cover costs until the money arrives. Build everything else around that plan."}, {"n": 1, "slug": "roadmap-stage-1-launch", "name": "Launch", "team": "1 to 4 people", "teamShort": "1 to 4", "constraint": "Cash goes out before payments come in", "graduate": "Getting claims paid cleanly and reaching your first month where collections cover every fixed cost", "looks": "You are open and doing almost everything yourself, and bills come due before your first claims are paid.", "note": "In your first year, cash timing matters more than profit. Know your payer mix, how long each payer takes to pay, and what is outstanding every week. A simple weekly view of money in and money due out keeps you from being surprised."}, {"n": 2, "slug": "roadmap-stage-2-fill", "name": "Fill", "team": "1 to 4 people", "teamShort": "1 to 4", "constraint": "New patients arrive in bursts, so the schedule has gaps", "graduate": "A schedule that is predictably full, fed by new patient sources you track and can repeat", "looks": "Your costs are covered, but new patients arrive in waves, so some weeks are full and others have gaps.", "note": "Filling the schedule is a system, not a hustle. Pick two or three new patient sources, track where each new patient came from, and repeat what works before you add more. It is better to be great at two sources than average at six."}, {"n": 3, "slug": "roadmap-stage-3-delegate", "name": "Delegate", "team": "5 to 9 people", "teamShort": "5 to 9", "constraint": "Everything routes through you: patients, front desk, billing and staff", "graduate": "Handing off non-clinical work: a lead in place, written workflows, and billing owned by someone measured on it", "looks": "Your schedule is steady, but the front desk, billing and staff all still come to you for answers.", "note": "The shift here is from doing the work to making sure it gets done. Write down how the common tasks are done, give one person the front office and one person billing, and look at the same report every month. It feels slower for a few weeks and faster after."}, {"n": 4, "slug": "roadmap-stage-4-focus", "name": "Focus", "team": "10 to 19 people", "teamShort": "10 to 19", "constraint": "You say yes to every payer, service and patient type, and margin per visit is shrinking", "graduate": "Choosing your payer mix and core services by profit per visit, then renegotiating or exiting what loses money", "looks": "You have a small team and a manager, and you have said yes to so many payers and services that each visit earns less.", "note": "Growth gets expensive when every payer, service and patient type gets a yes. Look at what each visit earns after costs, by payer and by service, and be willing to renegotiate or step away from the ones that lose money. Focus is a profit decision."}, {"n": 5, "slug": "roadmap-stage-5-multiply", "name": "Multiply", "team": "20 to 49 people", "teamShort": "20 to 49", "constraint": "Revenue still depends on your own hours, and each patient brings in the same amount", "graduate": "Other providers fully booked and profitable under a clear pay model, plus a compliant added service line that raises value per patient", "looks": "You have other providers now, but revenue still follows your own hours and each patient brings in about the same.", "note": "Adding providers only helps if their pay model and schedule protect your margin. Be clear about how each provider is paid and what it takes for them to be fully booked. Test one change at a time so you can see what worked."}, {"n": 6, "slug": "roadmap-stage-6-measure", "name": "Measure", "team": "50 to 99 people", "teamShort": "50 to 99", "constraint": "More people and locations made you less efficient, and nobody looks at the same numbers", "graduate": "One KPI dashboard every manager runs from, standard workflows across locations, decisions made per provider and per location", "looks": "You run several teams or locations, and each one tracks results its own way, so you cannot compare them.", "note": "Once you have several teams or locations, the question is whether they all look at the same numbers. Choose a short list of measures, define each one in writing, and review them on a fixed rhythm. Then you can decide by provider and by location, not by gut feel."}, {"n": 7, "slug": "roadmap-stage-7-structure", "name": "Structure", "team": "100 to 249 people", "teamShort": "100 to 249", "constraint": "Roles overlap, tools are duplicated, and decisions pile up at the top", "graduate": "Departments with named owners, shared services run centrally, and an org chart with clear decision rights", "looks": "Departments have grown into each other, tools overlap, and too many decisions still wait for you.", "note": "Structure means who decides what. Name an owner for each department, write down which decisions they can make without you, and run shared work such as billing and HR centrally. Letting go of control is uncomfortable, and it is what lets the next hundred people fit."}, {"n": 8, "slug": "roadmap-stage-8-lead", "name": "Lead", "team": "250 to 499 people", "teamShort": "250 to 499", "constraint": "Generalist leaders can no longer cover compliance, payer contracting, finance and HR in depth", "graduate": "A complete specialist leadership team with its own metrics and a board-style reporting rhythm", "looks": "You lead a large group where generalist managers can no longer cover compliance, payer contracts, finance and HR in depth.", "note": "At this size you need depth, not more generalists. Decide which specialist leaders to add first, starting where your risk and cost are highest, and give each one clear metrics. A regular board style report keeps everyone looking at the same picture."}, {"n": 9, "slug": "roadmap-stage-9-expand", "name": "Expand", "team": "500 or more people", "teamShort": "500 plus", "constraint": "Growth stalls: the next step needs capital, acquisitions or partners, not more effort", "graduate": "Choosing a capital path (new locations, acquisitions, a partner such as an MSO, DSO or private equity, a sale or succession) with investor-grade books", "looks": "You lead a large organization, and your next step is about capital, partners or acquisitions, not more effort.", "note": "The decisions here are big and hard to reverse, so start with your books. Lenders, investors and buyers will review your financial statements and compliance records, so get them clean first. Then compare your options on what you want the organization, and your own role, to look like."}];</script>
+<script>(function () {
+  'use strict';
+  var LANDING = '/resources/practice-growth-roadmap/';
+  var d = null;
+  try { d = JSON.parse(sessionStorage.getItem('rmResult') || 'null'); } catch (e) {}
+  if (!d || typeof d.stage !== 'number' || d.stage < 0 || d.stage > 9 || !d.first) { window.location.replace(LANDING); return; }
+  var n = d.stage, S = STAGES, s = S[n], next = n < 9 ? S[n + 1] : null;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function spec(v) {
+    if (!v || v === 'Other' || v === 'Other medical') return 'practice';
+    if (v === 'Dentistry') return 'dental practice';
+    if (v === 'Med spa') return 'med spa';
+    return (v === 'OB-GYN' ? v : v.toLowerCase()) + ' practice';
+  }
+  function sigText(k) {
+    switch (k) {
+      case 'margin_first': return (d.margin === 'Losing money' ? 'You told us the practice is losing money right now.' : 'You told us your net profit margin is 0 to 10%.') + ' Margin is the first thing to look at, because growing a practice that keeps little of each dollar adds work faster than it adds profit.';
+      case 'margin_unknown': return 'You are not sure what your net profit margin is. That is the first number to pin down, because every other decision on your Roadmap depends on it.';
+      case 'check_data': return 'You told us you have ' + esc(d.team) + ' full time team members and ' + esc(d.revenue) + ' in annual revenue. That is a big gap to explain, so double check both numbers. If both are right, revenue per team member is the first place to look.';
+      case 'decision_rights': return 'Your ownership setup is "' + esc(d.owner) + '". With more than one decision maker, write down who decides what, and what happens when owners disagree, before the next stage adds more people.';
+      case 'solo_large': return 'You are the only owner of a practice with ' + esc(d.team) + ' team members. Check how much still routes through you, because delegation may be your biggest lever.';
+      case 'waited': return 'You first heard of Lucid ' + esc(String(d.heard).toLowerCase()) + ' ago. That is long enough. Pick one fix from your Roadmap and start it this month.';
+      case 'specialty': return 'Because you run a ' + esc(spec(d.specialty)) + ', check which payers and services bring in most of your revenue as you work through the Stage ' + n + ' graduation test.';
+      case 'basis': return n === 0 ? 'You told us the practice is not open yet, so we placed you at Stage 0.' : 'We placed you using your team size (' + esc(d.team) + '), your annual revenue (' + esc(d.revenue) + ') and your net profit margin (' + esc(d.margin) + '). It is a starting point, not a diagnosis.';
+    }
+    return '';
+  }
+  var sigs = RM.signals({ team: d.team, revenue: d.revenue, margin: d.margin, owner: d.owner, heard: d.heard }).slice(0, 3);
+  var bookUrl = 'https://www.lucid.now/book?cta=roadmap_result_s' + n;
+  var guideUrl = '/resources/get/?freebie=' + s.slug + '&cta=roadmap_result_s' + n;
+  var q = !!d.qualifies;
+
+  var ladder = '';
+  for (var i = 0; i < 10; i++) {
+    var cls = i < n ? 'is-done' : i === n ? 'is-here' : '';
+    ladder += '<li class="' + cls + '"' + (i === n ? ' aria-current="step"' : '') + '><span class="no" aria-hidden="true">' + (i < n ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 12.5l4 4L18 8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : i) + '</span><span class="nm">Stage ' + i + ': ' + esc(S[i].name) + '</span>' +
+      (i === n ? '<span class="rr-here">YOU ARE HERE</span>' : '<span class="sz">' + esc(S[i].teamShort) + '</span>') + (i < n ? '<span class="rf-sr">completed</span>' : '') + '</li>';
+  }
+  var sigHtml = sigs.map(function (k) { return '<li>' + sigText(k) + '</li>'; }).join('');
+  var nextTitle = next ? 'How to get from ' + esc(s.name) + ' to Stage ' + (n + 1) + ': ' + esc(next.name) : 'What comes after ' + esc(s.name);
+  var nextBody = (next
+    ? '<p>To graduate from Stage ' + n + ', the test is: ' + esc(s.graduate.charAt(0).toLowerCase() + s.graduate.slice(1)) + '.</p><p>How you pass it depends on your numbers, your payers and your team, so a Lucid advisor maps the fix with you on a free call.</p>'
+    : '<p>Stage 9 is the top of this ladder. Your guide covers the decisions that come after it, such as capital, partners and succession.</p><p>The right path depends on your numbers, your payers and your team, so a Lucid advisor can map it with you on a free call.</p>')
+    + (q ? '' : '<p>Your Stage ' + n + ' guide covers this in detail, and you can book a walkthrough any time.</p>');
+  var ctaHtml = q
+    ? '<a class="rf-btn" id="rr-book-main" data-book href="' + bookUrl + '">Get my fix on a free call</a>'
+    : '<a class="rf-btn" id="rr-guide" href="' + guideUrl + '">Read your Stage ' + n + ' guide now</a><p class="rr-soft">Want a walkthrough anyway? <a class="rf-lnk" data-book href="' + bookUrl + '">Book a free call</a></p>';
+  var step3 = q
+    ? '<section class="rr-sec"><div class="rr-step3"><div class="rf-eyebrow">Step 3 of 3</div><h2>Step 3 of 3: Book your free call and get the fix for ' + esc(s.name) + '</h2><p>A Lucid advisor will walk through your Roadmap with you and map the fix for your numbers, your payers and your team.</p><a class="rf-btn" data-book href="' + bookUrl + '">Get my fix on a free call</a><p class="rr-tiny">This call is not required to receive your Roadmap.</p></div></section>'
+    : '';
+  var faq = [
+    ['What happens next?', 'Your stage guide is on its way to your inbox, usually within a minute or two. Check spam or promotions if you do not see it. If you asked for a call and qualify, you can book a time with a Lucid advisor yourself, and we may reach out to help you schedule it.'],
+    ['Is the call required?', 'No. The call is optional, and your Roadmap is yours either way.'],
+    ['What does Lucid do?', 'Lucid provides accounting, tax and CFO support for medical and dental practices, powered by AI and backed by a team of experts. On the call, an advisor looks at your numbers, payers and team and maps the fix for your stage.'],
+    ['Is my info private?', 'Yes. We use your details to send your Roadmap and, if you asked for a call, to contact you about it. We do not sell your information. See our <a class="rf-lnk" href="/privacy-policy">privacy policy</a> for details.']
+  ].map(function (f) { return '<details><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>'; }).join('');
+
+  var html =
+    '<div class="rr-banner" role="status"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#10b981"/><path d="M6.5 12.5l4 4L18 8.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your Roadmap is on its way to your inbox</span></div>' +
+    '<section class="rr-top"><div class="rf-wrap">' +
+    '<ol class="rf-progress" aria-label="Your progress"><li class="is-done"><span class="rf-n" aria-hidden="true">1</span><span class="rf-pt">Get your Roadmap</span><span class="rf-ps">done</span></li><li class="is-done"><span class="rf-n" aria-hidden="true">2</span><span class="rf-pt">Find your constraint</span><span class="rf-ps">done</span></li><li class="is-on" aria-current="step"><span class="rf-n" aria-hidden="true">3</span><span class="rf-pt">Free call with a Lucid advisor</span><span class="rf-ps">' + (q ? 'you qualify' : 'if you qualify') + '</span></li></ol>' +
+    '<p class="rr-eyebrow">Your $100M Practice Roadmap result</p>' +
+    '<h1 id="rr-h1" tabindex="-1">' + esc(d.first) + ', your practice is at Stage ' + n + ': <em>' + esc(s.name) + '</em></h1>' +
+    '<p class="rr-lead">Here&rsquo;s where you are, what&rsquo;s blocking the next stage, and where you get the fix.</p>' +
+    '<ol class="rr-ladder" aria-label="The ten stages">' + ladder + '</ol></div></section>' +
+    '<div class="rf-wrap">' +
+    '<section class="rr-sec"><h2>What this stage looks like</h2><div class="rr-panel"><p class="rr-big">' + esc(s.looks) + '</p><p>Team size at this stage: ' + esc(s.team) + '.</p></div></section>' +
+    '<section class="rr-sec"><h2>Your constraint</h2><div class="rr-panel"><p class="rr-big">' + esc(s.constraint) + '.</p><div class="rr-note"><p>' + esc(s.note) + '</p><p class="rr-sign">Tomer, Co-founder, Lucid</p></div></div></section>' +
+    '<section class="rr-sec"><h2>What your answers tell us</h2><div class="rr-panel"><ul class="rr-sigs">' + sigHtml + '</ul></div></section>' +
+    '<section class="rr-sec"><h2>' + nextTitle + '</h2><div class="rr-panel">' + nextBody + '</div><div class="rr-ctas">' + ctaHtml +
+    '<p class="rr-soft"><a class="rf-lnk" href="/resources/">No thanks, take me to the free resources</a></p></div></section>' +
+    step3 +
+    '<section class="rr-sec rf-faq"><h2>Questions</h2>' + faq + '</section>' +
+    '<p class="rf-disc rf-bottom">This Roadmap is for education only and is not legal, tax or financial advice. Stages are a starting point, not a diagnosis. Talk with your own advisors before you make decisions.</p></div>';
+  var root = document.getElementById('rr');
+  root.innerHTML = html;
+  var h = document.getElementById('rr-h1'); try { h.focus({ preventScroll: true }); } catch (e) {}
+  try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'roadmap_result_view', roadmap_stage: n }); } catch (e) {}
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-book]') : null;
+    if (a) { try { window.dataLayer.push({ event: 'roadmap_book_click', roadmap_stage: n }); } catch (x) {} }
+  });
+})();
+</script>
+</body>
+</html>
