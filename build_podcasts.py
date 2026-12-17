@@ -354,9 +354,6 @@ def hub_page(head, foot):
 <h1>Where you can <span class="grad">hear Lucid</span></h1>
 <p class="spec-sub">We partner with the shows medical, dental and therapy practice owners already trust. Tune in, or hear Tomer and Erez on air.</p>
 </div></section>
-<section class="pod-sec"><div class="pod-wrap narrow"><div class="prose">
-<p>Lucid is a bookkeeping, tax and CFO team built for healthcare practices, powered by AI and backed by real accountants. Podcasts are where practice owners already learn how to run a better business, so we show up on the shows they listen to: as a guest, as a sponsor and as a partner.</p>
-<p>Each show below has its own page with the episode we appeared on, short video clips, links to listen and a full transcript. If you are a therapist, dentist, physician or practice manager, start with the show closest to your specialty.</p></div></div></section>
 <section class="pod-sec"><div class="pod-wrap"><h2>Our podcast partners</h2><p class="pod-note">Eleven shows, ordered by reach and catalog size. Open a card for episodes, clips and the transcript.</p>
 <div class="pod-grid">
 {chr(10).join(cards)}
