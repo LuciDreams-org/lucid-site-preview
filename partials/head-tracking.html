@@ -156,17 +156,6 @@ gtag('config', 'AW-17424075651');
   },true);
 })();
 </script>
-<!-- Google Tag Manager, PostHog, Meta Pixel: all deferred window 'load' + 3s,
-     same pattern already used for Crisp/Reddit/Hotjar in body-tracking.html.
-     Isolation-tested Oct 29 2026: deferring GTM alone to 'load' barely moved
-     the mobile score (TBT ~1900ms->~1740ms); blocking ALL 5 trackers together
-     dropped it to ~175ms TBT / ~95 score, consistently, across 5 runs each.
-     Meta Pixel previously fired immediately, un-deferred at all - the single
-     biggest remaining unforced blocker. Tradeoff, on top of the GTM-only one
-     already accepted: GA4/Ads/Meta/Reddit pixel fires move to window.load+3s,
-     so a visitor who bounces before then isn't tracked on ANY platform, not
-     just GTM's. dataLayer is initialized and gtm.start pushed immediately so
-     early dataLayer.push() calls from elsewhere on the page still queue. -->
 <script>
 window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
