@@ -1039,7 +1039,7 @@ header.nav{top:var(--lp-h,0px)!important}
     var a = gatherAnswers(), ev = RM.evaluate(a), first = $('rf-first').value.trim(), last = $('rf-last').value.trim();
     var payload = {
       freebie_slug: ev.slug, name: first + ' ' + last, email: $('rf-email').value.trim(), phone: ph.value.trim(),
-      page_path: PATH, website: $('rf-website').value,
+      page_path: PATH, website: $('rf-website').value, cta: (new URLSearchParams(location.search).get('cta')||'').slice(0,80), cta_from: (new URLSearchParams(location.search).get('from')||'').slice(0,120),
       context: { team: a.team, revenue: a.revenue, margin: a.margin, owner: a.owner, heard: a.heard, specialty: a.specialty,
                  wants_call: a.wants_call, qualifies: ev.qualifies ? 'yes' : 'no', stage: String(ev.stage), phone_consent: $('rf-consent').checked ? 'yes' : 'no' }
     };

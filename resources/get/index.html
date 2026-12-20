@@ -682,6 +682,7 @@ header.nav{top:var(--lp-h,0px)!important}
 (function(){
 var API='https://freebie-funnel.vercel.app/api/submit';
 var slug=(new URLSearchParams(location.search).get('freebie')||'').trim();
+function qp(k){return (new URLSearchParams(location.search).get(k)||'').trim().slice(0,120);}
 var TOTAL=3, step=1;
 var $=function(id){return document.getElementById(id);};
 var tick='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -731,7 +732,7 @@ function wire(f){
     if(!vName(name)){step=2;ui(true);return;}
     if(!vPhone(phone))return;
     btn.disabled=true;btn.textContent='Sending...';
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({freebie_slug:f.slug,name:name,email:email,phone:phone,website:$('gt-website').value})})
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({freebie_slug:f.slug,name:name,email:email,phone:phone,website:$('gt-website').value,cta:qp('cta'),cta_from:qp('from')})})
     .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {r:r,d:d};});})
     .then(function(x){
       if(x.r.ok&&x.d.ok){
