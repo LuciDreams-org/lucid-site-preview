@@ -24,12 +24,13 @@ def main_html(c):
     faq = ''.join(f'      <details><summary>{E(q["q"])}</summary><p>{E(q["a"])}</p></details>\n' for q in c['faq'])
     quote = ''
     if c.get('testimonial'):
-        t = c['testimonial']
+        # one {text, by} object, or a list of them (rendered in order, one figure each)
+        ts = c['testimonial'] if isinstance(c['testimonial'], list) else [c['testimonial']]
+        figs = ''.join(f'<figure class="spec-quote"><blockquote>{E(t["text"])}</blockquote><figcaption>{E(t["by"])}</figcaption></figure>\n' for t in ts)
         quote = f'''<section class="spec-prose">
   <div class="wrap"><div class="prose">
 <div class="sec-head center"><h2>What owners say</h2></div>
-<figure class="spec-quote"><blockquote>{E(t["text"])}</blockquote><figcaption>{E(t["by"])}</figcaption></figure>
-  </div></div>
+{figs}  </div></div>
 </section>
 '''
     else:
@@ -41,6 +42,19 @@ def main_html(c):
         rel += '<h3>Other specialties</h3>' + links(c['related_specialties'])
     if c.get('related_guides'):
         rel += '<h3>Guides</h3>' + links(c['related_guides'])
+    # Optional raw-HTML blocks, kept verbatim from the live page (see README, "Fields that are not in the template"):
+    #   planning_ahead_html : the <p class="rel-intext"> line inside the price box
+    #   related_cards_html  : the <!-- REL-LINKS:START --> ... <!-- REL-LINKS:END --> cards section
+    #   after_handle_html   : extra section(s) between "what Lucid handles" and the pain cards
+    #   before_faq_html     : extra section(s) between the testimonial and the FAQ (e.g. a free-resource card)
+    #   after_links_html    : extra section(s) between the related-links <details> and the REL-LINKS cards (e.g. Sources)
+    #   related_line_html   : a trailing "Related:" <p> after the closing CTA section
+    planning = c['planning_ahead_html'] + '\n' if c.get('planning_ahead_html') else ''
+    cards = c['related_cards_html'] + '\n' if c.get('related_cards_html') else ''
+    after_handle = c['after_handle_html'] + '\n' if c.get('after_handle_html') else ''
+    before_faq = c['before_faq_html'] + '\n' if c.get('before_faq_html') else ''
+    after_links = c['after_links_html'] + '\n' if c.get('after_links_html') else ''
+    trail = c['related_line_html'] + '\n' if c.get('related_line_html') else ''
     return f'''<main>
 <section class="spec-hero">
   <div class="wrap">
@@ -63,7 +77,7 @@ def main_html(c):
   </div>
 </section>
 
-<section class="spec-pains">
+{after_handle}<section class="spec-pains">
   <div class="wrap">
     <div class="sec-head center"><span class="eyebrow">The real problems</span><h2>Money problems we see in <span class="grad">{E(c["pains_audience"])}</span></h2></div>
     <div class="pain-grid">
@@ -89,11 +103,11 @@ def main_html(c):
 <div class="price-box">
 <p>Lucid starts from $130 a month. Use the pricing page calculator to see your price. Terms are month to month and there is no setup fee.</p>
 <p><a href="/pricing">See Lucid pricing</a> and use the calculator to estimate your cost.</p>
-</div>
+{planning}</div>
   </div></div>
 </section>
 {quote}
-<section class="spec-faq" id="faq">
+{before_faq}<section class="spec-faq" id="faq">
   <div class="wrap">
     <div class="sec-head center"><span class="eyebrow teal">Questions, answered</span><h2>{E(c["faq_title"])}</h2></div>
     <div class="faq">
@@ -109,7 +123,7 @@ def main_html(c):
   </div></div>
 </section>
 
-<section class="spec-cta">
+{after_links}{cards}<section class="spec-cta">
   <div class="wrap">
     <h2>Talk to <span class="grad">Lucid</span></h2>
     <p>{E(c["cta"])}</p>
@@ -119,7 +133,7 @@ def main_html(c):
     </div>
   </div>
 </section>
-'''
+{trail}'''
 
 def build(cpath, shell=None, new=False):
     c = json.load(open(cpath))
