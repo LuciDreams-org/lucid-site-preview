@@ -101,7 +101,7 @@ def main_html(c):
   <div class="wrap"><div class="prose">
 <div class="sec-head center"><h2>What {E(c["price_audience"])} costs with <span class="grad">Lucid</span></h2></div>
 <div class="price-box">
-<p>Lucid starts from $130 a month. Use the pricing page calculator to see your price. Terms are month to month and there is no setup fee.</p>
+<p>Lucid starts from $150 a month. Use the pricing page calculator to see your price. Terms are month to month and there is no setup fee.</p>
 <p><a href="/pricing">See Lucid pricing</a> and use the calculator to estimate your cost.</p>
 {planning}</div>
   </div></div>
