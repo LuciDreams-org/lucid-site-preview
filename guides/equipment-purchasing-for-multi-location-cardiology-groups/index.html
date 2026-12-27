@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TRACKING:HEAD:START -->
+<!-- Nov 11 2026: GA4 + Google Ads fire early. gtag stubs queue immediately; gtag.js loads on browser
+     idle (max 1s) so early bounces are tracked (~0.5s vs ~4s) at a small TBT cost. A/B (PSI, 8 mobile /
+     5 desktop runs): mobile 99 -> 89, desktop 98 -> 98. GTM container loads on first user interaction or load+3s. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-C7R39B4QSW');
+gtag('config', 'AW-17424075651');
+(function(){
+  var loaded=false;
+  function go(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-C7R39B4QSW';document.head.appendChild(s);}
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:1000}); else setTimeout(go,300);
+
+  // Early CTA clicks (before the deferred GTM container loads, ~4s): GTM's Button_Link_Click tag cannot
+  // see them, so send the same event + params via gtag. Logic below is a port of the GTM "CTA *" variables
+  // (container v62). Once GTM has loaded this stays silent and GTM's own tag handles clicks (no double count).
+  var CTX={};
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  function vResolvedEl() {
+  var el = CTX.raw;
+  if (!el || el.nodeType !== 1) { return el || null; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function resolve(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  return resolve(el) || el;
+}
+  function vText() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  var text = "";
+  if (el && el.nodeType === 1) {
+    var tg = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tg === "input" || tg === "select") { text = clean(el.value || el.getAttribute("name")); }
+    else { text = clean(el.innerText || el.textContent); }
+  }
+  if (!text) { text = clean(CTX.rawText); }
+  if (text && !/[0-9A-Za-z\u00c0-\uffff]/.test(text.replace(/[\u2190-\u2bff\u25a0-\u27bf\u2600-\u26ff]/g, "")) && el && el.getAttribute) {
+    var lab = clean(el.getAttribute("aria-label") || el.getAttribute("title"));
+    if (lab) { text = lab + " (" + text + ")"; }
+  }
+  if (text) { return cut(text, 100); }
+  el = el || CTX.raw;
+  if (el && el.getAttribute) {
+    var attrs = ["aria-label","alt","title","data-tab","data-action","name"];
+    for (var i = 0; i < attrs.length; i++) { var a = clean(el.getAttribute(attrs[i])); if (a) { return cut(a, 100); } }
+    var img = el.querySelector ? el.querySelector("img[alt],svg title,[aria-label]") : null;
+    if (img) { var t2 = clean(img.getAttribute("alt") || img.getAttribute("aria-label") || img.textContent); if (t2) { return cut(t2, 100); } }
+    if (el.id) { return "#" + clean(el.id); }
+    var parts = [], node = el, depth = 0;
+    while (node && node.nodeType === 1 && depth < 4) {
+      var tag = node.tagName.toLowerCase();
+      var cls = clean(node.getAttribute("class")).split(" ")[0];
+      var idx = 1, sib = node;
+      while (sib.previousElementSibling) { sib = sib.previousElementSibling; idx++; }
+      parts.unshift(tag + (node.id ? "#" + node.id : (cls ? "." + cls : "")) + "[" + idx + "]");
+      if (node.id) { break; }
+      node = node.parentElement; depth++;
+    }
+    if (parts.length) { return cut(parts.join(">"), 100); }
+  }
+  return "unknown_element";
+}
+  function vId() {
+  var el = CTX.el;
+  if (!el) return "";
+  var href = el.getAttribute ? el.getAttribute("href") : (el.href || "");
+  var m = href && href.match(/[?&]cta=([^&]+)/);
+  if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  return el.id ? String(el.id) : "";
+}
+  function vClasses() {
+  var el = CTX.el;
+  var c = (el && el.getAttribute) ? el.getAttribute("class") : "";
+  return c ? String(c).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") : "";
+}
+  function vUrl() {
+  var el = CTX.el;
+  if (!el || !el.getAttribute) { return ""; }
+  var tg = el.tagName.toLowerCase();
+  if (tg === "a") { return el.href ? String(el.href.baseVal || el.href) : (el.getAttribute("href") || ""); }
+  var f = el.form || (el.closest ? el.closest("form") : null);
+  if (f && (el.type === "submit" || tg === "button")) { return f.action || ""; }
+  return "";
+}
+  function vSection() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1) { return ""; }
+  function lbl(n) {
+    var tg = n.tagName.toLowerCase();
+    if (n.id) { return tg + "#" + n.id; }
+    var al = clean(n.getAttribute("aria-label"));
+    if (al) { return tg + "[" + cut(al, 30) + "]"; }
+    var c = clean(n.getAttribute("class")).split(" ")[0];
+    return tg + (c ? "." + c : "");
+  }
+  var region = "", n = el.parentElement;
+  while (n && n.nodeType === 1 && n.tagName.toLowerCase() !== "body") {
+    var t = n.tagName.toLowerCase();
+    var dp = n.getAttribute("data-panel");
+    if (dp) { region = t + "[panel=" + clean(dp) + "]"; break; }
+    if (t === "header" || t === "footer" || t === "nav" || t === "section" || t === "aside" || t === "main" || t === "form" || t === "dialog" || n.getAttribute("role") === "dialog" || n.id) { region = lbl(n); break; }
+    n = n.parentElement;
+  }
+  var heading = "", a = el, d = 0;
+  while (a && a.nodeType === 1 && d < 6 && !heading) {
+    var hs = a.querySelectorAll ? a.querySelectorAll("h1,h2,h3,h4") : [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var pos = el.compareDocumentPosition(hs[i]);
+      var vis = hs[i].getClientRects ? hs[i].getClientRects().length > 0 : true;
+      if (vis && ((pos & 16) || (pos & 2))) { var ht = clean(hs[i].innerText || hs[i].textContent); if (ht) { heading = ht; break; } }
+    }
+    if (a.tagName && /^(header|footer|nav|section|body)$/i.test(a.tagName)) { break; }
+    a = a.parentElement; d++;
+  }
+  var out = region || "page";
+  if (heading) { out += " > " + heading; }
+  return cut(out, 100);
+}
+  function vPosition() {
+  function clean(s){ return s ? String(s).replace(/[\s\u00a0]+/g," ").replace(/["\\]/g,"'").replace(/^\s+|\s+$/g,"") : ""; }
+  function cut(s,n){ return s.length>n ? s.slice(0,n-3)+"..." : s; }
+  var el = CTX.el;
+  if (!el || el.nodeType !== 1 || !document.querySelectorAll) { return ""; }
+  var me = clean(el.textContent);
+  var all = document.querySelectorAll(el.tagName), same = 0, idx = 0;
+  for (var i = 0; i < all.length; i++) { if (clean(all[i].textContent) === me) { same++; if (all[i] === el) { idx = same; } } }
+  return idx ? (idx + "/" + same) : "";
+}
+  function vType() {
+  var raw = CTX.raw;
+  var el = CTX.el;
+  if (!el || !el.tagName) { return "unknown"; }
+  function mt(n,s){ var f=n.matches||n.msMatchesSelector||n.webkitMatchesSelector; try{ return f?f.call(n,s):false; }catch(e){ return false; } }
+  function _r(el){ var n=el,d=0; while(n&&n.nodeType===1&&d<8){ if(mt(n,"a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],[role=option],input[type=submit],input[type=button],input[type=checkbox],input[type=radio],select,summary,label,[onclick],[data-action]")) return n; n=n.parentElement; d++; } return null; }
+  var tg = el.tagName.toLowerCase();
+  var role = el.getAttribute ? el.getAttribute("role") : "";
+  var interactive = raw && raw.nodeType === 1 ? !!_r(raw) : false;
+  return (interactive ? "" : "non-interactive:") + tg + (role ? "[" + role + "]" : "");
+}
+  document.addEventListener('click',function(e){
+    try{
+      if(gtmLoaded())return;
+      var raw=e.target;
+      CTX={raw:raw,el:null,rawText:(raw&&(raw.innerText||raw.textContent))||''};
+      CTX.el=vResolvedEl();
+      go();
+      gtag('event','Button_Link_Click',{
+        cta_text:vText(),cta_id:vId(),cta_classes:vClasses(),cta_url:vUrl(),page_path:location.pathname,
+        cta_section:vSection(),cta_position:vPosition(),cta_element:vType(),
+        send_to:'G-C7R39B4QSW',transport_type:'beacon'
+      });
+    }catch(err){}
+  },true);
+})();
+</script>
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+(function(){
+  var done=false, evs=['scroll','click','touchstart','keydown','mousemove'];
+  function load(){
+    if(done) return; done=true;
+    evs.forEach(function(e){window.removeEventListener(e,load,{passive:true});});
+    (function(w,d,s,l,i){var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5WW4FVXM');
+  }
+  evs.forEach(function(e){window.addEventListener(e,load,{passive:true,once:true});});
+  window.addEventListener('load',function(){setTimeout(load,3000);});
+})();
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- PostHog -->
+<script defer src="https://ingest.lucid.now/ingest/static/array.js"></script>
+<script>
+  // array.js is `defer`: it only exists after parsing, so init on DOMContentLoaded
+  // (deferred scripts run just before it), not immediately inline.
+  document.addEventListener('DOMContentLoaded', function () {
+      posthog.init('phc_kKt5zMf32qrGUGyWjcwsvBB8esQ8FJn7FPYitpt8bqZe', {
+        api_host: 'https://ingest.lucid.now/ingest',
+        autocapture: true,
+        capture_pageview: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        custom_campaign_params: ['a_aid', 'chan', 'data1'],
+      });
+  });
+</script>
+
+<!-- Meta Pixel: deployed here directly rather than via GTM (tag 6 there is
+     paused to avoid a duplicate init). GTM's own tag-firing for this pixel
+     was unreliable - fbq never appeared client-side even well past the
+     container's own load time, with no config issue found on the GTM side.
+     Click-level tracking (tag 60, "ButtonClick") stays in GTM as-is, unaffected
+     - only the init/PageView piece moved here. -->
+<script>
+(function () {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1012371517060574');
+    fbq('track', 'PageView');
+  })();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1012371517060574&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel -->
+<!-- LUCID-CLICK-TRACKER:START v2 (2026-11-18) - logs EVERY button + CTA click to PostHog, GA4 and Meta.
+     Event names: GA4 + PostHog = Button_Link_Click, Meta = ButtonClick (custom event, same as the GTM tag on www).
+     CTA event (every click on a call-to-action, sent to all 3 on both sites): GA4 + PostHog = cta_click, Meta = CTAClick (this pixel's Meta event-validation list silently drops unapproved custom names; CTAClick was approved in Events Manager 2026-11-18, ButtonClick too).
+     GA4 convention = snake_case custom event; Meta custom events = PascalCase (no standard CTA event exists in either);
+     cta_click is also the pre-existing PostHog name on www (script.js), so reports keep working.
+     Params: cta_text, cta_id (?cta= value or element id), cta_classes, cta_url, cta_section, cta_position, cta_element, page_path.
+     Capture phase on document, so it still fires when page code calls stopPropagation()/preventDefault().
+     Config: GA_META_MODE = 'always' (get.lucid.now: GTM click tags do not see clicks there) or 'until-gtm'
+     (www.lucid.now: GTM's own tags send GA4+Meta once the container has loaded; this only covers clicks before that). -->
+<script>
+(function(){
+  if(window.__lucidClickTracker)return; window.__lucidClickTracker=1;
+  var GA_META_MODE='until-gtm', GA4_ID='G-C7R39B4QSW';
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments);}
+  function gtmLoaded(){return !!(window.google_tag_manager&&window.google_tag_manager['GTM-5WW4FVXM']);}
+  // send immediately via beacon: PostHog's default batch queue is not flushed when the click navigates the page away
+  var PH_OPTS={send_instantly:true,transport:'sendBeacon'};
+  var SEL='a[href],button,[role=button],[role=tab],[role=menuitem],[role=link],input[type=submit],input[type=button],summary,[onclick]';
+  function clean(s){return s?String(s).replace(/[\s ]+/g,' ').replace(/^\s+|\s+$/g,''):'';}
+  function cut(s,n){return s.length>n?s.slice(0,n-3)+'...':s;}
+  function resolve(t){
+    if(!t||t.nodeType!==1)t=t&&t.parentElement; if(!t)return null;
+    var f=t.closest?t.closest(SEL):null; return f;
+  }
+  function textOf(el){
+    var t=clean(el.tagName==='INPUT'?el.value:(el.innerText||el.textContent));
+    if(!t)t=clean(el.getAttribute('aria-label')||el.getAttribute('title')||el.getAttribute('alt'));
+    if(!t){var im=el.querySelector&&el.querySelector('img[alt],svg title,[aria-label]');if(im)t=clean(im.getAttribute('alt')||im.getAttribute('aria-label')||im.textContent);}
+    if(!t&&el.id)t='#'+el.id;
+    return cut(t||'unknown_element',100);
+  }
+  function ctaId(el){
+    var h=el.getAttribute('href')||'',m=h.match(/[?&]cta=([^&#]+)/);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return el.id?String(el.id):'';
+  }
+  function sectionOf(el){
+    var n=el.parentElement,region='';
+    while(n&&n.nodeType===1&&n.tagName!=='BODY'){
+      var t=n.tagName.toLowerCase();
+      if(/^(header|footer|nav|section|aside|main|form|dialog)$/.test(t)||n.id){
+        region=t+(n.id?'#'+n.id:(n.getAttribute('class')?'.'+clean(n.getAttribute('class')).split(' ')[0]:''));
+        var h=n.querySelector&&n.querySelector('h1,h2,h3');
+        if(h){var ht=clean(h.innerText||h.textContent);if(ht)region+=' > '+ht;}
+        break;
+      }
+      n=n.parentElement;
+    }
+    return cut(region||'page',100);
+  }
+  function positionOf(el,text){
+    try{
+      var all=document.querySelectorAll(el.tagName),same=0,idx=0;
+      for(var i=0;i<all.length;i++){var tt=clean(all[i].innerText||all[i].value||all[i].textContent);if(tt===clean(el.innerText||el.value||el.textContent)){same++;if(all[i]===el)idx=same;}}
+      return idx?idx+'/'+same:'';
+    }catch(e){return '';}
+  }
+  function urlOf(el){
+    if(el.tagName==='A')return String(el.href||el.getAttribute('href')||'');
+    var f=el.form||(el.closest?el.closest('form'):null);
+    return f?String(f.action||''):'';
+  }
+  function elType(el){return el.tagName.toLowerCase()+(el.getAttribute('role')?'['+el.getAttribute('role')+']':'');}
+  var CTA_TEXT=/^[^a-z0-9]*(get started|book a|book now|talk to|get a quote|get my free|free estimate|schedule|request a demo|book a demo|sign up|start free|contact us|log in)/i;
+  function isCta(el,p){
+    var h=el.getAttribute('href')||'', c=' '+(el.getAttribute('class')||'')+' ';
+    if(el.__ctaData)return true;
+    if(/[?&]cta=/.test(h))return true;
+    if(/\s(btn-primary|btn-cta|sticky-cta|cta|cta-btn)\s/i.test(c))return true;
+    if(/\/book(\b|\/|\?)|contact\.lucid\.now|calendly|\/zc\/|get-started|signup|sign-up/i.test(h))return true;
+    if(el.tagName!=='SUMMARY'&&CTA_TEXT.test(p.cta_text)&&p.cta_text.length<45)return true;
+    return false;
+  }
+  function whenReady(test,fn){
+    if(test()){fn();return;}
+    var n=0,iv=setInterval(function(){n++;if(test()){clearInterval(iv);fn();}else if(n>100){clearInterval(iv);}},100);
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var el=resolve(e.target); if(!el)return;
+      var p={
+        cta_text:textOf(el),cta_id:ctaId(el),cta_classes:cut(clean(el.getAttribute('class')),100),
+        cta_url:cut(urlOf(el),100),page_path:location.pathname,cta_section:sectionOf(el),
+        cta_position:positionOf(el),cta_element:elType(el)
+      };
+      var cta=isCta(el,p);
+      // PostHog: always
+      whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+        window.posthog.capture('Button_Link_Click',Object.assign({page_host:location.hostname},p),PH_OPTS);
+      });
+      // GA4 + Meta
+      var direct=(GA_META_MODE==='always')||!gtmLoaded();
+      if(direct){
+        // www already has an early gtag click handler in head-tracking (pre-GTM clicks), so GA4 is only sent here in 'always' mode
+        if(GA_META_MODE==='always')gtag('event','Button_Link_Click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},p));
+        whenReady(function(){return typeof window.fbq==='function';},function(){
+          window.fbq('trackCustom','ButtonClick',{cta_text:p.cta_text,cta_id:p.cta_id,cta_classes:p.cta_classes,cta_url:p.cta_url,page_path:p.page_path,cta_section:p.cta_section,cta_position:p.cta_position,cta_element:p.cta_element});
+        });
+      }
+      // CTA event: GA4 + PostHog cta_click, Meta CTAClicked. SYNCHRONOUS (a deferred call is lost when the click navigates away).
+      // Pages can expose window.__lucidCtaExtraFor(el) -> richer params (www script.js: unique cta_id, cta_action...).
+      var extra=null; try{ extra=window.__lucidCtaExtraFor?window.__lucidCtaExtraFor(el):null; }catch(x){}
+      if(cta||extra){
+        var q=Object.assign({},p,extra||{});
+        // each platform in its own try/catch so one failing SDK never blocks the others
+        try{ whenReady(function(){return typeof window.fbq==='function';},function(){
+          try{window.fbq('trackCustom','CTAClick',q);}catch(x){}
+        }); }catch(x){}
+        try{ gtag('event','cta_click',Object.assign({send_to:GA4_ID,transport_type:'beacon'},q)); }catch(x){}
+        try{ whenReady(function(){return window.posthog&&typeof window.posthog.capture==='function';},function(){
+          try{window.posthog.capture('cta_click',Object.assign({page_host:location.hostname},q),PH_OPTS);}catch(x){}
+        }); }catch(x){}
+      }
+    }catch(err){}
+  },true);
+})();
+</script>
+<!-- LUCID-CLICK-TRACKER:END -->
+<!-- TRACKING:HEAD:END -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Equipment Purchasing for Multi Site Cardiology Groups</title>
+<meta name="description" content="How a cardiology group with 2 to 10 sites should buy echo, nuclear, stress and ECG gear: what to standardize, central buying, lease or buy, accreditation." />
+<link rel="canonical" href="https://www.lucid.now/guides/equipment-purchasing-for-multi-location-cardiology-groups/" />
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
+<meta name="theme-color" content="#7C3AED" />
+<meta property="og:image" content="https://www.lucid.now/assets/img/hero-woman.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-var.woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css?v=202611061309" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Equipment Purchasing for Multi Site Cardiology Groups" />
+<meta property="og:description" content="How a cardiology group with 2 to 10 sites should buy echo, nuclear, stress and ECG gear: what to standardize, central buying, lease or buy, accreditation." />
+<meta property="og:url" content="https://www.lucid.now/guides/equipment-purchasing-for-multi-location-cardiology-groups/" />
+<meta name="twitter:title" content="Equipment Purchasing for Multi Site Cardiology Groups" />
+<meta name="twitter:description" content="How a cardiology group with 2 to 10 sites should buy echo, nuclear, stress and ECG gear: what to standardize, central buying, lease or buy, accreditation." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Equipment Purchasing for Multi Site Cardiology Groups","description":"How a cardiology group with 2 to 10 sites should buy echo, nuclear, stress and ECG gear: what to standardize, central buying, lease or buy, accreditation.","datePublished":"2026-12-25","dateModified":"2026-12-25","mainEntityOfPage":"https://www.lucid.now/guides/equipment-purchasing-for-multi-location-cardiology-groups/","author":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"},"image":"https://www.lucid.now/assets/img/hero-woman.webp","publisher":{"@type":"Organization","name":"Lucid","url":"https://www.lucid.now/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.lucid.now/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://www.lucid.now/guides/"},{"@type":"ListItem","position":3,"name":"Equipment Purchasing for Multi Site Cardiology Groups","item":"https://www.lucid.now/guides/equipment-purchasing-for-multi-location-cardiology-groups/"}]}
+</script>
+<style>
+.spec-pains{padding:56px 0;}
+.spec-pains .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:26px auto 0;}
+.spec-pains .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;}
+.spec-pains .scard h3{font-size:1.04rem;margin:0 0 8px;}
+.spec-pains .scard p{margin:0 0 10px;color:var(--muted);font-size:.93rem;line-height:1.55;}
+.spec-pains .scard p.how{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--ink-soft);}
+.spec-pains .scard p.how strong{color:var(--brand);}
+.spec-after{padding:40px 0;}
+.spec-after .after-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:26px auto 0;}
+.spec-after .scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);}
+.spec-after .scard h3{font-size:1.02rem;margin:0 0 6px;}
+.spec-after .scard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.spec-faq{padding:56px 0;}
+.spec-faq .faq{max-width:780px;margin:26px auto 0;}
+.spec-faq .faq details{border-bottom:1px solid var(--line);padding:20px 0;}
+.spec-faq .faq summary{font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.05rem;}
+.spec-faq .faq summary::-webkit-details-marker{display:none;}
+.spec-faq .faq summary::after{content:"+";font-size:1.5rem;color:var(--brand);font-weight:400;flex:none;}
+.spec-faq .faq details[open] summary::after{content:"-";}
+.spec-faq .faq details p{margin:14px 0 0;color:var(--muted);}
+@media (max-width:1024px){.spec-pains .pain-grid{grid-template-columns:1fr 1fr;}.spec-after .after-grid{grid-template-columns:1fr 1fr;}}
+.guide{padding:36px 0 8px;}
+.guide .gwrap{max-width:860px;margin:0 auto;padding:0 16px;min-width:0;}
+.guide .crumbs{font-size:.88rem;color:var(--muted);margin:0 0 14px;}
+.guide .crumbs a{color:var(--muted);text-decoration:underline;}
+.guide h2{font-size:1.5rem;margin:34px 0 12px;line-height:1.25;}
+.guide h3{font-size:1.15rem;margin:24px 0 8px;}
+.guide p,.guide li{color:var(--ink-soft,#334155);line-height:1.65;overflow-wrap:anywhere;}
+.guide p{margin:0 0 12px;}
+.guide ol,.guide ul{margin:0 0 14px;padding-left:22px;}
+.guide li{margin:0 0 6px;}
+.guide a{color:var(--brand);text-decoration:underline;}
+.guide .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;max-width:100%;}
+.guide .table-scroll table{border-collapse:collapse;min-width:720px;width:100%;}
+.guide .table-scroll th,.guide .table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-size:.9rem;line-height:1.5;}
+.guide .table-scroll th{background:#f5f3ff;color:var(--ink);font-weight:700;white-space:nowrap;}
+.guide .table-scroll td:first-child{font-weight:700;color:var(--ink);}
+.guide .updated{color:var(--muted);font-size:.95rem;margin:10px 0 0;}
+.guide-faq .gwrap{max-width:860px;margin:0 auto;padding:0 16px;}
+.spec-hero .updated{color:var(--muted);margin:8px 0 0;font-size:.95rem;}
+@media (max-width:640px){.spec-pains .pain-grid,.spec-after .after-grid{grid-template-columns:1fr;}.spec-pains,.spec-faq{padding:40px 0;}}
+.guide a.btn{text-decoration:none;}.guide a.btn-primary{color:#fff;}.guide .g-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;}.guide .g-cta .btn{text-align:center;}.guide p.verdict{font-size:1.06rem;line-height:1.6;}.guide .choose{background:#f5f3ff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 14px;}.guide .choose h3{margin:0 0 8px;}.guide ul.why{list-style:none;padding-left:0;}.guide ul.why li{border-left:3px solid var(--brand);padding:2px 0 2px 12px;margin:0 0 10px;}/* EXTRA_CSS:START */
+.spec-prose{padding:30px 0;}
+.spec-prose .prose{max-width:860px;margin:0 auto;padding:0 16px;overflow-wrap:anywhere;}
+.spec-links summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;}
+.spec-links ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;}
+.spec-links li{margin:0;}
+.spec-links li a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;}
+.guide table{max-width:none;}
+.guide-quote{margin:22px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--bg-soft);border-radius:0 12px 12px 0;}
+.guide-quote blockquote{margin:0 0 8px;color:var(--ink);font-style:italic;}
+.guide-quote blockquote p{margin:0;}
+.guide-quote figcaption{font-weight:700;color:var(--ink);font-size:.92rem;}
+.guide-chart{margin:26px 0;}
+.guide-chart img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);}
+.guide-chart figcaption{margin-top:8px;font-size:.85rem;color:var(--muted,#667);}
+.byline{margin:6px 0 0;font-size:.95rem;color:var(--muted,#667);}
+.byline a{color:inherit;text-decoration:underline;}
+.correction-cta{margin:14px 0 0;}
+.btn-correction{display:inline-block;padding:8px 18px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;}
+.btn-correction:hover{background:var(--bg-soft);}
+@media (max-width:640px){.guide{padding:24px 0 4px;}.guide h2{font-size:1.3rem;margin:26px 0 10px;}.spec-faq .faq details{padding:14px 0;}.spec-faq .faq summary{font-size:1rem;}.spec-prose{padding:20px 0;}}
+/* EXTRA_CSS:END */
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should every site in my cardiology group use the same echo brand?","acceptedAnswer":{"@type":"Answer","text":"Usually yes, because one brand means one training path, one service channel and shared reporting. Place high cost devices such as a nuclear camera only where the volume supports them."}},{"@type":"Question","name":"Does central buying always get a better price?","acceptedAnswer":{"@type":"Answer","text":"No. Ask for a written group quote on the same configuration and compare it with the single site quote, including installation, training, software, probes and service."}},{"@type":"Question","name":"Should a new site lease or buy its devices?","acceptedAnswer":{"@type":"Answer","text":"Many groups finance or lease some devices at a new site so cash stays available while volume builds. The right answer depends on technology pace, the site's cash position and lender terms. Set the default in your policy."}},{"@type":"Question","name":"Does a new site need accreditation before it bills for imaging?","acceptedAnswer":{"@type":"Answer","text":"For Medicare technical component billing of advanced diagnostic imaging such as nuclear medicine, PET and CT, yes. Echo accreditation rules vary by payer and by your own goals. Check each payer's current policy and the IAC's rules for adding a site."}},{"@type":"Question","name":"Which entity should own a device in a group?","acceptedAnswer":{"@type":"Answer","text":"That depends on your structure and your advisor. Choose the owning entity before the purchase, record it in the books, and support any use by another entity with a written charge or lease."}},{"@type":"Question","name":"What approval limits should we use?","acceptedAnswer":{"@type":"Answer","text":"Set tiers by dollar amount that fit your group: a small tier for the site manager, a middle tier for the administrator and a large tier for owners or partners."}}]}
+</script>
+</head>
+<body>
+<!-- TRACKING:BODY:START -->
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5WW4FVXM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    // Crisp
+    window.$crisp=[];window.CRISP_WEBSITE_ID="38f82b20-8859-4291-a129-60259a446c68";
+    (function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();
+
+    // Reddit Pixel
+    !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_hiuafry2d2pw');rdt('track','PageVisit');
+
+    // Hotjar
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:5131770,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+  }, 3000);
+});
+</script>
+
+<!-- Crisp lead tracking: fire a dedup'd "lead" event on chat open/message -->
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'crispLeadFired';
+  function trackEvent(name, data) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({event: name}, data));
+    if (window.posthog && window.posthog.capture) window.posthog.capture(name, data);
+  }
+  function trackLeadOnce() {
+    if (sessionStorage.getItem(STORAGE_KEY)) return;
+    sessionStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('crisp_lead', { source: 'crisp_chat' });
+  }
+  function waitForCrisp() {
+    if (window.$crisp && window.$crisp.push) {
+      window.$crisp.push(['on', 'session:loaded', function() {
+        window.$crisp.push(['on', 'chat:opened', trackLeadOnce]);
+        window.$crisp.push(['on', 'message:send', trackLeadOnce]);
+      }]);
+    } else {
+      setTimeout(waitForCrisp, 100);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForCrisp);
+  } else {
+    waitForCrisp();
+  }
+})();
+</script>
+<!-- TRACKING:BODY:END -->
+<!-- LUCID-PROMO-BANNER:START -->
+<style>
+#lucid-promo{position:-webkit-sticky;position:sticky;top:0;z-index:1001;background:linear-gradient(135deg,#9a72f8,#8456f1);color:#fff;font-size:16px;line-height:1.3;text-align:center;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(40,30,120,.22)}
+header.nav{top:var(--lp-h,0px)!important}
+#lucid-promo,#lucid-promo *{font-family:var(--font)!important}
+#lucid-promo .lp-text{font-weight:500}
+#lucid-promo .lp-text b{font-weight:700;color:#fff}
+#lucid-promo .lp-timer{display:flex;gap:6px;font-variant-numeric:tabular-nums}
+#lucid-promo .lp-unit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.30);border-radius:8px;padding:3px 7px;min-width:46px}
+#lucid-promo .lp-unit span{display:block;font-weight:700;font-size:17px;color:#fff}
+#lucid-promo .lp-unit small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+#lucid-promo a.lp-cta{background:#fff;color:#6D28D9;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s}
+#lucid-promo a.lp-cta:hover{transform:translateY(-1px)}
+#lucid-promo .lp-short{display:none}
+@media (max-width:600px){
+#lucid-promo{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;font-size:14.5px;line-height:1.3;padding:10px 12px}
+#lucid-promo .lp-text{grid-column:1;grid-row:1}
+#lucid-promo .lp-text b{display:block;font-size:17px;margin-bottom:1px}
+#lucid-promo .lp-timer{grid-column:1;grid-row:2;gap:9px}
+#lucid-promo .lp-unit{background:none;border:0;padding:0;min-width:0;display:block}
+#lucid-promo .lp-unit span{display:inline;font-size:16px}
+#lucid-promo .lp-unit small{display:none}
+#lucid-promo .lp-unit span::after{font-size:12px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+#lucid-promo .lp-unit:nth-child(1) span::after{content:'d'}
+#lucid-promo .lp-unit:nth-child(2) span::after{content:'h'}
+#lucid-promo .lp-unit:nth-child(3) span::after{content:'m'}
+#lucid-promo .lp-unit:nth-child(4) span::after{content:'s'}
+#lucid-promo a.lp-cta{grid-column:2;grid-row:1 / span 2;padding:11px 16px;font-size:15px;text-align:center;white-space:nowrap}
+#lucid-promo.lp-inline .lp-text b{display:inline;font-size:inherit;margin:0}
+#lucid-promo .lp-long{display:none}#lucid-promo .lp-short{display:inline}
+#lucid-promo .lp-dsk{display:none}
+}
+@media (max-width:380px){#lucid-promo{font-size:13.5px;column-gap:8px}#lucid-promo a.lp-cta{padding:10px 12px;font-size:14px}}
+</style>
+<div id="lucid-promo" role="region" aria-label="Limited time offer">
+  <div class="lp-text"><b>Start 2027 with clean books.</b><span class="lp-dsk"> Sign up by <span style="white-space:nowrap">December 31.</span></span></div>
+  <div class="lp-timer" aria-live="off">
+    <div class="lp-unit"><span data-lp="d">--</span><small>days</small></div>
+    <div class="lp-unit"><span data-lp="h">--</span><small>hrs</small></div>
+    <div class="lp-unit"><span data-lp="m">--</span><small>min</small></div>
+    <div class="lp-unit"><span data-lp="s">--</span><small>sec</small></div>
+  </div>
+  <a class="lp-cta btn" href="/book?cta=PromoBannerGetStarted">Get Started</a>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('lucid-promo');if(!el)return;
+  var END=Date.UTC(2027,0,1,4,59,59); /* Dec 31 2026 23:59:59 ET (EST, UTC-5) */
+  var H=function(){document.documentElement.style.setProperty('--lp-h',(el.style.display==='none'?0:el.offsetHeight)+'px')};
+  H();window.addEventListener('resize',H);window.addEventListener('load',H);if(window.ResizeObserver)new ResizeObserver(H).observe(el);
+  var n={};['d','h','m','s'].forEach(function(k){n[k]=el.querySelector('[data-lp="'+k+'"]')});
+  function p(x){return x<10?'0'+x:''+x}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){el.style.display='none';H();return false}
+    var s=Math.floor(t/1000);
+    n.d.textContent=Math.floor(s/86400);n.h.textContent=p(Math.floor(s%86400/3600));
+    n.m.textContent=p(Math.floor(s%3600/60));n.s.textContent=p(s%60);return true;
+  }
+  if(tick()){var iv=setInterval(function(){if(!tick())clearInterval(iv)},1000)}
+})();
+</script>
+<!-- LUCID-PROMO-BANNER:END -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" aria-label="Lucid home"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="/#services">Services</a>
+      <a href="/platforms">Platforms</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/#testimonials">Reviews</a>
+      <a href="/security">Security</a>
+      <a href="/resources/">Resources</a>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">Specialties <span class="dd-caret" aria-hidden="true">▾</span></button><div class="nav-dd-menu"><div class="nav-dd-inner"><div class="nav-dd-head">Built for your specialty</div><div class="nav-dd-grid" role="menu"><a class="dd-block" role="menuitem" href="/specialty/primary-care"><span class="dd-ico" aria-hidden="true">🩺</span><span class="dd-txt"><b>Primary Care</b><small>Family medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/orthopedics"><span class="dd-ico" aria-hidden="true">🦴</span><span class="dd-txt"><b>Orthopedics</b><small>Sports medicine</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dermatology"><span class="dd-ico" aria-hidden="true">🧴</span><span class="dd-txt"><b>Dermatology</b><small>Skin &amp; aesthetics</small></span></a><a class="dd-block" role="menuitem" href="/specialty/dental"><span class="dd-ico" aria-hidden="true">🦷</span><span class="dd-txt"><b>Dental</b><small>Dentistry &amp; oral health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-group"><span class="dd-ico" aria-hidden="true">🏥</span><span class="dd-txt"><b>Medical Group</b><small>Multi-location</small></span></a><a class="dd-block" role="menuitem" href="/specialty/ophthalmology"><span class="dd-ico" aria-hidden="true">👁️</span><span class="dd-txt"><b>Ophthalmology</b><small>Eye care</small></span></a><a class="dd-block" role="menuitem" href="/specialty/medical-spa"><span class="dd-ico" aria-hidden="true">💆</span><span class="dd-txt"><b>Medical Spa</b><small>Aesthetics &amp; injectables</small></span></a><a class="dd-block" role="menuitem" href="/specialty/behavioral-health"><span class="dd-ico" aria-hidden="true">🧠</span><span class="dd-txt"><b>Behavioral Health</b><small>Mental health</small></span></a><a class="dd-block" role="menuitem" href="/specialty/physical-therapy"><span class="dd-ico" aria-hidden="true">🏃</span><span class="dd-txt"><b>Physical Therapy</b><small>Rehab &amp; recovery</small></span></a><a class="dd-block" role="menuitem" href="/specialty/nutrition-dietitian"><span class="dd-ico" aria-hidden="true">🥗</span><span class="dd-txt"><b>Nutrition</b><small>Dietitian</small></span></a><a class="dd-block" role="menuitem" href="/specialty/speech-therapy"><span class="dd-ico" aria-hidden="true">🗣️</span><span class="dd-txt"><b>Speech Therapy</b><small>Language therapy</small></span></a><a class="dd-block" role="menuitem" href="/specialty/telehealth"><span class="dd-ico" aria-hidden="true">📱</span><span class="dd-txt"><b>Telehealth</b><small>Virtual care</small></span></a></div><a class="dd-foot" href="/pricing"><span>Don't see your specialty? We support many more</span><b>Talk to an expert &rarr;</b></a></div></div></div>
+    </nav>
+    <div class="nav-cta">
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="spec-hero">
+  <div class="wrap">
+    <a class="spec-eyebrow" href="/guides/">Guides</a>
+    <h1>Equipment Purchasing for Multi Site Cardiology Groups</h1>
+    <p class="updated">Updated December 25, 2026</p>
+<!-- LUCID-BYLINE:START -->
+<p class="byline">By <a href="/authors/erez-lankri/">Erez Lankri</a>, Co-Founder and CEO, Lucid</p>
+<!-- LUCID-BYLINE:END -->
+  </div>
+</section>
+<section class="guide"><div class="gwrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Equipment Purchasing for Multi Site Cardiology Groups</nav>
+<h2 id="short-answer">Short answer</h2>
+<p>A multi location cardiology group with 2 to 10 sites should buy diagnostic equipment as one program, not as separate site decisions. Standardize the echo machines, stress systems, ECG carts and monitors that share software, sonographers and service, and decide where the high cost imaging (a nuclear camera, a CT) belongs by patient volume, not by which site asked first. Buy through one central process with written approval tiers. Set a lease or buy default for each equipment class, tag every device to its site and legal entity, and review an equipment budget for each site every quarter. In cardiology the imaging lab is a revenue line, so a weak purchasing process shows up in scan volume, cash and payer audits.</p>
+<p>This guide is for the owner or administrator of a group. It covers what changes once you have more than one site. To price a single device, read our guide to <a href="/guides/buying-equipment-for-a-cardiology-practice/">buying equipment for a cardiology practice</a>. For group buying across all specialties, see <a href="/guides/buying-equipment-for-a-medical-group-practice/">buying equipment for a medical group practice</a>.</p>
+<h2 id="why-cardiology-groups-buy-differently">Why cardiology groups buy differently</h2>
+<p>A cardiology group buys echo systems, stress and ECG systems, ambulatory monitors, and often nuclear cameras or cardiac CT. Four traits make multi site buying harder.</p>
+<p>First, the equipment earns its own revenue. An echo machine or a camera produces billable studies, so a purchase is an investment case with a volume assumption, not a supply order.</p>
+<p>Second, cost ranges are wide inside one practice. Our single practice guide puts a basic 12-lead ECG cart at roughly $2,000 to $8,000 new, a cart-based echo system at $70,000 to well over $190,000 new, and a stress system at $8,000 to $40,000, as of December 2026.</p>
+<p>Third, the software matters as much as the hardware. A group with three echo brands runs three measurement packages, three storage setups and three service contacts.</p>
+<p>Fourth, accreditation and payer rules attach to the imaging service, and they change where you place equipment.</p>
+<h2 id="accreditation-and-rules-that-shape-where-equipment-goes">Accreditation and rules that shape where equipment goes</h2>
+<p>Check these before you decide where an expensive device lives.</p>
+<p><strong>Medicare imaging accreditation.</strong> Under the Medicare Improvements for Patients and Providers Act of 2008 (MIPPA), facilities that bill the technical component of advanced diagnostic imaging under the Medicare fee schedule must be accredited by a CMS approved organization. The regulation at 42 CFR 414.68 covers it. Advanced diagnostic imaging in that rule includes nuclear medicine, PET, CT and MRI. So a nuclear camera or a cardiac CT at a new site is not ready to bill Medicare until accreditation is in place. Plan the accreditation timeline into the opening date.</p>
+<p><strong>Echo accreditation by site.</strong> The Intersocietal Accreditation Commission (IAC) defines an echocardiography facility in its standards as an entity at one postal address, with at least one ultrasound instrument, a medical director and a technical director. For a group, that means a lab at a new address is its own facility for accreditation planning. IAC publishes instructions for multiple site facilities and for adding a site to an existing accreditation. Read them before you promise a payer or a referral partner that a new site is accredited. Some commercial payers have also adopted accreditation requirements for nuclear cardiology, and the IAC keeps a list. Check each payer&#x27;s current policy.</p>
+<p><strong>Utilization assumptions.</strong> Medicare&#x27;s payment formula assumes expensive imaging equipment is in use a high share of the time. For certain expensive diagnostic imaging equipment CMS uses a 75 percent utilization assumption. A site that scans a few patients a week will not earn what the formula assumes, so volume per site matters more than the list price of the camera.</p>
+<p><strong>Per click rent and referrals.</strong> Some vendors offer fee per scan or per click arrangements for cameras. The federal self-referral rules (the Stark law) bar per unit rental charges to the extent they reflect services for patients the lessor referred to the lessee. Anti-kickback rules can also apply. Have healthcare counsel review any per scan lease, shared lab or staffing arrangement before you sign.</p>
+<h2 id="standardize-or-let-each-site-choose">Standardize or let each site choose?</h2>
+<p>Standardizing does not mean every site owns the same fleet. It means the group decides which categories are fixed, which are preferred and which are open.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Standardize or let each site choose?"><table style="min-width:480px"><thead><tr><th scope="col">Category</th><th scope="col">Typical group approach</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Echo systems and measurement software</td><td>Fixed brand or one preferred platform</td><td>One sonographer training path, shared reports, interchangeable service</td></tr><tr><td>Stress systems and treadmills</td><td>Fixed</td><td>Same protocols and reports at every site</td></tr><tr><td>ECG carts and ambulatory monitors</td><td>Fixed</td><td>Low cost per unit, simple to stock and support</td></tr><tr><td>Nuclear camera, cardiac CT</td><td>Placed where the volume is</td><td>High cost, needs accreditation and shielding, volume must be concentrated</td></tr><tr><td>Image storage and reporting software</td><td>One group system</td><td>Studies and reads can move between sites</td></tr><tr><td>Exam room equipment, scales, computers and phones</td><td>Fixed</td><td>Support and security are simpler</td></tr><tr><td>Procedure room furniture</td><td>Site by site, on a business case</td><td>Room layouts differ</td></tr></tbody></table></div>
+<p>Fix a category when the real cost is training, service and the time a sonographer loses on an unfamiliar system. Leave it open when a high cost device only pays back where the patients are. If one central team reads studies for every site, a single image platform is nearly a requirement.</p>
+<h2 id="central-buying-and-group-pricing">Central buying and group pricing</h2>
+<p>Once categories are set, buy them centrally. One small team (often the administrator, a lead cardiologist, the lab manager and whoever manages vendors) requests quotes, negotiates and places the order for every site. You get one negotiation, one set of terms and one list of service contracts.</p>
+<p>Do not plan around a discount no vendor has written down. Ask for a written group quote on the same configuration you would buy for a single site, including installation, training, warranty, software, probes and service, and compare the two. You can also commit a set of purchases across a stated period and ask for bundle pricing with one service agreement for the fleet, or join a purchasing organization. Our guide to <a href="/guides/group-purchasing-organizations-for-medical-practices/">group purchasing organizations for medical practices</a> covers what to ask first. Many contracts cover supplies more than capital equipment.</p>
+<p>If a management company sits above the sites, buying through that entity is common. Our explainer on <a href="/guides/what-is-an-mso/">what an MSO is</a> describes the structure. When the management company buys and the sites use, you need a written charge or lease between them. See <a href="/guides/intercompany-accounting-medical-group/">intercompany accounting for medical groups</a>.</p>
+<!-- LUCID-ROADMAP-ADDON:START -->
+<aside class="rm-addon" aria-labelledby="rm-addon-h">
+<style>.rm-addon{display:flex;align-items:center;gap:22px;margin:36px 0;padding:24px 26px;background:var(--bg-soft);border:1px solid #ddd6fe;border-left:5px solid var(--brand);border-radius:var(--radius);box-shadow:var(--shadow-sm)}.rm-addon .rm-txt{flex:1;min-width:0}.rm-addon .rm-eyebrow{margin:0 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-ink)}.rm-addon .rm-h{margin:0 0 8px;font-weight:700;font-size:1.3rem;line-height:1.25;color:var(--ink);letter-spacing:-.01em}.rm-addon .rm-p{margin:0;color:var(--ink-soft);font-size:1rem;line-height:1.55}.rm-addon a.btn.btn-primary{flex:none;white-space:nowrap;text-decoration:none;color:#fff}.rm-addon-sec .rm-addon{max-width:880px;margin:0 auto 48px}@media(max-width:640px){.rm-addon{flex-direction:column;align-items:stretch;gap:16px;padding:20px 18px;margin:28px 0}.rm-addon-sec .rm-addon{margin:0 auto 36px}.rm-addon a.btn.btn-primary{display:flex;justify-content:center;white-space:normal;text-align:center}}</style>
+<div class="rm-txt">
+<p class="rm-eyebrow">Free $100M Practice Roadmap</p>
+<p class="rm-h" id="rm-addon-h">Find the one constraint holding your practice back</p>
+<p class="rm-p">Answer a few quick questions and get your personalized Roadmap in about 30 seconds. It shows where your practice stands and what to fix next, with a free call with a Lucid advisor if you want to talk it through.</p>
+</div>
+<a class="btn btn-primary" href="/resources/practice-growth-roadmap/?cta=guide_roadmap_addon">Get my free Roadmap</a>
+</aside>
+<!-- LUCID-ROADMAP-ADDON:END -->
+<h2 id="lease-or-buy-per-site">Lease or buy, per site</h2>
+<p>Lease versus buy is a group policy question first and a site question second. If every site chooses alone, the group ends up with a mix of loans, leases and cash purchases nobody can see in one place.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Lease or buy, per site"><table style="min-width:480px"><thead><tr><th scope="col">Factor</th><th scope="col">Points toward buying</th><th scope="col">Points toward leasing</th></tr></thead><tbody><tr><td>Pace of technology change</td><td>Slow (carts, treadmills, furniture)</td><td>Faster (imaging platforms, software driven devices)</td></tr><tr><td>Site cash position</td><td>Strong reserve</td><td>New site still ramping up, or thin reserve</td></tr><tr><td>Expected use</td><td>Steady for many years</td><td>Uncertain demand, or a site you may sell or close</td></tr><tr><td>Tax position</td><td>Your CPA says an upfront deduction helps</td><td>Payments spread across the term fit better</td></tr><tr><td>Lender terms</td><td>Group already has bank capacity</td><td>Vendor terms beat the bank</td></tr><tr><td>Service terms</td><td>Warranty and repair terms are strong</td><td>Lease bundles service and upgrade options</td></tr></tbody></table></div>
+<p>The IRS says you generally must depreciate business property rather than deduct it in one year, with exceptions such as the Section 179 election and bonus depreciation. The limits change from year to year, so ask your CPA before choosing lease or buy for tax reasons. Tax should not be the only reason to buy.</p>
+<p>For a new site, many groups lease or finance some devices so cash stays available for build out and payroll while patient volume builds. A camera is the clearest case: the purchase is large, volume takes time to build and the technology moves. For lenders and lessors, see <a href="/guides/best-medical-equipment-financing/">best medical equipment financing</a>.</p>
+<p>Write down the default. For example: &quot;ECG carts and exam room equipment are bought. Echo and stress systems are financed over a term that matches expected use. Any camera or CT needs owner approval and a volume case.&quot; Exceptions are fine. Hidden exceptions are not.</p>
+<h2 id="hospital-and-outpatient-site-equipment">Hospital and outpatient site equipment</h2>
+<p>If your group runs an office based lab or an ambulatory surgery center, that equipment often sits in a different legal entity with different owners and a different lender. Tag it clearly so an office&#x27;s margin does not absorb another entity&#x27;s depreciation. For an ownership stake, see <a href="/guides/asc-investment-vs-office-surgery-suite/">ASC investment versus an office surgery suite</a>.</p>
+<h2 id="service-contracts-and-the-device-register">Service contracts and the device register</h2>
+<p>The purchase price is the first bill, not the last. Keep one register for the whole fleet with: site, owning entity, model and serial number, placed in service date, cost, financing or lease end date, warranty end, software license end, service contract end, accreditation date if one applies, and planned replacement year.</p>
+<p>For echo systems, track probes as their own lines, since they are costly, wear out and move between machines. Compare service terms across sites. Review the register each quarter with the budget. It also shows what the group already owns before you buy for a new site, and which site could use a machine that sits idle at another.</p>
+<h2 id="depreciation-and-ownership-by-entity">Depreciation and ownership by entity</h2>
+<p>This is where groups most often lose track. For each device, decide three things:</p>
+<ol><li><strong>Which entity owns it.</strong> The one that pays and holds title.</li><li><strong>Which entity uses it.</strong> The site where it sits.</li><li><strong>Whether anyone pays rent for it.</strong> If owner and user differ, write the charge down.</li></ol>
+<p>Then record the asset in the owner&#x27;s books with the site tag, the date placed in service, the cost and the depreciation method your CPA chooses. Depreciation then shows up in the owner entity&#x27;s statements and, through the site tag, on that site&#x27;s report.</p>
+<p>A site using a device owned by another entity can look more profitable than it is, because the cost sits elsewhere. In a sale or investor review, the buyer asks which assets belong to which entity. On consolidated statements, intercompany charges cancel out only if both sides were recorded. See <a href="/guides/consolidated-financial-statements-medical-group/">consolidated financial statements for medical groups</a>.</p>
+<p>Decide once whether site margin is shown before or after depreciation, and keep it the same for every site. Our guide to <a href="/guides/per-location-pl-medical-practice/">building a P&amp;L for each practice location</a> shows the layers.</p>
+<h2 id="capital-approval-rules">Capital approval rules</h2>
+<p>An approval policy keeps small buys fast and large buys visible. One page is enough, with tiers. You choose the dollar amounts based on the size of the group.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Capital approval rules"><table style="min-width:480px"><thead><tr><th scope="col">Tier</th><th scope="col">Who approves</th><th scope="col">What the request must include</th></tr></thead><tbody><tr><td>Small (below your first threshold)</td><td>Site manager or lead clinician</td><td>A quote and the budget line</td></tr><tr><td>Medium</td><td>Administrator</td><td>Two vendor quotes, lease or buy choice, effect on the site budget</td></tr><tr><td>Large (an echo fleet, a camera, a CT)</td><td>Owner or partners</td><td>Written case with expected studies per week, payback estimate, accreditation plan, financing terms, owning entity</td></tr><tr><td>Emergency repair or replacement</td><td>Administrator, reviewed by owner after</td><td>What failed, what it cost, what it replaced</td></tr></tbody></table></div>
+<p>Two rules work in any group. No purchase without an asset tag, so the books are right on day one. And one quote template for every site, so quotes cover installation, training, warranty, software, probes and service the same way. Review the thresholds yearly.</p>
+<h2 id="a-per-site-equipment-budget">A per site equipment budget</h2>
+<p>A quarterly equipment budget by site makes the group ranking visible. The rows below show structure. Fill the columns from your own register.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="A per site equipment budget"><table><thead><tr><th scope="col">Site</th><th scope="col">Due for replacement</th><th scope="col">Planned purchase</th><th scope="col">Lease or buy</th><th scope="col">Owning entity</th><th scope="col">Approval</th></tr></thead><tbody><tr><td>Site 1 (flagship)</td><td>Oldest echo system nearing end of service life</td><td>New echo platform, group preferred</td><td>Finance</td><td>Practice entity 1</td><td>Large</td></tr><tr><td>Site 2</td><td>Stress system</td><td>Replacement unit</td><td>Buy</td><td>Practice entity 2</td><td>Medium</td></tr><tr><td>Site 3 (new, ramping)</td><td>None, opened with new equipment</td><td>Nuclear camera deferred until referral volume shows</td><td>Not applicable</td><td>Practice entity 3</td><td>Not applicable</td></tr><tr><td>Site 4 (office lab)</td><td>Camera lease ends this year</td><td>Renew or replace on a volume case</td><td>Lease</td><td>Lab entity</td><td>Large</td></tr><tr><td>Group total</td><td>Sum of the above</td><td>Compare with annual capital cap</td><td>Mix by class</td><td>Split by entity</td><td>Owner review</td></tr></tbody></table></div>
+<p>List every device with its age from the register, mark what each site needs in the next 12 months, and total the plan against a group cap, the cash and credit you will commit this year. When the total exceeds the cap, defer by return and downtime risk, not by who asked first. Reserve a line for surprise failures.</p>
+<p>This budget feeds the cash plan. See <a href="/guides/cash-flow-forecasting-for-cardiology-practices/">cash flow forecasting for cardiology practices</a> and the broader <a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">budgeting and forecasting guide</a>.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Letting each site negotiate its own deal on the same type of echo or stress system.</li><li>Adding a nuclear camera at a site before the referral volume is proven.</li><li>Opening an imaging service before accreditation is in place, then waiting to bill.</li><li>Recording a purchase in whichever bank account paid, without checking which entity owns the asset.</li><li>Signing a per scan equipment deal without legal review.</li><li>Skipping a replacement plan, so several sites need a major device in the same year.</li></ul>
+</div></section>
+<section class="spec-faq" id="faq"><div class="wrap"><div class="sec-head center"><h2>Frequently asked questions</h2></div>
+<div class="faq"><details><summary>Should every site in my cardiology group use the same echo brand?</summary><p>Usually yes, because one brand means one training path, one service channel and shared reporting. Place high cost devices such as a nuclear camera only where the volume supports them.</p></details><details><summary>Does central buying always get a better price?</summary><p>No. Ask for a written group quote on the same configuration and compare it with the single site quote, including installation, training, software, probes and service.</p></details><details><summary>Should a new site lease or buy its devices?</summary><p>Many groups finance or lease some devices at a new site so cash stays available while volume builds. The right answer depends on technology pace, the site&#x27;s cash position and lender terms. Set the default in your policy.</p></details><details><summary>Does a new site need accreditation before it bills for imaging?</summary><p>For Medicare technical component billing of advanced diagnostic imaging such as nuclear medicine, PET and CT, yes. Echo accreditation rules vary by payer and by your own goals. Check each payer&#x27;s current policy and the IAC&#x27;s rules for adding a site.</p></details><details><summary>Which entity should own a device in a group?</summary><p>That depends on your structure and your advisor. Choose the owning entity before the purchase, record it in the books, and support any use by another entity with a written charge or lease.</p></details><details><summary>What approval limits should we use?</summary><p>Set tiers by dollar amount that fit your group: a small tier for the site manager, a middle tier for the administrator and a large tier for owners or partners.</p></details></div></div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="related-guides">Related guides</h2>
+<ul><li><a href="/guides/buying-equipment-for-a-cardiology-practice/">Buying Equipment for a Cardiology Practice</a></li><li><a href="/guides/cash-flow-forecasting-for-cardiology-practices/">Cash Flow Forecasting for Cardiology Practices</a></li><li><a href="/guides/per-location-pl-medical-practice/">How to Build a P&amp;L for Each Practice Location</a></li><li><a href="/guides/consolidated-financial-statements-medical-group/">Consolidated Financial Statements for Medical Groups</a></li><li><a href="/guides/group-purchasing-organizations-for-medical-practices/">Group Purchasing Organizations for Medical Practices</a></li></ul>
+<h2 id="where-lucid-fits">Where Lucid fits</h2>
+<p>Lucid is an accounting, tax and fractional CFO team for medical practices, and groups with several locations are the practices we build for. Our <a href="/specialty/medical-group">accounting for medical groups with several locations</a> page describes the work. For equipment, that means keeping the asset register and depreciation by entity and site in the books, showing site level results next to group totals, and building the capital budget into the cash forecast and planning. Purchasing, accreditation and financing stay with you and your vendors. The books and planning around them are ours.</p>
+<p>This guide is general education, not tax, legal or financial advice. Confirm your own approach with your advisor.</p>
+</div></section>
+<section class="guide"><div class="gwrap">
+<h2 id="free-resources">Free resources to go with this guide</h2>
+<p>Equipment is a revenue decision as much as a purchase. These free resources help you check the payoff and plan the cash.</p>
+<ul><li><a href="/resources/get/?freebie=ancillary-revenue-stream-cheat-sheet&amp;cta=guide_free_resources&amp;from=equipment-purchasing-for-multi-location-cardiology-groups">Ancillary Revenue Stream Cheat Sheet</a>. Ten ways to add revenue without adding patients, with the legal, capacity and math check for each.</li><li><a href="/resources/get/?freebie=practice-startup-budget&amp;cta=guide_free_resources&amp;from=equipment-purchasing-for-multi-location-cardiology-groups">Practice Startup Budget Template</a>. See what it costs to open, how long insurance delays can leave you short on cash, and how many visits a week it takes to break even.</li><li><a href="/resources/get/?freebie=tax-deduction-cheat-sheet&amp;cta=guide_free_resources&amp;from=equipment-purchasing-for-multi-location-cardiology-groups">Tax Deduction Cheat Sheet for Practice Owners</a>. Four pages showing what to track, what the 2026 rules allow and what each deduction is worth in real tax saved.</li></ul>
+</div></section>
+<section class="spec-prose"><div class="wrap"><div class="prose spec-links">
+<details><summary>Related guides</summary><ul><li><a href="/guides/buying-equipment-for-a-cardiology-practice/">Cardiology Equipment Buying Guide: Cost in 2026</a></li><li><a href="/guides/buying-equipment-for-a-medical-group-practice/">Medical Group Equipment Buying Guide: Cost in 2026</a></li><li><a href="/guides/group-purchasing-organizations-for-medical-practices/">Is a group purchasing organization worth it for a practice</a></li><li><a href="/guides/best-medical-equipment-financing/">Who offers the best medical equipment financing</a></li><li><a href="/guides/cash-flow-forecasting-for-cardiology-practices/">Cash Flow Forecasting for a Cardiology Practice in 2026</a></li><li><a href="/guides/per-location-pl-medical-practice/">How to Build a P&amp;L for Each Practice Location</a></li><li><a href="/guides/consolidated-financial-statements-medical-group/">Consolidated Financial Statements for Medical Groups</a></li><li><a href="/guides/intercompany-accounting-medical-group/">Intercompany Accounting and Eliminations for Medical Groups</a></li><li><a href="/guides/what-is-an-mso/">What Is an MSO? Structure and the Accounting Behind It</a></li><li><a href="/guides/budgeting-and-forecasting-for-medical-dental-practices/">How to Budget and Forecast for a Medical or Dental Practice</a></li></ul></details>
+</div></div></section>
+<section class="spec-cta">
+  <div class="wrap">
+    <h2>Focus on <span class="grad">patients</span>, not paperwork.</h2>
+    <p>See exactly what Lucid costs for a practice like yours - in seconds.</p>
+    <div class="spec-hero-cta">
+      <a href="/pricing" class="btn btn-primary">Get Started</a>
+      <a href="/pricing" class="btn btn-ghost">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand"><img class="brand-logo" src="/assets/lucid-logo.webp?v=2" alt="Lucid" width="97" height="30" /></div>
+        <p style="max-width:280px;">One solution for all your practice finances. Bookkeeping, taxes, tax credits, and CFO services - powered by real-time AI and backed by a team of experts.</p>
+      </div>
+      <div><h3>Platforms</h3><ul><li><a href="/platform-cashflow">Cashflow Reporting &amp; Forecasting</a></li><li><a href="/platform-categorization">Categorization</a></li><li><a href="/platform-reconciliation">Reconciliation</a></li><li><a href="/platforms">All platforms</a></li></ul></div><div><h3>Specialties</h3><ul><li><a href="/specialty/primary-care">Primary Care / Family Medicine</a></li><li><a href="/specialty/orthopedics">Orthopedics / Sports Medicine</a></li><li><a href="/specialty/dermatology">Dermatology</a></li><li><a href="/specialty/medical-group">Medical Group / Several Locations</a></li><li><a href="/specialty/ophthalmology">Ophthalmology / Eye Care</a></li><li><a href="/specialty/medical-spa">Medical Spa / Aesthetics</a></li><li><a href="/specialty/dental">Dental</a></li><li><a href="/specialty/physical-therapy">Physical Therapy</a></li><li><a href="/specialty/behavioral-health">Behavioral Health</a></li><li><a href="/specialty/nutrition-dietitian">Nutrition / Dietitian</a></li><li><a href="/specialty/speech-therapy">Speech Therapy</a></li><li><a href="/specialty/psychology/">Psychology</a></li><li><a href="/specialty/psychiatry/">Psychiatry</a></li><li><a href="/specialty/aba-therapy/">ABA Therapy</a></li><li><a href="/specialty/plastic-surgery/">Plastic Surgery</a></li><li><a href="/specialty/pediatrics/">Pediatrics</a></li><li><a href="/specialty/nurse-practitioner/">Nurse Practitioner</a></li><li><a href="/specialty/telehealth/">Telehealth</a></li><li><a href="/#industries">All specialties</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="/#services">Bookkeeping</a></li><li><a href="/#services">Taxes</a></li><li><a href="/#services">CFO Services</a></li><li><a href="/#services">Tax Credits</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="/#faq">FAQ</a></li><li><a href="/security">Security</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/blog">Blog</a></li><li><a href="/guides/">Guides</a></li><li><a href="/resources/">Resources</a></li><li><a href="/resources/practice-growth-roadmap/?cta=footer_roadmap">$100M Practice Roadmap</a></li><li><a href="/podcasts/">Podcasts</a></li><li><a href="/affiliates/">Affiliates</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Lucid. All rights reserved. · <a href="/termsofservice">Terms</a> · <a href="/sla">SLA</a> · <a href="/privacy-policy">Privacy</a> · <a href="/data-processing-addendum">DPA</a> · <a href="/blog">Blog</a></span>
+      <span>Enterprise-grade security · SOC 2 &amp; HIPAA aligned</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js?v=202611041654" defer></script>
+</body>
+</html>
