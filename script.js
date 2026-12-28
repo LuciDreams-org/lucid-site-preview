@@ -251,9 +251,13 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
     { upTo: 150000, mPromo: 450, mFull: 850,  yPromo: 380, yFull: 720 },
     { upTo: 200000, mPromo: 550, mFull: 1000, yPromo: 470, yFull: 850 }
   ];
+  // Matches lucid-stripe-billing's resolve_tier() exactly: a band's "upTo" is an
+  // EXCLUSIVE upper bound, so a value sitting exactly on a boundary (e.g. $50,000)
+  // already belongs to the NEXT (higher) tier, not the one below it. Tested there as
+  // test_boundary_dollars_land_on_the_higher_band - keep this a strict "<", never "<=".
   function tierFor(v) {
     for (var i = 0; i < TIER_TABLE.length; i++) {
-      if (v <= TIER_TABLE[i].upTo) return TIER_TABLE[i];
+      if (v < TIER_TABLE[i].upTo) return TIER_TABLE[i];
     }
     return TIER_TABLE[TIER_TABLE.length - 1];
   }
