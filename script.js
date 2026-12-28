@@ -236,7 +236,29 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
     requestAnimationFrame(step);
   }
 
-  // Per-tab configuration. price() returns base monthly price.
+  // Pricing source of truth: Lucid's live Stripe catalog (bookkeeping_t1-t5 / cfo_t1-t5,
+  // identical on both products) + the business-owner-confirmed first-12-months promo
+  // ladder (lucid-stripe-billing tiers.py MONTHLY_DISCOUNT_TIER_TABLE / ANNUAL_DISCOUNT_
+  // TIER_TABLE). Verified against live Stripe Price objects 2026-12-28 - do not derive
+  // these numbers from each other with a formula again, copy them from Stripe if they
+  // ever change. mFull/yFull = month-13+ price (yFull is the per-month-equivalent of the
+  // real annual Price, i.e. that Price's unit_amount / 12). mPromo/yPromo = what a client
+  // actually pays for their first 12 months (never its own Stripe Price - sized as a coupon).
+  var TIER_TABLE = [
+    { upTo: 20000,  mPromo: 150, mFull: 300,  yPromo: 130, yFull: 260 },
+    { upTo: 50000,  mPromo: 260, mFull: 500,  yPromo: 220, yFull: 430 },
+    { upTo: 100000, mPromo: 350, mFull: 650,  yPromo: 300, yFull: 550 },
+    { upTo: 150000, mPromo: 450, mFull: 850,  yPromo: 380, yFull: 720 },
+    { upTo: 200000, mPromo: 550, mFull: 1000, yPromo: 470, yFull: 850 }
+  ];
+  function tierFor(v) {
+    for (var i = 0; i < TIER_TABLE.length; i++) {
+      if (v <= TIER_TABLE[i].upTo) return TIER_TABLE[i];
+    }
+    return TIER_TABLE[TIER_TABLE.length - 1];
+  }
+
+  // Per-tab configuration. tier() returns the matching TIER_TABLE row.
   var TABS = [
     {
       id: 'bookkeeping', label: 'Bookkeeping',
@@ -245,8 +267,7 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
       platforms: ['Bookkeeping Platform', 'Reconciliation Platform'],
       other: ['24/7 Slack Support', 'Monthly financial reporting package', 'Month-to-month - no annual lock-in'],
       sliderLabel: 'Monthly spending', min: 0, max: 200000, step: 1000, value: 20000,
-      saveFactor: 8,
-      price: function (v) { return v <= 20000 ? 150 : v <= 50000 ? 250 : v <= 100000 ? 350 : v <= 150000 ? 450 : 550; }
+      tier: tierFor
     },
     { id: 'taxes', label: 'Taxes', taxCards: true },
     {
@@ -256,8 +277,7 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
       platforms: ['Full Access to the Lucid Cashflow Reporting &amp; Forecasting Platform'],
       other: ['24/7 Slack Support', 'Custom financial model with strategic insights', 'Budget vs. actuals variance analysis', 'Scenario planning model', 'Industry-specific KPI dashboard'],
       sliderLabel: 'Your Monthly Expenses', min: 0, max: 200000, step: 1000, value: 20000,
-      saveFactor: 8,
-      price: function (v) { return v <= 20000 ? 150 : v <= 50000 ? 250 : v <= 100000 ? 350 : v <= 150000 ? 450 : 550; }
+      tier: tierFor
     },
     { id: 'credits', label: 'Tax Credits', credits: true }
   ];
@@ -387,19 +407,18 @@ window.lucidCtaUrl = function (ctaId, baseOverride) {
       }
       if (smallEl) smallEl.textContent = '/mo';
       if (ctaEl) ctaEl.textContent = 'Get Started';
-      // Prices mirror www.lucid.now exactly (e.g. $20k: Monthly $300->$150 save $1,800; Yearly $250->$130 save $1,440)
-      var base = t.price(v);
+      // Real Stripe tier numbers (see TIER_TABLE above) - no derived/approximated math.
+      var row = t.tier(v);
       if (cycle === 'yearly') {
-        var yWas = Math.round(base * (5 / 3) / 5) * 5;   // 250 at base 150
-        var yNow = Math.round(base * (13 / 15) / 5) * 5; // 130 at base 150
+        var yNow = row.yPromo, yWas = row.yFull;
         if (animate) countUp(priceEl, yNow, '$'); else priceEl.textContent = fmt(yNow);
         wasEl.textContent = fmt(yWas) + '/mo';
         savingEl.textContent = 'You are saving ' + fmt((yWas - yNow) * 12) + '/yr';
       } else {
-        var mWas = base * 2;                              // 300 at base 150
-        if (animate) countUp(priceEl, base, '$'); else priceEl.textContent = fmt(base);
+        var mNow = row.mPromo, mWas = row.mFull;
+        if (animate) countUp(priceEl, mNow, '$'); else priceEl.textContent = fmt(mNow);
         wasEl.textContent = fmt(mWas) + '/mo';
-        savingEl.textContent = 'You are saving ' + fmt((mWas - base) * 12) + '/yr';
+        savingEl.textContent = 'You are saving ' + fmt((mWas - mNow) * 12) + '/yr';
       }
     }
     slider.addEventListener('input', function () { update(false); });
