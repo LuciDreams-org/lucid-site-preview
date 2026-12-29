@@ -424,7 +424,10 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
    up to 1630px (300-320px wide); side-by-side layout (frame >=600px) needs 1041px, 1105px right at the 600px breakpoint.
    The frame is cross-origin so it cannot auto-size; the old 1450px was shorter than the stacked layout, which gave the
    iframe its own inner scrollbar on every phone. Keep these ABOVE the measured max, with margin, or the scrollbar returns. */
-#jsp-gcal{height:1720px;min-width:300px;}
+/* No min-width: a forced 300px frame inside a narrower card (viewport <~320px, incl. 320px phones and 280px foldable cover screens) was clipped
+   on the right by the card's overflow:hidden with no way to pan. Measured Dec 29 2026: frame 230px wide needs 1674px, 200px needs 1762px. */
+#jsp-gcal{height:1720px;}
+@media (max-width:340px){#jsp-gcal{height:1850px;}}
 @media (min-width:650px){#jsp-gcal{height:1200px;}}
 /* The sitewide floating "Claim Your Special Offer" bar is fixed-position and never leaves the screen once
    revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
