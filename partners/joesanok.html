@@ -419,8 +419,13 @@ window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 /* Same calendar card flow as /intro (that page's .calwrap/.bk-cal): plain width:100%, generous
    fixed height, no transform/scale tricks - the scale-to-fit approach tried here Dec 14 2026
    made real-mobile rendering worse, reverted per Tomer's direct instruction to just copy /intro. */
-#jsp-gcal{height:1450px;min-width:300px;}
-@media (min-width:880px){#jsp-gcal{height:1250px;}}
+/* Heights measured Dec 29 2026 with Playwright against the live Google Calendar frame (natural content height,
+   6-week month, every day clicked): stacked layout (frame width <600px = viewport <650px) needs 1547px (412px+ wide)
+   up to 1630px (300-320px wide); side-by-side layout (frame >=600px) needs 1041px, 1105px right at the 600px breakpoint.
+   The frame is cross-origin so it cannot auto-size; the old 1450px was shorter than the stacked layout, which gave the
+   iframe its own inner scrollbar on every phone. Keep these ABOVE the measured max, with margin, or the scrollbar returns. */
+#jsp-gcal{height:1720px;min-width:300px;}
+@media (min-width:650px){#jsp-gcal{height:1200px;}}
 /* The sitewide floating "Claim Your Special Offer" bar is fixed-position and never leaves the screen once
    revealed, so while scrolling through this (tall) calendar it sits on top of and blocks real
    Google Calendar day/time buttons underneath it (Joe Sanok mobile feedback, Dec 14 2026).
