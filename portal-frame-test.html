@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Frame test: Lucid forecast app inside the portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;color:#0b2545;background:#f5f3ff;display:flex;flex-direction:column;height:100vh}
+header{padding:10px 16px;background:#fff;border-bottom:1px solid #e2ebe9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:15px;margin:0 8px 0 0}input{flex:1;min-width:220px;padding:8px 10px;border:1px solid #d9d3f5;border-radius:10px;font:inherit}
+button,a.b{padding:8px 14px;border-radius:999px;border:1px solid #d9d3f5;background:#fff;font:600 13px Inter,system-ui,sans-serif;color:#0b2545;cursor:pointer;text-decoration:none}
+button.p{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;border:0}
+.wrap{flex:1;display:flex;min-height:0}aside{width:300px;padding:14px 16px;background:#fff;border-right:1px solid #e2ebe9;overflow:auto;font-size:13px}
+aside h2{font-size:13px;margin:14px 0 6px}aside ol{padding-left:18px;margin:6px 0}aside li{margin:4px 0}code{background:#f5f3ff;padding:1px 5px;border-radius:5px}
+iframe{flex:1;border:0;background:#fff}#log{font:12px ui-monospace,monospace;white-space:pre-wrap;color:#475569}
+@media(max-width:800px){aside{display:none}}
+</style></head><body>
+<header><h1>Frame test</h1><input id="u" value="https://app.lucid.now/"><button class="p" id="go">Load in frame</button><button id="re">Reload frame</button><a class="b" href="https://app.lucid.now/" target="_blank" rel="noopener">Open app in new tab</a></header>
+<div class="wrap"><aside>
+<b>What this is.</b> The area on the right is a plain frame that loads the forecast app, the same way the portal would.
+<h2>How to test</h2><ol>
+<li>Look at the frame as it loads. Note what you see: the app, a login page, a blank area, or a "refused to connect" message.</li>
+<li>If it asks you to log in, try to log in inside the frame.</li>
+<li>Then press "Open app in new tab", log in there, come back and press "Reload frame".</li></ol>
+<h2>How to read the result</h2><ol>
+<li><b>App loads and you are logged in:</b> the frame works as is.</li>
+<li><b>App shell loads, then blank or login refused:</b> framing is allowed, the login page is what blocks. Fix is on sign-in, not on the frame.</li>
+<li><b>Logged in on the other tab but the frame still asks to log in:</b> not expected here. That should not happen on this page: it is on lucid.now, same site as the app. If it happens, tell Aragorn.</li></ol>
+<h2>Frame events</h2><div id="log"></div>
+</aside><iframe id="f" src="https://app.lucid.now/" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<script>
+var f=document.getElementById('f'),u=document.getElementById('u'),log=document.getElementById('log');
+function L(t){log.textContent+=new Date().toLocaleTimeString()+'  '+t+'\n'}
+f.addEventListener('load',function(){L('frame load event fired')});
+document.getElementById('go').onclick=function(){f.src=u.value;L('loading '+u.value)};
+document.getElementById('re').onclick=function(){var s=f.src;f.src='about:blank';setTimeout(function(){f.src=s},60);L('reload')};
+L('page opened, loading https://app.lucid.now/');
+</script></body></html>
